@@ -13,6 +13,9 @@ public class PageRequestDTO {
     private Integer size;
     private String sortField;
     private String sortDirection;
+    private ArrayList<Integer> filterStorages;
+    private Integer filterPriceLower;
+    private Integer filterPriceUpper;
 
     public ArrayList<String> getFilterBrands() {
         return filterBrands != null ? filterBrands : new ArrayList<>();

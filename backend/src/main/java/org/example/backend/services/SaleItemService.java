@@ -8,6 +8,7 @@ import org.example.backend.repositories.SaleItemBaseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,7 +39,7 @@ public class SaleItemService {
     }
 
     @Transactional
-    public SaleItemBase createSaleItem(SaleItemBase saleItemBase){
+    public SaleItemBase createSaleItem(SaleItemBase saleItemBase) {
         SaleItemBase created = saleItemBaseRepository.save(saleItemBase);
         em.flush();
         em.refresh(created);
@@ -76,6 +77,15 @@ public class SaleItemService {
         } else {
             return saleItemBaseRepository.findByBrandNameIn(filterBrands, pageRequest);
         }
+    }
+
+    public Page<SaleItemBase> getByFilters(List<String> brands, List<Integer> storages, Integer priceLower, Integer priceUpper, int page, int size, String sortField, String sortDirection) {
+        if (brands != null && brands.isEmpty()) brands = null;
+        if (storages != null && storages.isEmpty()) storages = null;
+        Sort.Direction direction = Sort.Direction.fromString(sortDirection);
+        Sort sort = Sort.by(direction, sortField).and(Sort.by(Sort.Direction.ASC, "id"));
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return saleItemBaseRepository.findByFilters(brands, storages, priceLower, priceUpper, pageable);
     }
 }
 

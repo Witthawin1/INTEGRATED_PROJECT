@@ -11,9 +11,27 @@ import java.util.List;
 
 public interface SaleItemBaseRepository extends JpaRepository<SaleItemBase, Integer> {
     List<SaleItemBase> findAllByOrderByCreatedOnAscIdAsc();
+
     List<SaleItemBase> findAllByBrandId(Integer brandId);
 
     @Query("SELECT s FROM SaleItemBase s JOIN s.brand b WHERE b.name IN :brandNames")
     Page<SaleItemBase> findByBrandNameIn(List<String> brandNames, Pageable pageable);
+
+
+    @Query("""
+            SELECT s FROM SaleItemBase s
+            JOIN s.brand b
+            WHERE (:brands IS NULL OR b.name IN :brands)
+              AND (:storages IS NULL OR s.storageGb IN :storages)
+              AND (:priceLower IS NULL OR s.price >= :priceLower)
+              AND (:priceUpper IS NULL OR s.price <= :priceUpper)
+            """)
+    Page<SaleItemBase> findByFilters(
+            @Param("brands") List<String> brands,
+            @Param("storages") List<Integer> storages,
+            @Param("priceLower") Integer priceLower,
+            @Param("priceUpper") Integer priceUpper,
+            Pageable pageable
+    );
 }
 
