@@ -3,6 +3,7 @@ package org.example.backend.controllers;
 import org.example.backend.dtos.*;
 import org.example.backend.entities.SaleItemBase;
 import org.example.backend.services.BrandBaseService;
+import org.example.backend.services.FileSystemStorageService;
 import org.example.backend.services.SaleItemService;
 import org.example.backend.utils.ListMapper;
 import org.modelmapper.ModelMapper;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -30,6 +32,9 @@ public class SaleItemController {
     private ListMapper listMapper;
     @Autowired
     private BrandBaseService brandBaseService;
+
+    @Autowired
+    private FileSystemStorageService fileSystemStorageService;
 
     @GetMapping("/v1/sale-items")
     public ResponseEntity<List<SaleItemDTO>> getSalesItems() {
@@ -69,13 +74,29 @@ public class SaleItemController {
         return ResponseEntity.ok(modelMapper.map(saleItemService.getById(id), SaleItemDetailDTO.class));
     }
 
+//    @PostMapping("/v1/sale-items")
+//    public ResponseEntity<SaleItemDetailDTO> createSaleItem(@RequestBody SaleItemCreateDTO dto){
+//
+//        SaleItemBase saleItemBase = modelMapper.map(dto, SaleItemBase.class);
+//        saleItemBase.setBrand(brandBaseService.getById(dto.getBrand().getId()));
+//        SaleItemBase saved = saleItemService.createSaleItem(saleItemBase);
+//        SaleItemDetailDTO responseDto = modelMapper.map(saved,SaleItemDetailDTO.class);
+//        responseDto.setBrandName(saved.getBrand().getName());
+//        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
+//    }
+
     @PostMapping("/v1/sale-items")
-    public ResponseEntity<SaleItemDetailDTO> createSaleItem(@RequestBody SaleItemCreateDTO dto){
+    public ResponseEntity<SaleItemDetailDTO> createSaleItem(
+            @RequestParam("file") List<MultipartFile> files,
+            @ModelAttribute SaleItemCreateDTO dto) {
 
         SaleItemBase saleItemBase = modelMapper.map(dto, SaleItemBase.class);
         saleItemBase.setBrand(brandBaseService.getById(dto.getBrand().getId()));
         SaleItemBase saved = saleItemService.createSaleItem(saleItemBase);
-        SaleItemDetailDTO responseDto = modelMapper.map(saved,SaleItemDetailDTO.class);
+        if (files != null && !files.isEmpty()) {
+            fileSystemStorageService.store(files , saved.getId());
+        }
+        SaleItemDetailDTO responseDto = modelMapper.map(saved, SaleItemDetailDTO.class);
         responseDto.setBrandName(saved.getBrand().getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
