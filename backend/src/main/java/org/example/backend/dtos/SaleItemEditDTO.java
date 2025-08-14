@@ -19,7 +19,6 @@ public class SaleItemEditDTO {
     private String color;
     private Integer quantity;
 
-
     public void setId(Integer id) {
         this.id =  id;
     }

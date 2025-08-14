@@ -82,7 +82,6 @@ public class SaleItemController {
 
     @GetMapping("/v2/sale-items/{id}")
     public ResponseEntity<SaleItemDetailDTO> getSaleItemByIdAndImage(@PathVariable Integer id) {
-        // Controller เรียก Service โดยตรงเพื่อรับ SaleItemDetailDTO ที่สมบูรณ์แล้ว
         return ResponseEntity.ok(saleItemService.getSaleItemByIdWithImage(id));
     }
 
@@ -110,6 +109,8 @@ public class SaleItemController {
         }
         SaleItemDetailDTO responseDto = modelMapper.map(saved, SaleItemDetailDTO.class);
         responseDto.setBrandName(saved.getBrand().getName());
+        responseDto.setSaleItemImages(fileSystemStorageService.getSaleItemImages(saved.getId()));
+        System.out.println(fileSystemStorageService.getSaleItemImages(saved.getBrand().getId()));
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 
