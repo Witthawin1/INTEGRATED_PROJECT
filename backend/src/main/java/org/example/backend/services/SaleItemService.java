@@ -8,7 +8,7 @@ import org.example.backend.dtos.SaleItemImageDTO;
 import org.example.backend.entities.SaleItemBase;
 import org.example.backend.exceptions.SaleItemNotFoundException;
 import org.example.backend.repositories.SaleItemBaseRepository;
-import org.example.backend.storage.StorageException;
+import org.example.backend.exceptions.StorageException;
 import org.example.backend.storage.StorageProperties;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
