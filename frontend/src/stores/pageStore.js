@@ -2,9 +2,13 @@ import { ref, computed } from "vue";
 import { acceptHMRUpdate, defineStore } from "pinia";
 
 export const usePageStore = defineStore("counter", () => {
-  const pageNumber = ref(sessionStorage.getItem("pageNumber") || 0);
-  const pageSize = ref(sessionStorage.getItem("pageSize") || 0)
-  const payLoad = ref(sessionStorage.getItem("payload"))
+  const pageNumber = ref(Number(sessionStorage.getItem("pageNumber")) || 0);
+  const pageSize = ref(Number(sessionStorage.getItem("pageSize")) || 10);
+  const payLoad = ref(
+    sessionStorage.getItem("payload")
+      ? JSON.parse(sessionStorage.getItem("payload"))
+      : null
+  );
 
   const setPageNumber = (pageNum) => {
     pageNumber.value = pageNum;
@@ -12,28 +16,35 @@ export const usePageStore = defineStore("counter", () => {
   };
 
   const setPageSize = (size) => {
-    pageSize.value = size
-    sessionStorage.setItem("pageSize",size)
-  }
+    pageSize.value = size;
+    sessionStorage.setItem("pageSize", size);
+  };
 
   const setPayLoad = (payload) => {
-    payLoad.value = payload
-    sessionStorage.setItem("payload",payload)
-  }
+    payLoad.value = payload;
+    sessionStorage.setItem("payload", JSON.stringify(payload));
+  };
 
   const getPageNumber = () => {
     return Number(pageNumber.value);
   };
 
-    const getPageSize = () => {
-    return Number(pageSize.value) || 10;
+  const getPageSize = () => {
+    return Number(pageSize.value);
   };
 
-      const getPayLoad = () => {
-    return payLoad.value
+  const getPayLoad = () => {
+    return payLoad.value;
   };
 
-  return { setPageNumber, getPageNumber , setPageSize , getPageSize, setPayLoad , getPayLoad};
+  return {
+    setPageNumber,
+    getPageNumber,
+    setPageSize,
+    getPageSize,
+    setPayLoad,
+    getPayLoad,
+  };
 });
 
 if (import.meta.hot) {
