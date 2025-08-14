@@ -1,19 +1,16 @@
 async function fetchSaleItems() {
-    try {
-      const res = await fetch(`${import.meta.env.VITE_APP_URL}/sale-items`)
-      const data = await res.json()
-      return data
-    } catch (err) {
-      throw err 
-    }
+  try {
+    const res = await fetch(`${import.meta.env.VITE_APP_URL}/sale-items`);
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    throw err;
   }
-
+}
 
 async function fetchSaleItemById(id) {
   try {
-    const res = await fetch(
-      `${import.meta.env.VITE_APP_URL}/sale-items/${id}`
-    );
+    const res = await fetch(`${import.meta.env.VITE_APP_URL}/sale-items/${id}`);
     const data = await res.json();
 
     if (!res.ok) {
@@ -28,16 +25,13 @@ async function fetchSaleItemById(id) {
 
 async function postSaleItem(payload) {
   try {
-    const response = await fetch(
-      `${VITE_APP_URL}/sale-items`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      }
-    );
+    const response = await fetch(`${VITE_APP_URL}/sale-items`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
     return response;
   } catch (error) {
     throw error;
@@ -77,35 +71,88 @@ async function deleteSaleItem(id) {
     );
     return response;
   } catch (error) {
-    return {error}
+    return { error };
   }
 }
 
 async function fetchSaleItemByCondition(payload) {
   try {
-    const request = new URLSearchParams(payload).toString();
+    const params = new URLSearchParams();
+
+    if (payload.filterBrands && payload.filterBrands.length > 0) {
+      payload.filterBrands.forEach((brand) => {
+        params.append("filterBrands", brand);
+      });
+    }
+
+    let overallMinPrice = null;
+    let overallMaxPrice = null;
+
+    if (payload.filterPrices && payload.filterPrices.length > 0) {
+      payload.filterPrices.forEach((priceRange) => {
+        const currentMin = priceRange.minPrice;
+        const currentMax = priceRange.maxPrice;
+
+        if (currentMin !== null) {
+          if (overallMinPrice === null || currentMin < overallMinPrice) {
+            overallMinPrice = currentMin;
+          }
+        }
+        if (currentMax !== null) {
+          if (overallMaxPrice === null || currentMax > overallMaxPrice) {
+            overallMaxPrice = currentMax;
+          }
+        }
+      });
+    }
+
+    if (overallMinPrice !== null) {
+      params.append("filterPriceLower", overallMinPrice.toString());
+    }
+    if (overallMaxPrice !== null) {
+      params.append("filterPriceUpper", overallMaxPrice.toString());
+    }
+
+    if (payload.filterStorages && payload.filterStorages.length > 0) {
+      payload.filterStorages.forEach((storage) => {
+        params.append("filterStorages", storage.toString());
+      });
+    }
+
+    params.append("page", payload.page);
+    params.append("size", payload.size);
+    params.append("sortField", payload.sortField);
+    params.append("sortDirection", payload.sortDirection);
+
+    const queryString = params.toString(); // สร้าง Query String ที่ถูกต้อง
+
     const response = await fetch(
-      `${import.meta.env.VITE_APP_URL_2}/sale-items?${request}`,
+      `${import.meta.env.VITE_APP_URL_2}/sale-items?${queryString}`,
       {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
         },
-        // body: JSON.stringify(payload),
       }
     );
 
     if (!response.ok) {
-      throw new Error(`แก้ไขสินค้าไม่สำเร็จ (HTTP ${response.status})`);
+      const errorData = await response.json();
+      console.error("Backend Error Response:", errorData);
+      throw new Error(
+        `เกิดข้อผิดพลาดในการดึงข้อมูลสินค้า (HTTP ${response.status}): ${
+          errorData.message || "Unknown error"
+        }`
+      );
     }
 
     const data = await response.json();
     return data;
   } catch (error) {
-    return { error };
+    console.error("Error in fetchSaleItemByCondition:", error);
+    throw error;
   }
 }
-
 
 export {
   fetchSaleItems,
@@ -113,5 +160,5 @@ export {
   postSaleItem,
   editSaleItem,
   deleteSaleItem,
-  fetchSaleItemByCondition
+  fetchSaleItemByCondition,
 };
