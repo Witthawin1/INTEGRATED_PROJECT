@@ -45,38 +45,35 @@ public class FileSystemStorageService implements StorageService {
 
     @Override
     public void store(List<MultipartFile> files, Integer id) {
-        // 1. ตรวจสอบจำนวนไฟล์ (ตามที่คุยกันก่อนหน้า)
-        if (files.size() > 4) {
-            throw new StorageException("Cannot upload more than 4 pictures.");
-        }
-
-        // ตรวจสอบว่า id ที่รับเข้ามาไม่เป็นค่าว่าง
         if (id == null) {
             throw new IllegalArgumentException("File ID must not be null.");
         }
 
-        // 2. ลูปเพื่อจัดการไฟล์ทีละไฟล์
+        int existingFilesCount = getExistingFileCount(id);
+
+        // ตรวจสอบว่าจำนวนไฟล์ทั้งหมด (ไฟล์เดิม + ไฟล์ใหม่) ไม่เกิน 4
+        if (existingFilesCount + files.size() > 4) {
+            throw new StorageException("Cannot upload more than 4 pictures for ID: " + id);
+        }
+
+        // ลูปเพื่อจัดการไฟล์ทีละไฟล์
         for (MultipartFile file : files) {
-            // ตรวจสอบว่าไฟล์ว่างเปล่าหรือไม่
             if (file.isEmpty()) {
                 throw new StorageException("Failed to store empty file.");
             }
 
-            // ดึงชื่อไฟล์
-            String originalFilename = file.getOriginalFilename();
+            String fileExtension = getFileExtension(file.getOriginalFilename());
 
-            // 3. ปรับปรุงการจัดการชื่อไฟล์: เพิ่ม id นำหน้าและจัดการชื่อซ้ำ
-            String newFilename = generateUniqueFilename(originalFilename, id);
+            // หาเลขลำดับไฟล์ที่ว่างถัดไป และเพิ่มจำนวนไฟล์ที่มีอยู่แล้ว
+            int nextFileNumber = ++existingFilesCount;
+            String newFilename = id + "." + nextFileNumber + fileExtension;
 
-            // กำหนด Path ปลายทาง
             Path destinationFile = this.rootLocation.resolve(newFilename).normalize().toAbsolutePath();
 
-            // 4. ตรวจสอบความปลอดภัยที่ถูกต้อง
             if (!destinationFile.getParent().equals(this.rootLocation.toAbsolutePath())) {
                 throw new StorageException("Cannot store file outside current directory.");
             }
 
-            // 5. บันทึกไฟล์
             try (InputStream inputStream = file.getInputStream()) {
                 Files.copy(inputStream, destinationFile);
             } catch (IOException e) {
@@ -85,25 +82,25 @@ public class FileSystemStorageService implements StorageService {
         }
     }
 
-    // 6. เมธอดช่วยในการสร้างชื่อไฟล์ที่ไม่ซ้ำกัน (ปรับปรุงใหม่)
-    private String generateUniqueFilename(String originalFilename, Integer id) {
-        String fileNameWithoutExt = originalFilename.substring(0, originalFilename.lastIndexOf("."));
-        String fileExtension = originalFilename.substring(originalFilename.lastIndexOf("."));
-
-        // สร้างชื่อไฟล์เริ่มต้นด้วย ID
-        String baseFilename = id + "-" + fileNameWithoutExt;
-
-        String newFilename = baseFilename + fileExtension;
-        Path filePath = this.rootLocation.resolve(newFilename);
-        int counter = 1;
-
-        while (Files.exists(filePath)) {
-            newFilename = baseFilename + "(" + counter + ")" + fileExtension;
-            filePath = this.rootLocation.resolve(newFilename);
-            counter++;
+    // เมธอดช่วยในการหานามสกุลไฟล์
+    private String getFileExtension(String fileName) {
+        int lastDotIndex = fileName.lastIndexOf(".");
+        if (lastDotIndex != -1) {
+            return fileName.substring(lastDotIndex);
         }
+        return "";
+    }
 
-        return newFilename;
+    // เมธอดช่วยนับจำนวนไฟล์ที่มีอยู่แล้วสำหรับ ID ที่กำหนด
+    private int getExistingFileCount(Integer id) {
+        try {
+            long count = Files.list(this.rootLocation)
+                    .filter(path -> path.getFileName().toString().startsWith(id + "."))
+                    .count();
+            return (int) count;
+        } catch (IOException e) {
+            return 0;
+        }
     }
 
     @Override

@@ -74,6 +74,12 @@ public class SaleItemController {
         return ResponseEntity.ok(modelMapper.map(saleItemService.getById(id), SaleItemDetailDTO.class));
     }
 
+    @GetMapping("/v2/sale-items/{id}")
+    public ResponseEntity<SaleItemDetailDTO> getSaleItemByIdAndImage(@PathVariable Integer id) {
+        // Controller เรียก Service โดยตรงเพื่อรับ SaleItemDetailDTO ที่สมบูรณ์แล้ว
+        return ResponseEntity.ok(saleItemService.getSaleItemByIdWithImage(id));
+    }
+
 //    @PostMapping("/v1/sale-items")
 //    public ResponseEntity<SaleItemDetailDTO> createSaleItem(@RequestBody SaleItemCreateDTO dto){
 //
