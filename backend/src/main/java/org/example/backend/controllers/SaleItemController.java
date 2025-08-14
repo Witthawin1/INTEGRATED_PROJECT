@@ -46,9 +46,15 @@ public class SaleItemController {
 
     @GetMapping("/v2/sale-items")
     public ResponseEntity<PageResponseDTO> getSalesItemsWithPage(@ModelAttribute PageRequestDTO request) {
-        Page<SaleItemBase> saleItems = saleItemService.getByBrandNameIn(
-                request.getFilterBrands(), request.getPage(), request.getSize()
-                , request.getSortField() , request.getSortDirection()
+        Page<SaleItemBase> saleItems = saleItemService.getByFilters(
+                request.getFilterBrands(),
+                request.getFilterStorages(),
+                request.getFilterPriceLower(),
+                request.getFilterPriceUpper(),
+                request.getPage(),
+                request.getSize(),
+                request.getSortField(),
+                request.getSortDirection()
         );
 
         List<SaleItemDetailDTO> contentDTOs = saleItems.getContent()
