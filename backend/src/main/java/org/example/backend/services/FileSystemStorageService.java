@@ -1,0 +1,157 @@
+package org.example.backend.services;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.MalformedURLException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.List;
+import java.util.stream.Stream;
+
+import jakarta.annotation.PostConstruct;
+import org.example.backend.storage.StorageException;
+import org.example.backend.storage.StorageFileNotFoundException;
+import org.example.backend.storage.StorageProperties;
+import org.example.backend.storage.StorageService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.stereotype.Service;
+import org.springframework.util.FileSystemUtils;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
+
+@Service
+public class FileSystemStorageService implements StorageService {
+
+    private final Path rootLocation;
+
+    @PostConstruct
+    public void initStorage() {
+        init();
+    }
+
+    @Autowired
+    public FileSystemStorageService(StorageProperties properties) {
+
+        if(properties.getLocation().trim().length() == 0){
+            throw new StorageException("File upload location can not be Empty.");
+        }
+
+        this.rootLocation = Paths.get(properties.getLocation());
+    }
+
+    @Override
+    public void store(List<MultipartFile> files, Integer id) {
+        if (id == null) {
+            throw new IllegalArgumentException("File ID must not be null.");
+        }
+
+        int existingFilesCount = getExistingFileCount(id);
+
+        // ตรวจสอบว่าจำนวนไฟล์ทั้งหมด (ไฟล์เดิม + ไฟล์ใหม่) ไม่เกิน 4
+        if (existingFilesCount + files.size() > 4) {
+            throw new StorageException("Cannot upload more than 4 pictures for ID: " + id);
+        }
+
+        // ลูปเพื่อจัดการไฟล์ทีละไฟล์
+        for (MultipartFile file : files) {
+            if (file.isEmpty()) {
+                throw new StorageException("Failed to store empty file.");
+            }
+
+            String fileExtension = getFileExtension(file.getOriginalFilename());
+
+            // หาเลขลำดับไฟล์ที่ว่างถัดไป และเพิ่มจำนวนไฟล์ที่มีอยู่แล้ว
+            int nextFileNumber = ++existingFilesCount;
+            String newFilename = id + "." + nextFileNumber + fileExtension;
+
+            Path destinationFile = this.rootLocation.resolve(newFilename).normalize().toAbsolutePath();
+
+            if (!destinationFile.getParent().equals(this.rootLocation.toAbsolutePath())) {
+                throw new StorageException("Cannot store file outside current directory.");
+            }
+
+            try (InputStream inputStream = file.getInputStream()) {
+                Files.copy(inputStream, destinationFile);
+            } catch (IOException e) {
+                throw new StorageException("Failed to store file: " + newFilename, e);
+            }
+        }
+    }
+
+    // เมธอดช่วยในการหานามสกุลไฟล์
+    private String getFileExtension(String fileName) {
+        int lastDotIndex = fileName.lastIndexOf(".");
+        if (lastDotIndex != -1) {
+            return fileName.substring(lastDotIndex);
+        }
+        return "";
+    }
+
+    // เมธอดช่วยนับจำนวนไฟล์ที่มีอยู่แล้วสำหรับ ID ที่กำหนด
+    private int getExistingFileCount(Integer id) {
+        try {
+            long count = Files.list(this.rootLocation)
+                    .filter(path -> path.getFileName().toString().startsWith(id + "."))
+                    .count();
+            return (int) count;
+        } catch (IOException e) {
+            return 0;
+        }
+    }
+
+    @Override
+    public Stream<Path> loadAll() {
+        try {
+            return Files.walk(this.rootLocation, 1)
+                    .filter(path -> !path.equals(this.rootLocation))
+                    .map(this.rootLocation::relativize);
+        }
+        catch (IOException e) {
+            throw new StorageException("Failed to read stored files", e);
+        }
+
+    }
+
+    @Override
+    public Path load(String filename) {
+        return rootLocation.resolve(filename);
+    }
+
+    @Override
+    public Resource loadAsResource(String filename) {
+        try {
+            Path file = load(filename);
+            Resource resource = new UrlResource(file.toUri());
+            if (resource.exists() || resource.isReadable()) {
+                return resource;
+            }
+            else {
+                throw new StorageFileNotFoundException(
+                        "Could not read file: " + filename);
+
+            }
+        }
+        catch (MalformedURLException e) {
+            throw new StorageFileNotFoundException("Could not read file: " + filename, e);
+        }
+    }
+
+    @Override
+    public void deleteAll() {
+        FileSystemUtils.deleteRecursively(rootLocation.toFile());
+    }
+
+    @Override
+    public void init() {
+        try {
+            Files.createDirectories(rootLocation);
+        }
+        catch (IOException e) {
+            throw new StorageException("Could not initialize storage", e);
+        }
+    }
+}

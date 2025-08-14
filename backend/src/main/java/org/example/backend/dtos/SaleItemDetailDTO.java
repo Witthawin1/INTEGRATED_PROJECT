@@ -7,6 +7,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.util.List;
 
 @Getter
 @Setter
@@ -21,6 +22,7 @@ public class SaleItemDetailDTO {
     private Integer quantity;
     private Integer storageGb;
     private String color;
+    private List<SaleItemImageDTO> saleItemImages;
     private Instant createdOn;
     private Instant updatedOn;
 }
