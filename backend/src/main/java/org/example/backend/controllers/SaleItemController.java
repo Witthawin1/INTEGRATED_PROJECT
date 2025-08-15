@@ -2,6 +2,7 @@ package org.example.backend.controllers;
 
 import org.example.backend.dtos.*;
 import org.example.backend.entities.SaleItemBase;
+import org.example.backend.exceptions.StorageException;
 import org.example.backend.services.BrandBaseService;
 import org.example.backend.services.FileSystemStorageService;
 import org.example.backend.services.SaleItemService;
@@ -14,8 +15,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @RestController
 @RequestMapping("/itb-mshop")
@@ -130,9 +137,57 @@ public class SaleItemController {
         return ResponseEntity.ok(responseDto);
     }
 
+    @PutMapping(value = "/v2/sale-items/{id}")
+    public ResponseEntity<SaleItemDetailDTO> updateSaleItemWithImages(
+            @PathVariable Integer id,
+            @ModelAttribute SaleItemWithImageInfo dto) {
+
+        SaleItemBase existingItem = saleItemService.getById(id);
+        if (existingItem == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        SaleItemBase saleItemBase = modelMapper.map(dto.getSaleItem(), SaleItemBase.class);
+        saleItemBase.setId(existingItem.getId());
+        saleItemBase.setBrand(brandBaseService.getById(dto.getSaleItem().getBrand().getId()));
+        SaleItemBase saved = saleItemService.updateSaleItem(saleItemBase);
+
+        for (SaleItemImageRequest imgReq : dto.getImageInfos()) {
+            String status = imgReq.getStatus();
+
+            switch (status.toUpperCase()) {
+                case "DELETE":
+                    fileSystemStorageService.deleteFileByOrder(saved.getId(), imgReq.getOrder());
+                    break;
+
+                case "NEW":
+                    if (imgReq.getImageFile() != null && !imgReq.getImageFile().isEmpty()) {
+                        fileSystemStorageService.storeSingle(imgReq.getImageFile(), saved.getId(), imgReq.getOrder());
+                    }
+                    break;
+
+                case "MOVE":
+                    if (imgReq.getFileName() != null) {
+                        fileSystemStorageService.renameFileOrder(saved.getId(), imgReq.getFileName(), imgReq.getOrder());
+                    }
+                    break;
+
+                case "ONLINE":
+                    break;
+
+                default:
+                    throw new IllegalArgumentException("Unknown image status: " + status);
+            }
+        }
+        SaleItemDetailDTO responseDto = modelMapper.map(saved, SaleItemDetailDTO.class);
+        responseDto.setBrandName(saved.getBrand().getName());
+        return ResponseEntity.ok(responseDto);
+    }
     @DeleteMapping("/v1/sale-items/{id}")
     public ResponseEntity<Void> deleteSaleItem(@PathVariable Integer id) {
         saleItemService.deleteById(id);
+        //อันนี้คือการลบรูปไปด้วยตอนลบสินค้า
+        fileSystemStorageService.deleteByItemId(id);
         return ResponseEntity.noContent().build();
     }
 }
