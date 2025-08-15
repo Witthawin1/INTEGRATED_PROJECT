@@ -1,0 +1,15 @@
+package org.example.backend.dtos;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.List;
+
+
+@Getter
+@Setter
+public class SaleItemWithImageInfo {
+    private SaleItemDetailForCreateOrUpdateDto saleItem;
+    private List<SaleItemImageRequest> imageInfos;
+
+}

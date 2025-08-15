@@ -6,9 +6,11 @@ import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import jakarta.annotation.PostConstruct;
@@ -187,4 +189,101 @@ public class FileSystemStorageService implements StorageService {
             throw new StorageException("Could not initialize storage", e);
         }
     }
+    @Override
+    public void storeSingle(MultipartFile file, Integer id, Integer order) {
+        if (file.isEmpty()) {
+            throw new StorageException("Failed to store empty file for order " + order);
+        }
+        try {
+            Files.list(rootLocation)
+                    .filter(path -> path.getFileName().toString().startsWith(id + "." + order + "."))
+                    .forEach(path -> {
+                        try {
+                            Files.deleteIfExists(path);
+                        } catch (IOException e) {
+                            throw new StorageException("Failed to delete file: " + path, e);
+                        }
+                    });
+            String filename = id + "." + order + "." + file.getOriginalFilename();
+            Path destinationFile = rootLocation.resolve(Paths.get(filename)).normalize().toAbsolutePath();
+
+            try (InputStream inputStream = file.getInputStream()) {
+                Files.copy(inputStream, destinationFile, StandardCopyOption.REPLACE_EXISTING);
+            }
+
+        } catch (IOException e) {
+            throw new StorageException("Failed to store file for id " + id + " order " + order, e);
+        }
+    }
+    @Override
+    public void deleteByItemId(Integer id) {
+        try {
+            Files.list(rootLocation)
+                    .filter(path -> path.getFileName().toString().startsWith(id + "."))
+                    .forEach(path -> {
+                        try {
+                            Files.deleteIfExists(path);
+                        } catch (IOException e) {
+                            throw new StorageException("Failed to delete file: " + path, e);
+                        }
+                    });
+        } catch (IOException e) {
+            throw new StorageException("Failed to delete files for item ID: " + id, e);
+        }
+    }
+
+    @Override
+    public void deleteFileByOrder(Integer id, Integer order) {
+        try {
+            Files.list(rootLocation)
+                    .filter(path -> path.getFileName().toString().startsWith(id + "." + order  + "."))
+                    .forEach(path -> {
+                        try { Files.deleteIfExists(path); }
+                        catch (IOException e) { throw new StorageException("Failed to delete file: " + path, e); }
+                    });
+            Files.list(rootLocation)
+                    .filter(path -> {
+                        String[] parts = path.getFileName().toString().split("\\.");
+                        return parts.length >= 3
+                                && parts[0].equals(id.toString())
+                                && Integer.parseInt(parts[1]) > order;
+                    })
+                    .sorted(Comparator.comparingInt(p -> Integer.parseInt(p.getFileName().toString().split("\\.")[1])))
+                    .forEach(path -> {
+                        String[] parts = path.getFileName().toString().split("\\.", 3);
+                        int currentOrder = Integer.parseInt(parts[1]);
+                        String newFileName = id + "." + (currentOrder - 1) + "." + parts[2];
+                        try {
+                            Files.move(path, rootLocation.resolve(newFileName), StandardCopyOption.REPLACE_EXISTING);
+                        } catch (IOException e) {
+                            throw new StorageException("Failed to reorder file: " + path, e);
+                        }
+                    });
+
+        } catch (IOException e) {
+            throw new StorageException("Failed to delete files for order " + order, e);
+        }
+    }
+
+    @Override
+    public void renameFileOrder(Integer id, String currentFileName, Integer newOrder) {
+        Path source = rootLocation.resolve(currentFileName);
+        if (!Files.exists(source)) {
+            throw new StorageException("File not found: " + currentFileName);
+        }
+
+        String[] parts = currentFileName.split("\\.", 3);
+        if (parts.length < 3) {
+            throw new StorageException("Invalid filename format: " + currentFileName);
+        }
+        String newFileName = id + "." + newOrder + "." + parts[2];
+        Path target = rootLocation.resolve(newFileName);
+
+        try {
+            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new StorageException("Failed to rename file: " + currentFileName, e);
+        }
+    }
+
 }
