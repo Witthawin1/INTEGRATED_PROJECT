@@ -1,4 +1,4 @@
-package org.example.backend.storage;
+package org.example.backend.exceptions;
 
 public class StorageException extends RuntimeException {
 

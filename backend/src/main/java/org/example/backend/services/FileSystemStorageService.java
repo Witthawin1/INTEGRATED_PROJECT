@@ -6,13 +6,15 @@ import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
 import jakarta.annotation.PostConstruct;
-import org.example.backend.storage.StorageException;
-import org.example.backend.storage.StorageFileNotFoundException;
+import org.example.backend.dtos.SaleItemImageDTO;
+import org.example.backend.exceptions.StorageException;
+import org.example.backend.exceptions.StorageFileNotFoundException;
 import org.example.backend.storage.StorageProperties;
 import org.example.backend.storage.StorageService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +22,6 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
@@ -80,6 +81,38 @@ public class FileSystemStorageService implements StorageService {
                 throw new StorageException("Failed to store file: " + newFilename, e);
             }
         }
+    }
+
+    // เพิ่มเมธอดนี้ในคลาส StorageService.java
+    public List<SaleItemImageDTO> getSaleItemImages(Integer id) {
+        if (id == null) {
+            throw new IllegalArgumentException("File ID must not be null.");
+        }
+
+        List<SaleItemImageDTO> images = new ArrayList<>();
+
+        try (Stream<Path> stream = Files.list(this.rootLocation)) {
+            stream.filter(path -> {
+                        String fileName = path.getFileName().toString();
+                        // ใช้ Regular Expression เพื่อกรองชื่อไฟล์ที่ตรงกับรูปแบบ "id.number.ext"
+                        return fileName.matches("^" + id + "\\.[1-4]\\..+");
+                    })
+                    .sorted(Comparator.comparing(path -> path.getFileName().toString()))
+                    .forEach(path -> {
+                        String fileName = path.getFileName().toString();
+                        // ดึงเลขลำดับจากชื่อไฟล์
+                        int imageViewOrder = Integer.parseInt(fileName.split("\\.")[1]);
+
+                        SaleItemImageDTO imageDto = new SaleItemImageDTO();
+                        imageDto.setFileName(fileName);
+                        imageDto.setImageViewOrder(imageViewOrder);
+                        images.add(imageDto);
+                    });
+        } catch (IOException e) {
+            System.err.println("Error listing files for ID " + id + ": " + e.getMessage());
+        }
+
+        return images;
     }
 
     // เมธอดช่วยในการหานามสกุลไฟล์
