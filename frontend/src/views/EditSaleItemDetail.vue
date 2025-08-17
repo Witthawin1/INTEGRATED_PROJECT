@@ -2,10 +2,8 @@
   <div class="bg-gradient-to-br from-indigo-100 via-white to-purple-100 min-h-screen flex-col">
     <Header />
     <main class="flex-grow">
-      <!-- Product Detail -->
       <div v-if="product"
         class="bg-white text-gray-800 px-8 py-12 mx-auto max-w-5xl rounded-3xl shadow-2xl mt-10 space-y-8">
-        <!-- Breadcrumb -->
         <nav class="flex items-center space-x-2 text-sm text-gray-500">
           <router-link to="/sale-items" class="itbms-home-button font-medium text-blue-600 hover:underline">
             Home
@@ -18,17 +16,15 @@
         </nav>
 
         <div class="flex flex-col lg:flex-row gap-12">
-          <SaleItemForm @payload="saveProduct" :formtype="'edit'" :form=form>
+          <SaleItemForm @payload="saveProduct" :formtype="'edit'" :form="form">
           </SaleItemForm>
         </div>
       </div>
 
-      <!-- Fallback -->
       <div v-else class="text-center text-red-500 py-16 text-lg">
         Product not found.
       </div>
 
-      <!-- Error Modal -->
       <transition name="fade">
         <div v-if="showErrorModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
           <div class="bg-white p-6 rounded-2xl shadow-lg max-w-sm text-center">
@@ -85,6 +81,7 @@ const form = reactive({
   storageGb: 0,
   color: "",
   quantity: null,
+  images: [],
 });
 
 // fetch saleItems and assign origin data
@@ -103,10 +100,12 @@ onMounted(async () => {
       storageGb: data.storageGb,
       color: data.color,
       quantity: data.quantity,
+      images: data.images || [] // แก้ไข: เพิ่ม || [] เพื่อป้องกัน undefined
     });
-    // originData.value = { ...form };
-    const bList = await fetchBrands();
+    const bList = await fetchBrands(); 
+
     brands.value = bList.sort((a, b) => a.name.localeCompare(b.name));
+     console.log(brands.value);
   } catch (err) {
     showErrorModal.value = true;
     timeoutRef = setTimeout(() => router.push("/sale-items"), 3000);
@@ -114,21 +113,55 @@ onMounted(async () => {
   }
 });
 
-// save SaleITems
+
+// save SaleItems
 const saveProduct = async (payload) => {
+  console.log(payload);
+  
   try {
+    const formData = new FormData();
 
-    const matched = brands.value.find(b => b.name === payload.brand.name);
-
-    const sendPayload = {
-      ...payload,
-      brand: { id: matched?.id, name: matched?.name }
+    // Append saleItem fields individually
+    for (const key in payload.saleItem) {
+      if (Object.prototype.hasOwnProperty.call(payload.saleItem, key)) {
+        // Exclude images array which is handled separately
+        if (key === 'images') continue;
+        formData.append(`saleItem.${key}`, payload.saleItem[key]);
+      }
+    }
+    // Handle brand.id separately as shown in Postman image
+    if (payload.saleItem.brand && payload.saleItem.brand.id) {
+        formData.append(`saleItem.brand.id`, payload.saleItem.brand.id);
+        console.log(payload.saleItem.brand.id);
     }
 
-    const a = await editSaleItem(route.params.id, sendPayload);
-    alertStore.setModuleAlert('saleItem','updated')
-    router.push({ path: `/sale-items/${route.params.id}`});
+    // Append imageInfos fields with correct indexing
+    if (payload.imageInfos && payload.imageInfos.length > 0) {
+      payload.imageInfos.forEach((info, index) => {
+        for (const key in info) {
+          if (Object.prototype.hasOwnProperty.call(info, key)) {
+            // Check if the value is a file (e.g., File object)
+            if (info[key] instanceof File) {
+                formData.append(`imageInfos[${index}].${key}`, info[key]);
+            } else {
+                formData.append(`imageInfos[${index}].${key}`, JSON.stringify(info[key]));
+            }
+          }
+        }
+      });
+    }
 
+    // Append new files separately with key "files" as in Postman
+    if (payload.files && payload.files.length > 0) {
+      payload.files.forEach((file) => {
+        formData.append(`files`, file);
+      });
+    }
+
+    const a = await editSaleItem(route.params.id, formData);
+
+    alertStore.setModuleAlert('saleItem', 'updated');
+    router.push({ path: `/sale-items/${route.params.id}` });
   } catch (err) {
     if (err.response?.status === 404) showErrorModal.value = true;
     else console.error(err);

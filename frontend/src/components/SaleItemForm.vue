@@ -7,15 +7,15 @@
           <img :src="mainImagePreview" class="w-full rounded-lg object-cover aspect-square mb-4" />
           
           <div class="flex gap-2 overflow-x-auto pb-2">
-            <div v-for="(item) in fileList" :key="item.id"
-                 class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg overflow-hidden border-2 cursor-pointer transition-all duration-200"
-                 :class="{ 'border-blue-500 ring-2 ring-blue-300': mainImagePreview === item.previewUrl }"
-                 @click="setMainImage(item.previewUrl)">
+            <div v-for="(item) in fileList.filter(f => !f.isDeleted)" :key="item.id"
+                  class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg overflow-hidden border-2 cursor-pointer transition-all duration-200"
+                  :class="{ 'border-blue-500 ring-2 ring-blue-300': mainImagePreview === item.previewUrl }"
+                  @click="setMainImage(item.previewUrl)">
               <img :src="item.previewUrl" class="w-full h-full object-cover" />
             </div>
             <label for="file-upload"
-                   class="w-24 h-24 flex-shrink-0 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer text-gray-500 hover:bg-gray-200 transition-colors duration-200"
-                   :class="{'cursor-not-allowed opacity-50': fileList.length >= 4}">
+                    class="w-24 h-24 flex-shrink-0 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer text-gray-500 hover:bg-gray-200 transition-colors duration-200"
+                    :class="{'cursor-not-allowed opacity-50': fileList.filter(f => !f.isDeleted).length >= 4}">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
               </svg>
@@ -23,10 +23,10 @@
           </div>
         </div>
         
-        <input type="file" id="file-upload" multiple accept="image/*" @change="handleFileChange" class="hidden" :disabled="fileList.length >= 4"/>
+        <input type="file" id="file-upload" multiple accept="image/*" @change="handleFileChange" class="hidden" :disabled="fileList.filter(f => !f.isDeleted).length >= 4"/>
         <label for="file-upload"
-               class="itbms-upload-button mt-4 inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-200 cursor-pointer shadow-md"
-               :class="{'cursor-not-allowed opacity-50': fileList.length >= 4}">
+                class="itbms-upload-button mt-4 inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-200 cursor-pointer shadow-md"
+                :class="{'cursor-not-allowed opacity-50': fileList.filter(f => !f.isDeleted).length >= 4}">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
@@ -35,35 +35,35 @@
         <p v-if="errors.images" class="itbms-message text-red-500 text-sm mt-2">{{ errors.images }}</p>
       
         <div class="mt-4 space-y-2">
-            <div v-for="(item, index) in fileList" :key="item.id"
-                 :class="`itbms-picture-file${index + 1}`"
-                 class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm border border-gray-200">
-                <span class="text-gray-700 truncate mr-2">{{ item.name }}</span>
-                <div class="flex items-center gap-2">
-                    <button type="button" @click="moveFileUp(item.id)"
-                            :class="`itbms-picture-file${index + 1}-up`"
-                            :disabled="index === 0"
-                            class="p-1 rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-                        </svg>
-                    </button>
-                    <button type="button" @click="moveFileDown(item.id)"
-                            :class="`itbms-picture-file${index + 1}-down`"
-                            :disabled="index === fileList.length - 1"
-                            class="p-1 rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                    <button type="button" @click="removeFile(item.id)"
-                            :class="`itbms-picture-file${index + 1}-clear`"
-                            class="p-1 rounded-full text-red-500 hover:bg-red-100">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
+            <div v-for="(item, index) in fileList.filter(f => !f.isDeleted)" :key="item.id"
+                  :class="`itbms-picture-file${index + 1}`"
+                  class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+              <span class="text-gray-700 truncate mr-2">{{ item.name }}</span>
+              <div class="flex items-center gap-2">
+                  <button type="button" @click="moveFileUp(item.id)"
+                          :class="`itbms-picture-file${index + 1}-up`"
+                          :disabled="index === 0"
+                          class="p-1 rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                      </svg>
+                  </button>
+                  <button type="button" @click="moveFileDown(item.id)"
+                          :class="`itbms-picture-file${index + 1}-down`"
+                          :disabled="index === fileList.value.filter(f => !f.isDeleted).length - 1"
+                          class="p-1 rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                      </svg>
+                  </button>
+                  <button type="button" @click="removeFile(item.id)"
+                          :class="`itbms-picture-file${index + 1}-clear`"
+                          class="p-1 rounded-full text-red-500 hover:bg-red-100">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                  </button>
+              </div>
             </div>
         </div>
       </div>
@@ -87,7 +87,7 @@
             <select @blur="trim('brandName')" v-model="form.brandName"
               class="itbms-brand w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-200"
               required :ref="el => inputRefs[0] = el" @keydown.enter.prevent="handleEnter(0)">
-              <option v-if="formtype !== 'edit'" value="" selected>  
+              <option v-if="formtype !== 'edit'" value="" selected> 
               </option>
               <option v-for="(brand, index) in brands" :key="brand.id || index" :value="brand.name">
                 {{ brand?.name }}
@@ -224,20 +224,18 @@ const { getImageUrl } = stateStore;
 const inputRefs = ref([]);
 const router = useRouter();
 const submitting = ref(false);
-const originData = ref({});
+const originData = ref({ fileList: [] }); // แก้ไข: กำหนดค่าเริ่มต้นให้มี property fileList
 
 const props = defineProps({
   formtype: String,
-  form: Object, // form object passed from parent (SaleItemAdd or SaleItemEdit)
+  form: Object,
 });
 
 const form = ref({ ...props.form });
 const brands = ref([]);
 
-// New refs for image handling
-// เพิ่ม isDeleted ใน fileList เพื่อติดตามไฟล์ที่ถูกลบ
-const fileList = ref([]); // Stores { id: string, file: File | null, previewUrl: string, name: string, isNew: boolean, isDeleted: boolean, order: number (for existing) }
-const mainImagePreview = ref(getImageUrl.value || 'https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture'); // Default placeholder
+const fileList = ref([]);
+const mainImagePreview = ref('https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture');
 
 
 const errors = reactive({
@@ -250,7 +248,7 @@ const errors = reactive({
   storageGb: '',
   quantity: '',
   color: '',
-  images: '', // New error field for images
+  images: '',
 });
 
 const handleEnter = (index) => {
@@ -264,9 +262,10 @@ const setMainImage = (url) => {
 
 const handleFileChange = (event) => {
   const files = Array.from(event.target.files);
-  const newFilesToAdd = files.slice(0, 4 - fileList.value.length);
+  const existingFilesCount = fileList.value.filter(f => !f.isDeleted).length;
+  const newFilesToAdd = files.slice(0, 4 - existingFilesCount);
 
-  if (newFilesToAdd.length === 0 && fileList.value.length === 0) {
+  if (newFilesToAdd.length === 0 && existingFilesCount === 0) {
     errors.images = 'Please select at least one image.';
     return;
   }
@@ -289,7 +288,7 @@ const handleFileChange = (event) => {
         isDeleted: false,
         originalOrder: null
       });
-      if (mainImagePreview.value === getImageUrl.value || mainImagePreview.value.startsWith('https://placehold.co/')) {
+      if (mainImagePreview.value === 'https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture') {
         mainImagePreview.value = e.target.result;
       }
     };
@@ -300,51 +299,50 @@ const handleFileChange = (event) => {
 const removeFile = (idToRemove) => {
   const indexToRemove = fileList.value.findIndex(item => item.id === idToRemove);
   if (indexToRemove !== -1) {
-    const removedItem = fileList.value.splice(indexToRemove, 1)[0];
+    const removedItem = fileList.value[indexToRemove];
+    if (!removedItem.isNew) {
+      removedItem.isDeleted = true;
+    } else {
+      fileList.value.splice(indexToRemove, 1);
+    }
     
-    // หากภาพที่ถูกลบเป็นภาพหลัก ให้เปลี่ยนภาพหลักเป็นภาพแรกที่เหลือ
     if (mainImagePreview.value === removedItem.previewUrl) {
-      if (fileList.value.length > 0) {
-        mainImagePreview.value = fileList.value[0].previewUrl;
+      const remainingImages = fileList.value.filter(item => !item.isDeleted);
+      if (remainingImages.length > 0) {
+        mainImagePreview.value = remainingImages[0].previewUrl;
       } else {
         mainImagePreview.value = 'https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture';
       }
     }
-
-    // แก้ไข: สำหรับโหมดแก้ไข, หากไฟล์ที่ถูกลบไม่ใช่ไฟล์ใหม่ ให้ส่งข้อมูลแจ้งการลบไปยัง backend
-    // ไม่ต้องทำอะไรใน removeFile ที่นี่, แต่ให้ payload computed property จัดการแทน
-    // การใช้ computed property isFormModified ก็จะจัดการการเปลี่ยนแปลงนี้ได้
   }
-  if (props.formtype) {
-    validateImages();
-  }
-  if (props.formtype === 'edit') {
-    
-  }
+  validateImages();
 };
 
 const moveFile = (fromIndex, toIndex) => {
-  if (fromIndex < 0 || fromIndex >= fileList.value.length ||
-      toIndex < 0 || toIndex >= fileList.value.length || fromIndex === toIndex) {
-    return;
-  }
-  const element = fileList.value.splice(fromIndex, 1)[0];
-  fileList.value.splice(toIndex, 0, element);
+  const visibleFiles = fileList.value.filter(f => !f.isDeleted);
+  const element = visibleFiles.splice(fromIndex, 1)[0];
+  visibleFiles.splice(toIndex, 0, element);
+
+  const deletedFiles = fileList.value.filter(f => f.isDeleted);
+  fileList.value = [...visibleFiles, ...deletedFiles];
+
   if (mainImagePreview.value === element.previewUrl) {
       mainImagePreview.value = element.previewUrl;
   }
 };
 
 const moveFileUp = (id) => {
-  const index = fileList.value.findIndex(item => item.id === id);
+  const visibleFiles = fileList.value.filter(f => !f.isDeleted);
+  const index = visibleFiles.findIndex(item => item.id === id);
   if (index > 0) {
     moveFile(index, index - 1);
   }
 };
 
 const moveFileDown = (id) => {
-  const index = fileList.value.findIndex(item => item.id === id);
-  if (index < fileList.value.length - 1) {
+  const visibleFiles = fileList.value.filter(f => !f.isDeleted);
+  const index = visibleFiles.findIndex(item => item.id === id);
+  if (index < visibleFiles.length - 1) {
     moveFile(index, index + 1);
   }
 };
@@ -369,27 +367,24 @@ onMounted(async () => {
     console.error("Failed to load brands", err);
   }
 
-  if (props.formtype === "edit") {
-    Object.assign(form.value, props.form);
-    
-    originData.value = JSON.parse(JSON.stringify(form.value));
+  if (props.formtype === "edit" && props.form.images) {
+    fileList.value = props.form.images.map(img => ({
+      id: img.id,
+      file: null,
+      previewUrl: img.url,
+      name: img.fileName,
+      isNew: false,
+      isDeleted: false,
+      originalOrder: img.order
+    })).sort((a, b) => (a.originalOrder || 0) - (b.originalOrder || 0));
 
-    if (props.form.images && props.form.images.length > 0) {
-      fileList.value = props.form.images.map((img, index) => ({
-        id: img.id || `existing-${index}-${Math.random().toString(36).substr(2, 9)}`,
-        file: null,
-        previewUrl: img.url,
-        name: img.fileName,
-        isNew: false,
-        isDeleted: false,
-        originalOrder: img.order
-      })).sort((a, b) => (a.originalOrder || 0) - (b.originalOrder || 0));
-
-      if (fileList.value.length > 0) {
-        mainImagePreview.value = fileList.value[0].previewUrl;
-      }
+    if (fileList.value.length > 0) {
+      mainImagePreview.value = fileList.value[0].previewUrl;
     }
-    originData.value.fileList = JSON.parse(JSON.stringify(fileList.value));
+    originData.value = { 
+      ...JSON.parse(JSON.stringify(props.form)), 
+      fileList: JSON.parse(JSON.stringify(fileList.value))
+    };
   }
 });
 
@@ -420,8 +415,7 @@ const validateField = (key) => {
       break;
     case 'description':
       const trimmedDescription = value?.trim() || '';
-      errors.description = trimmedDescription.length === 0 || trimmedDescription.length > 16384  ? "Description must be 1-16,384 characters long." : '';
-
+      errors.description = trimmedDescription.length === 0 || trimmedDescription.length > 16384 ? "Description must be 1-16,384 characters long." : '';
       break;
     case 'price':
       errors.price = value === '' || isNaN(Number(value)) || Number(value) < 0 ? "Price must be non-negative integer." : '';
@@ -453,7 +447,7 @@ const validateField = (key) => {
 };
 
 const validateImages = () => {
-  if (props.formtype !== 'edit' && fileList.value.length === 0) {
+  if (props.formtype !== 'edit' && fileList.value.filter(f => !f.isDeleted).length === 0) {
     errors.images = 'Please upload at least one image for a new product.';
     return false;
   }
@@ -497,29 +491,38 @@ const payload = computed(() => {
     }
   };
 
-  // รวมข้อมูลที่ส่งในทั้งสองโหมด (ADD, EDIT) ให้อยู่ในรูปแบบเดียวกัน
-  const imageInfos = fileList.value.map((item, index) => ({
-    order: index,
-    fileName: item.name,
-    status: item.isNew ? 'NEW' : 'ONLINE',
-    id: item.id
-  }));
+  const imageInfos = [];
+  const filesToUpload = [];
 
-  const deletedImageInfos = (props.form.images || []).filter(originalImg => 
+  fileList.value.filter(item => !item.isDeleted).forEach((item, index) => {
+    imageInfos.push({
+      order: index + 1,
+      fileName: item.name,
+      status: item.isNew ? 'NEW' : 'ONLINE',
+      id: item.id.includes('existing') ? parseInt(item.id.replace('existing-', '')) : null
+    });
+    if (item.isNew) {
+      filesToUpload.push(item.file);
+    }
+  });
+
+  const deletedImages = (originData.value.fileList || []).filter(originalImg => 
     !fileList.value.some(currentImg => currentImg.id === originalImg.id && !currentImg.isNew)
-  ).map(deletedImg => ({
-    id: deletedImg.id,
-    fileName: deletedImg.fileName,
-    order: deletedImg.order,
-    status: 'DELETE'
-  }));
+  );
 
-  const filesToUpload = fileList.value.filter(item => item.isNew).map(item => item.file);
+  deletedImages.forEach(deletedImg => {
+    imageInfos.push({
+      id: deletedImg.id,
+      fileName: deletedImg.name,
+      order: deletedImg.originalOrder,
+      status: 'DELETE'
+    });
+  });
 
   return {
     saleItem: dtoPayload,
-    imageInfos: [...imageInfos, ...deletedImageInfos],
-    files: filesToUpload
+    imageInfos: imageInfos,
+    files: filesToUpload,
   };
 });
 
@@ -534,7 +537,7 @@ const isFormValid = computed(() => {
   );
 
   if (props.formtype !== 'edit') {
-    baseValidation = baseValidation && fileList.value.length > 0;
+    baseValidation = baseValidation && fileList.value.filter(f => !f.isDeleted).length > 0;
   }
   return baseValidation;
 });
@@ -542,38 +545,34 @@ const isFormValid = computed(() => {
 const isFormModified = computed(() => {
   const currentFormData = JSON.parse(JSON.stringify(form.value));
   const originalFormData = JSON.parse(JSON.stringify(originData.value));
+  
   delete currentFormData.images;
   delete originalFormData.images;
+  
   let formFieldsModified = JSON.stringify(currentFormData) !== JSON.stringify(originalFormData);
 
   let imagesModified = false;
-  const currentImageInfo = fileList.value.map(item => ({
+  
+  const currentFileStatus = fileList.value.filter(f => !f.isDeleted).map(item => ({
     id: item.id,
-    previewUrl: item.previewUrl,
-    name: item.name,
+    isNew: item.isNew
+  }));
+  
+  const originalFileStatus = (originData.value.fileList || []).map(item => ({
+    id: item.id,
     isNew: item.isNew
   }));
 
-  const originalImageInfo = (originData.value.fileList || []).map(item => ({
-    id: item.id,
-    previewUrl: item.previewUrl,
-    name: item.name,
-    isNew: item.isNew
-  }));
-
-  if (currentImageInfo.length !== originalImageInfo.length) {
+  if (currentFileStatus.length !== originalFileStatus.length) {
     imagesModified = true;
   } else {
-    for (let i = 0; i < currentImageInfo.length; i++) {
-      if (currentImageInfo[i].id !== originalImageInfo[i].id ||
-          currentImageInfo[i].previewUrl !== originalImageInfo[i].previewUrl ||
-          currentImageInfo[i].isNew !== originalImageInfo[i].isNew) {
+    for (let i = 0; i < currentFileStatus.length; i++) {
+      if (currentFileStatus[i].id !== originalFileStatus[i].id || currentFileStatus[i].isNew !== originalFileStatus[i].isNew) {
         imagesModified = true;
         break;
       }
     }
   }
-
   return formFieldsModified || imagesModified;
 });
 

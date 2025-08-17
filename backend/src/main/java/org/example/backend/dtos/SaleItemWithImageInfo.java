@@ -11,5 +11,4 @@ import java.util.List;
 public class SaleItemWithImageInfo {
     private SaleItemDetailForCreateOrUpdateDto saleItem;
     private List<SaleItemImageRequest> imageInfos;
-
 }

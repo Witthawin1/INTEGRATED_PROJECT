@@ -103,7 +103,7 @@ public class SaleItemController {
 //        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
 //    }
 
-    @PostMapping("/v1/sale-items")
+    @PostMapping("/v2/sale-items")
     public ResponseEntity<SaleItemDetailDTO> createSaleItem(
             @RequestParam("files") List<MultipartFile> files,
             @ModelAttribute SaleItemCreateDTO dto) {
