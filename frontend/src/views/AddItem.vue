@@ -37,13 +37,9 @@ import { useAlertStore } from "../stores/alertStore";
 
 const alertStore = useAlertStore()
 
-// router
 const router = useRouter();
-
-// all brand
 const brands = ref([]);
 
-// form data
 const form = ref({
   brandName: "",
   model: "",
@@ -56,7 +52,6 @@ const form = ref({
   description: "",
 });
 
-// fetch all brand
 onMounted(async () => {
   try {
     brands.value = await fetchBrands();
@@ -68,27 +63,59 @@ onMounted(async () => {
 
 const submitting = ref(false);
 
-// save saleItems
 const saveProduct = async (payload) => {
   try {
-    const matched = brands.value.find(b => b.name === payload.brand.name);
-    const sendPayload = {
-      ...payload,
-      brand: { id: matched?.id, name: matched?.name }
+    const formData = new FormData();
+    
+    // 1. ตรวจสอบและสร้าง brandPayload
+    let brandData = payload.saleItem.brand; // ใช้ payload.saleItem
+    if (!brandData || !brandData.name) {
+      alertStore.setModuleAlert('saleItem', 'error', 'Brand name is required.');
+      return;
     }
-    const res = await postSaleItem(sendPayload);
-    if (res && res.ok) {
-      // router.push({ path: "/sale-items/list"});
-      router.back()
-      alertStore.setModuleAlert('saleItem','created')
+    const matched = brands.value.find(b => b.name === brandData.name);
+    let brandPayload = matched ? { id: matched.id, name: matched.name } : { name: brandData.name };
+    
+    // 2. ปรับปรุง saleItem DTO ด้วย brandPayload
+    const sendPayload = {
+      ...payload.saleItem,
+      brand: brandPayload,
+    };
+    
+    // 3. เพิ่ม DTO และ imageInfos ลงใน FormData
+    // Note: Backend ควรจะรับ saleItem และ imageInfos เป็น JSON strings
+    formData.append('saleItem', JSON.stringify(sendPayload));
+    formData.append('imageInfos', JSON.stringify(payload.imageInfos));
+
+    // 4. เพิ่มไฟล์ภาพลงใน FormData
+    if (payload.files && payload.files.length > 0) {
+      payload.files.forEach((file) => {
+        formData.append('files', file);
+      });
     } else {
-      alert("Failed to add product.");
+        // กรณีไม่มีไฟล์ในโหมด add
+        alertStore.setModuleAlert('saleItem', 'error', 'Please upload at least one image.');
+        return;
+    }
+
+    submitting.value = true;
+    
+    // 5. ส่ง FormData ไปยัง postSaleItem
+    const res = await postSaleItem(formData);
+    
+    if (res && res.ok) {
+      router.push({ path: "/sale-items/list" });
+      alertStore.setModuleAlert('saleItem', 'created');
+    } else {
+      alertStore.setModuleAlert('saleItem', 'error', 'Failed to add product.');
+      const errorData = await res.json();
+      console.error('Backend Error:', errorData);
     }
   } catch (error) {
-    console.error(error);
-    alert("An error occurred.");
+    console.error("An error occurred during product submission:", error);
+    alertStore.setModuleAlert('saleItem', 'error', 'An unexpected error occurred.');
+  } finally {
+    submitting.value = false;
   }
-  submitting.value = false;
 };
-
 </script>

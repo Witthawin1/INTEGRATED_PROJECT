@@ -5,7 +5,72 @@
       <div class="md:w-1/2 w-full">
         <div
           class="bg-gray-50 rounded-xl border border-gray-200 shadow-sm p-3 transition-all duration-300 hover:shadow-md">
-          <img :src="getImageUrl" class="w-full rounded-lg object-cover aspect-square" />
+          <!-- Main Image Preview -->
+          <img :src="mainImagePreview" class="w-full rounded-lg object-cover aspect-square mb-4" />
+          
+          <!-- Thumbnail Previews -->
+          <div class="flex gap-2 overflow-x-auto pb-2">
+            <div v-for="(item) in fileList" :key="item.id"
+                 class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg overflow-hidden border-2 cursor-pointer transition-all duration-200"
+                 :class="{ 'border-blue-500 ring-2 ring-blue-300': mainImagePreview === item.previewUrl }"
+                 @click="setMainImage(item.previewUrl)">
+              <img :src="item.previewUrl" class="w-full h-full object-cover" />
+            </div>
+            <!-- Placeholder for additional images or upload button if needed -->
+            <label for="file-upload"
+                   class="w-24 h-24 flex-shrink-0 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer text-gray-500 hover:bg-gray-200 transition-colors duration-200"
+                   :class="{'cursor-not-allowed opacity-50': fileList.length >= 4}">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+            </label>
+          </div>
+        </div>
+        
+        <!-- Upload Button (visible below preview area) -->
+        <input type="file" id="file-upload" multiple accept="image/*" @change="handleFileChange" class="hidden" :disabled="fileList.length >= 4"/>
+        <label for="file-upload"
+               class="itbms-upload-button mt-4 inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-200 cursor-pointer shadow-md"
+               :class="{'cursor-not-allowed opacity-50': fileList.length >= 4}">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          Upload Pictures
+        </label>
+        <p v-if="errors.images" class="itbms-message text-red-500 text-sm mt-2">{{ errors.images }}</p>
+      
+        <!-- List of Uploaded Files with Controls -->
+        <div class="mt-4 space-y-2">
+            <div v-for="(item, index) in fileList" :key="item.id"
+                 :class="`itbms-picture-file${index + 1}`"
+                 class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm border border-gray-200">
+                <span class="text-gray-700 truncate mr-2">{{ item.name }}</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="moveFileUp(item.id)"
+                            :class="`itbms-picture-file${index + 1}-up`"
+                            :disabled="index === 0"
+                            class="p-1 rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                        </svg>
+                    </button>
+                    <button type="button" @click="moveFileDown(item.id)"
+                            :class="`itbms-picture-file${index + 1}-down`"
+                            :disabled="index === fileList.length - 1"
+                            class="p-1 rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <button type="button" @click="removeFile(item.id)"
+                            :class="`itbms-picture-file${index + 1}-clear`"
+                            class="p-1 rounded-full text-red-500 hover:bg-red-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
         </div>
       </div>
  
@@ -60,6 +125,14 @@
                 </div>
               </div>
               <p v-if="errors.price" class="itbms-message text-red-500 text-sm mt-1">{{ errors.price }}</p>
+            </div>
+             <!-- Quantity is now here -->
+            <div>
+              <label class="text-gray-600 text-sm block mb-1">Quantity <span class="text-red-500">*</span></label>
+              <input @blur="trim('quantity')" v-model="form.quantity" type="number" placeholder="1"
+                class="itbms-quantity w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-200"
+                :ref="el => inputRefs[8] = el" @keydown.enter.prevent="handleEnter(8)" />
+              <p v-if="errors.quantity" class="itbms-message text-red-500 text-sm mt-1">{{ errors.quantity }}</p>
             </div>
           </div>
  
@@ -126,15 +199,6 @@
                   :ref="el => inputRefs[7] = el" @keydown.enter.prevent="handleEnter(7)" />
                 <p v-if="errors.color" class="itbms-message text-red-500 text-sm mt-1">{{ errors.color }}</p>
               </div>
- 
-              <div>
-                <label class="text-gray-600 text-sm block mb-1">Quantity</label>
- 
-                <input @blur="trim('quantity')" v-model="form.quantity" type="number" placeholder="1"
-                  class="itbms-quantity w-full  border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-200"
-                  :ref="el => inputRefs[8] = el" @keydown.enter.prevent="handleEnter(8)" />
-                <p v-if="errors.quantity" class="itbms-message text-red-500 text-sm mt-1">{{ errors.quantity }}</p>
-              </div>
             </div>
           </div>
  
@@ -176,11 +240,17 @@ const originData = ref({});
  
 const props = defineProps({
   formtype: String,
-  form: Object,
+  form: Object, // form object passed from parent (SaleItemAdd or SaleItemEdit)
 });
  
 const form = ref({ ...props.form });
 const brands = ref([]);
+
+// New refs for image handling
+// เพิ่ม isDeleted ใน fileList เพื่อติดตามไฟล์ที่ถูกลบ
+const fileList = ref([]); // Stores { id: string, file: File | null, previewUrl: string, name: string, isNew: boolean, isDeleted: boolean, order: number (for existing) }
+const mainImagePreview = ref(getImageUrl.value || 'https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture'); // Default placeholder
+
  
 const errors = reactive({
   brandName: '',
@@ -192,41 +262,143 @@ const errors = reactive({
   storageGb: '',
   quantity: '',
   color: '',
+  images: '', // New error field for images
 });
  
 const handleEnter = (index) => {
   const nextInput = inputRefs.value[index + 1];
   if (nextInput) nextInput.focus();
 };
+
+const setMainImage = (url) => {
+  mainImagePreview.value = url;
+};
+
+const handleFileChange = (event) => {
+  const files = Array.from(event.target.files);
+  const newFilesToAdd = files.slice(0, 4 - fileList.value.length);
+
+  if (newFilesToAdd.length === 0 && fileList.value.length === 0) {
+    errors.images = 'Please select at least one image.';
+    return;
+  }
+  if (files.length > newFilesToAdd.length) {
+    errors.images = `Maximum 4 pictures are allowed. Only the first ${newFilesToAdd.length} pictures will be uploaded.`;
+  } else {
+    errors.images = '';
+  }
+
+  newFilesToAdd.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const uniqueId = `new-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      fileList.value.push({
+        id: uniqueId, 
+        file: file,
+        previewUrl: e.target.result,
+        name: file.name,
+        isNew: true,
+        isDeleted: false,
+        originalOrder: null
+      });
+      if (mainImagePreview.value === getImageUrl.value || mainImagePreview.value.startsWith('https://placehold.co/')) {
+        mainImagePreview.value = e.target.result;
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+};
+
+const removeFile = (idToRemove) => {
+  const indexToRemove = fileList.value.findIndex(item => item.id === idToRemove);
+  if (indexToRemove !== -1) {
+    const removedItem = fileList.value.splice(indexToRemove, 1)[0];
+    
+    // หากภาพที่ถูกลบเป็นภาพหลัก ให้เปลี่ยนภาพหลักเป็นภาพแรกที่เหลือ
+    if (mainImagePreview.value === removedItem.previewUrl) {
+      if (fileList.value.length > 0) {
+        mainImagePreview.value = fileList.value[0].previewUrl;
+      } else {
+        mainImagePreview.value = 'https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture';
+      }
+    }
+
+    // แก้ไข: สำหรับโหมดแก้ไข, หากไฟล์ที่ถูกลบไม่ใช่ไฟล์ใหม่ ให้ส่งข้อมูลแจ้งการลบไปยัง backend
+    // ไม่ต้องทำอะไรใน removeFile ที่นี่, แต่ให้ payload computed property จัดการแทน
+    // การใช้ computed property isFormModified ก็จะจัดการการเปลี่ยนแปลงนี้ได้
+  }
+  if (props.formtype !== 'edit') {
+    validateImages();
+  }
+};
+
+const moveFile = (fromIndex, toIndex) => {
+  if (fromIndex < 0 || fromIndex >= fileList.value.length ||
+      toIndex < 0 || toIndex >= fileList.value.length || fromIndex === toIndex) {
+    return;
+  }
+  const element = fileList.value.splice(fromIndex, 1)[0];
+  fileList.value.splice(toIndex, 0, element);
+  if (mainImagePreview.value === element.previewUrl) {
+      mainImagePreview.value = element.previewUrl;
+  }
+};
+
+const moveFileUp = (id) => {
+  const index = fileList.value.findIndex(item => item.id === id);
+  if (index > 0) {
+    moveFile(index, index - 1);
+  }
+};
+
+const moveFileDown = (id) => {
+  const index = fileList.value.findIndex(item => item.id === id);
+  if (index < fileList.value.length - 1) {
+    moveFile(index, index + 1);
+  }
+};
  
 onMounted(async () => {
-  console.log(props.formtype);
-  console.log(props.form);
-  
   try {
     brands.value = await fetchBrands();
     brands.value.sort((a, b) => a.name.localeCompare(b.name));
     
- if (props.formtype !== 'edit') {
-   if (brands.value.length > 0 && !form.value.brandId) {
-      form.value.brandId = brands.value[0].id;
+    if (props.formtype !== 'edit') {
+      if (brands.value.length > 0 && !form.value.brandId) {
+        form.value.brandId = brands.value[0].id;
+      }
+      if (form.value.quantity === undefined || form.value.quantity === null || isNaN(Number(form.value.quantity))) {
+        form.value.quantity = 1;
+      }
+      if (form.value.price === undefined || form.value.price === null || isNaN(Number(form.value.price))) {
+        form.value.price = 0;
+      }
     }
- }
   } catch (err) {
     console.error("Failed to load brands", err);
   }
  
   if (props.formtype === "edit") {
-    console.log("edit");
-    
     Object.assign(form.value, props.form);
+    
     originData.value = JSON.parse(JSON.stringify(form.value));
-    console.log(form.value);
-    console.log(originData.value);
-    console.log(JSON.stringify(form.value) === JSON.stringify(originData.value));
-    console.log(isFormModified.value);
-    
-    
+
+    if (props.form.images && props.form.images.length > 0) {
+      fileList.value = props.form.images.map((img, index) => ({
+        id: img.id || `existing-${index}-${Math.random().toString(36).substr(2, 9)}`,
+        file: null,
+        previewUrl: img.url,
+        name: img.fileName,
+        isNew: false,
+        isDeleted: false,
+        originalOrder: img.order
+      })).sort((a, b) => (a.originalOrder || 0) - (b.originalOrder || 0));
+
+      if (fileList.value.length > 0) {
+        mainImagePreview.value = fileList.value[0].previewUrl;
+      }
+    }
+    originData.value.fileList = JSON.parse(JSON.stringify(fileList.value));
   }
 });
  
@@ -235,6 +407,13 @@ watch(
   (selectedId) => {
     const selected = brands.value.find((b) => b.id === selectedId);
     form.value.brandName = selected ? selected.name : '';
+  }
+);
+watch(
+  () => form.value.brandName,
+  (selectedName) => {
+    const selected = brands.value.find((b) => b.name === selectedName);
+    form.value.brandId = selected ? selected.id : null;
   }
 );
  
@@ -281,10 +460,27 @@ const validateField = (key) => {
       break;
   }
 };
+
+const validateImages = () => {
+  if (props.formtype !== 'edit' && fileList.value.length === 0) {
+    errors.images = 'Please upload at least one image for a new product.';
+    return false;
+  }
+  errors.images = '';
+  return true;
+};
  
 const validateForm = () => {
-  ['brandName', 'model', 'description', 'price', 'ramGb', 'screenSizeInch', 'storageGb', 'quantity', 'color'].forEach(validateField);
-  return !Object.values(errors).some(e => e);
+  let isValid = true;
+  ['brandName', 'model', 'description', 'price', 'ramGb', 'screenSizeInch', 'storageGb', 'quantity', 'color'].forEach(key => {
+    validateField(key);
+    if (errors[key]) isValid = false;
+  });
+  
+  if (props.formtype !== 'edit') {
+    if (!validateImages()) isValid = false;
+  }
+  return isValid;
 };
  
 const trim = (key) => {
@@ -294,32 +490,101 @@ const trim = (key) => {
   validateField(key)
 };
  
-const payload = computed(() => ({
-  model: form.value.model.trim(),
-  description: form.value.description.trim(),
-  price: Number(form.value.price),
-  quantity: form.value.quantity,
-  color: form.value.color?.trim() || null,
-  ramGb: form.value.ramGb ? Number(form.value.ramGb) : null,
-  screenSizeInch: form.value.screenSizeInch ? Number(form.value.screenSizeInch) : null,
-  storageGb: form.value.storageGb ? Number(form.value.storageGb) : undefined,
-  brand: {
-    id: form.value.brandId,
-    name: form.value.brandName,
-  }
-}));
+const payload = computed(() => {
+  const dtoPayload = {
+    model: form.value.model.trim(),
+    description: form.value.description.trim(),
+    price: Number(form.value.price),
+    quantity: Number(form.value.quantity),
+    color: form.value.color?.trim() || null,
+    ramGb: form.value.ramGb ? Number(form.value.ramGb) : null,
+    screenSizeInch: form.value.screenSizeInch ? Number(form.value.screenSizeInch) : null,
+    storageGb: form.value.storageGb ? Number(form.value.storageGb) : null,
+    brand: {
+      id: form.value.brandId,
+      name: form.value.brandName,
+    }
+  };
+
+  // รวมข้อมูลที่ส่งในทั้งสองโหมด (ADD, EDIT) ให้อยู่ในรูปแบบเดียวกัน
+  const imageInfos = fileList.value.map((item, index) => ({
+    order: index,
+    fileName: item.name,
+    status: item.isNew ? 'NEW' : 'ONLINE',
+    id: item.id
+  }));
+
+  const deletedImageInfos = (props.form.images || []).filter(originalImg => 
+    !fileList.value.some(currentImg => currentImg.id === originalImg.id && !currentImg.isNew)
+  ).map(deletedImg => ({
+    id: deletedImg.id,
+    fileName: deletedImg.fileName,
+    order: deletedImg.order,
+    status: 'DELETE'
+  }));
+
+  const filesToUpload = fileList.value.filter(item => item.isNew).map(item => item.file);
+
+  return {
+    saleItem: dtoPayload,
+    imageInfos: [...imageInfos, ...deletedImageInfos],
+    files: filesToUpload
+  };
+});
  
 const isFormValid = computed(() => {
-  return (
+  let baseValidation = (
     form.value.brandName &&
     form.value.model?.trim().length > 0 &&
     form.value.description?.trim().length > 0 &&
     form.value.price >= 0 &&
+    form.value.quantity >= 0 &&
     !Object.values(errors).some((e) => e)
   );
+
+  if (props.formtype !== 'edit') {
+    baseValidation = baseValidation && fileList.value.length > 0;
+  }
+  return baseValidation;
 });
  
-const isFormModified = computed(() => JSON.stringify(form.value) !== JSON.stringify(originData.value));
+const isFormModified = computed(() => {
+  const currentFormData = JSON.parse(JSON.stringify(form.value));
+  const originalFormData = JSON.parse(JSON.stringify(originData.value));
+  delete currentFormData.images;
+  delete originalFormData.images;
+  let formFieldsModified = JSON.stringify(currentFormData) !== JSON.stringify(originalFormData);
+
+  let imagesModified = false;
+  const currentImageInfo = fileList.value.map(item => ({
+    id: item.id,
+    previewUrl: item.previewUrl,
+    name: item.name,
+    isNew: item.isNew
+  }));
+
+  const originalImageInfo = (originData.value.fileList || []).map(item => ({
+    id: item.id,
+    previewUrl: item.previewUrl,
+    name: item.name,
+    isNew: item.isNew
+  }));
+
+  if (currentImageInfo.length !== originalImageInfo.length) {
+    imagesModified = true;
+  } else {
+    for (let i = 0; i < currentImageInfo.length; i++) {
+      if (currentImageInfo[i].id !== originalImageInfo[i].id ||
+          currentImageInfo[i].previewUrl !== originalImageInfo[i].previewUrl ||
+          currentImageInfo[i].isNew !== originalImageInfo[i].isNew) {
+        imagesModified = true;
+        break;
+      }
+    }
+  }
+
+  return formFieldsModified || imagesModified;
+});
  
 const emits = defineEmits(["payload"]);
  
@@ -329,5 +594,6 @@ const handleSubmit = () => {
   }
 };
 </script>
+ 
  
 <style scoped></style>
