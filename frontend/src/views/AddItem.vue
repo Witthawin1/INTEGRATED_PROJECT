@@ -2,9 +2,7 @@
   <div class="flex flex-col min-h-screen bg-gradient-to-br from-indigo-100 via-white to-purple-100 text-black">
     <Header />
     <main class="flex-grow">
-      <!-- Add Product Form -->
       <div class="bg-white text-black px-8 py-10 mx-auto max-w-6xl rounded-2xl shadow-lg mt-8 mb-12">
-        <!-- Breadcrumb Navigation -->
         <nav class="flex items-center text-lg text-gray-600 mb-6">
           <router-link to="/sale-items"
             class="itbms-home-button font-medium text-blue-600 hover:text-blue-800 transition-colors">
@@ -25,18 +23,16 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, computed } from "vue";
+import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import Header from "../components/Header.vue";
 import Footer from "../components/Footer.vue";
 import { postSaleItem } from "../libs/fetchSaleItem.js";
 import { fetchBrands } from "../libs/fetchBrand.js";
-import { useStateStore } from "../stores/stateStore.js";
-import SaleItemForm from "../components/SaleItemForm.vue"
+import SaleItemForm from "../components/SaleItemForm.vue";
 import { useAlertStore } from "../stores/alertStore";
 
-const alertStore = useAlertStore()
-
+const alertStore = useAlertStore();
 const router = useRouter();
 const brands = ref([]);
 
@@ -65,51 +61,56 @@ const submitting = ref(false);
 
 const saveProduct = async (payload) => {
   try {
+    submitting.value = true;
     const formData = new FormData();
-    
-    // 1. ตรวจสอบและสร้าง brandPayload
-    let brandData = payload.saleItem.brand; // ใช้ payload.saleItem
-    if (!brandData || !brandData.name) {
-      alertStore.setModuleAlert('saleItem', 'error', 'Brand name is required.');
-      return;
-    }
-    const matched = brands.value.find(b => b.name === brandData.name);
-    let brandPayload = matched ? { id: matched.id, name: matched.name } : { name: brandData.name };
-    
-    // 2. ปรับปรุง saleItem DTO ด้วย brandPayload
-    const sendPayload = {
-      ...payload.saleItem,
-      brand: brandPayload,
-    };
-    
-    // 3. เพิ่ม DTO และ imageInfos ลงใน FormData
-    // Note: Backend ควรจะรับ saleItem และ imageInfos เป็น JSON strings
-    formData.append('saleItem', JSON.stringify(sendPayload));
-    formData.append('imageInfos', JSON.stringify(payload.imageInfos));
+    const saleItemData = payload.saleItem;
 
-    // 4. เพิ่มไฟล์ภาพลงใน FormData
+    // 1. วนลูปเพื่อ append ข้อมูลสินค้าแต่ละฟิลด์ลงใน FormData
+    //    เพื่อให้ตรงกับรูปแบบที่เห็นใน Postman
+    for (const key in saleItemData) {
+      const value = saleItemData[key];
+      
+      // กรณีที่เป็น object ซ้อน (เช่น brand) ให้แตกเป็น brand.id, brand.name
+      if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+        for (const nestedKey in value) {
+          if (value[nestedKey] !== null && value[nestedKey] !== undefined) {
+             formData.append(`${key}.${nestedKey}`, value[nestedKey]);
+          }
+        }
+      } 
+      // กรณีที่เป็นฟิลด์ธรรมดา
+      else {
+        if (value !== null && value !== undefined) {
+            formData.append(key, value);
+        }
+      }
+    }
+
+    // 2. เพิ่มไฟล์ภาพลงใน FormData
     if (payload.files && payload.files.length > 0) {
       payload.files.forEach((file) => {
         formData.append('files', file);
       });
     } else {
-        // กรณีไม่มีไฟล์ในโหมด add
-        alertStore.setModuleAlert('saleItem', 'error', 'Please upload at least one image.');
-        return;
+      alertStore.setModuleAlert('saleItem', 'error', 'Please upload at least one image.');
+      submitting.value = false; // หยุดการทำงาน
+      return;
     }
 
-    submitting.value = true;
-    
-    // 5. ส่ง FormData ไปยัง postSaleItem
+    // 3. ส่ง FormData ไปยัง Backend
     const res = await postSaleItem(formData);
-    
+
     if (res && res.ok) {
       router.push({ path: "/sale-items/list" });
       alertStore.setModuleAlert('saleItem', 'created');
     } else {
       alertStore.setModuleAlert('saleItem', 'error', 'Failed to add product.');
-      const errorData = await res.json();
-      console.error('Backend Error:', errorData);
+      try {
+        const errorData = await res.json();
+        console.error('Backend Error:', errorData);
+      } catch (e) {
+        console.error('Could not parse error response:', res.statusText);
+      }
     }
   } catch (error) {
     console.error("An error occurred during product submission:", error);

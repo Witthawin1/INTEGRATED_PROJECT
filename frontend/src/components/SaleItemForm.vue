@@ -1,14 +1,11 @@
 <template>
   <div>
     <form @submit.prevent="handleSubmit" class="flex flex-col md:flex-row gap-12">
-      <!-- Product Image Preview -->
       <div class="md:w-1/2 w-full">
         <div
           class="bg-gray-50 rounded-xl border border-gray-200 shadow-sm p-3 transition-all duration-300 hover:shadow-md">
-          <!-- Main Image Preview -->
           <img :src="mainImagePreview" class="w-full rounded-lg object-cover aspect-square mb-4" />
           
-          <!-- Thumbnail Previews -->
           <div class="flex gap-2 overflow-x-auto pb-2">
             <div v-for="(item) in fileList" :key="item.id"
                  class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg overflow-hidden border-2 cursor-pointer transition-all duration-200"
@@ -16,7 +13,6 @@
                  @click="setMainImage(item.previewUrl)">
               <img :src="item.previewUrl" class="w-full h-full object-cover" />
             </div>
-            <!-- Placeholder for additional images or upload button if needed -->
             <label for="file-upload"
                    class="w-24 h-24 flex-shrink-0 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer text-gray-500 hover:bg-gray-200 transition-colors duration-200"
                    :class="{'cursor-not-allowed opacity-50': fileList.length >= 4}">
@@ -27,7 +23,6 @@
           </div>
         </div>
         
-        <!-- Upload Button (visible below preview area) -->
         <input type="file" id="file-upload" multiple accept="image/*" @change="handleFileChange" class="hidden" :disabled="fileList.length >= 4"/>
         <label for="file-upload"
                class="itbms-upload-button mt-4 inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-200 cursor-pointer shadow-md"
@@ -39,7 +34,6 @@
         </label>
         <p v-if="errors.images" class="itbms-message text-red-500 text-sm mt-2">{{ errors.images }}</p>
       
-        <!-- List of Uploaded Files with Controls -->
         <div class="mt-4 space-y-2">
             <div v-for="(item, index) in fileList" :key="item.id"
                  :class="`itbms-picture-file${index + 1}`"
@@ -73,8 +67,7 @@
             </div>
         </div>
       </div>
- 
-      <!-- Product Info Form -->
+
       <div class="md:w-1/2 w-full text-base itbms-row">
         <div class="bg-blue-50 rounded-xl p-6 mb-6">
           <h2 class="text-xl font-semibold text-gray-800 mb-1">
@@ -84,7 +77,7 @@
             Fill in the details below to add a new product
           </p>
         </div>
- 
+
         <div class="space-y-5">
           <div>
             <div class="flex justify-between mb-1">
@@ -94,7 +87,7 @@
             <select @blur="trim('brandName')" v-model="form.brandName"
               class="itbms-brand w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-200"
               required :ref="el => inputRefs[0] = el" @keydown.enter.prevent="handleEnter(0)">
-              <option v-if="formtype !== 'edit'" value="" selected>   
+              <option v-if="formtype !== 'edit'" value="" selected>  
               </option>
               <option v-for="(brand, index) in brands" :key="brand.id || index" :value="brand.name">
                 {{ brand?.name }}
@@ -102,7 +95,7 @@
             </select>
             <p v-if="errors.brandName" class="itbms-message text-red-500 text-sm mt-1">{{ errors.brandName }}</p>
           </div>
- 
+
           <div>
             <label class="text-gray-700 font-medium block mb-1">Model <span class="text-red-500">*</span></label>
             <input @blur="trim('model')" v-model="form.model" type="text" placeholder="Enter model name"
@@ -110,8 +103,7 @@
               maxlength="80" :ref="el => inputRefs[1] = el" @keydown.enter.prevent="handleEnter(1)" />
             <p v-if="errors.model" class="itbms-message text-red-500 text-sm mt-1">{{ errors.model }}</p>
           </div>
- 
-          <!-- Price + Quantity -->
+
           <div class="grid grid-cols-2 gap-5">
             <div>
               <label class="text-gray-700 font-medium block mb-1">Price <span class="text-red-500">*</span></label>
@@ -126,8 +118,7 @@
               </div>
               <p v-if="errors.price" class="itbms-message text-red-500 text-sm mt-1">{{ errors.price }}</p>
             </div>
-             <!-- Quantity is now here -->
-            <div>
+              <div>
               <label class="text-gray-600 text-sm block mb-1">Quantity <span class="text-red-500">*</span></label>
               <input @blur="trim('quantity')" v-model="form.quantity" type="number" placeholder="1"
                 class="itbms-quantity w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-200"
@@ -135,8 +126,7 @@
               <p v-if="errors.quantity" class="itbms-message text-red-500 text-sm mt-1">{{ errors.quantity }}</p>
             </div>
           </div>
- 
-          <!-- Description -->
+
           <div>
             <label class="text-gray-700 font-medium block mb-1">Description <span class="text-red-500">*</span></label>
             <textarea v-model="form.description" placeholder="Enter product description"
@@ -145,8 +135,7 @@
               @keydown.enter.prevent="handleEnter(3)"></textarea>
             <p v-if="errors.description" class="itbms-message text-red-500 text-sm mt-1">{{ errors.description }}</p>
           </div>
- 
-          <!-- Optional Fields Section -->
+
           <div class="mt-8">
             <h3 class="text-gray-700 font-medium pb-2 border-b border-gray-200 mb-4">
               Additional Information (Optional)
@@ -201,8 +190,7 @@
               </div>
             </div>
           </div>
- 
-          <!-- Form Actions -->
+
           <div class="flex items-center gap-4 pt-6 mt-8 border-t border-gray-200">
             <button ref="submitButton" type="submit" :disabled="!isFormValid || submitting || !isFormModified" :class="[
               'itbms-save-button px-6 py-3 rounded-lg font-medium transition-all duration-200',
@@ -223,26 +211,26 @@
     </form>
   </div>
 </template>
- 
+
 <script setup>
 import { ref, reactive, onMounted, watch, computed } from "vue";
 import { useRouter } from "vue-router";
 import { useStateStore } from "../stores/stateStore.js";
 import { fetchBrands } from "../libs/fetchBrand.js";
- 
+
 const stateStore = useStateStore();
 const { getImageUrl } = stateStore;
- 
+
 const inputRefs = ref([]);
 const router = useRouter();
 const submitting = ref(false);
 const originData = ref({});
- 
+
 const props = defineProps({
   formtype: String,
   form: Object, // form object passed from parent (SaleItemAdd or SaleItemEdit)
 });
- 
+
 const form = ref({ ...props.form });
 const brands = ref([]);
 
@@ -251,7 +239,7 @@ const brands = ref([]);
 const fileList = ref([]); // Stores { id: string, file: File | null, previewUrl: string, name: string, isNew: boolean, isDeleted: boolean, order: number (for existing) }
 const mainImagePreview = ref(getImageUrl.value || 'https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture'); // Default placeholder
 
- 
+
 const errors = reactive({
   brandName: '',
   model: '',
@@ -264,7 +252,7 @@ const errors = reactive({
   color: '',
   images: '', // New error field for images
 });
- 
+
 const handleEnter = (index) => {
   const nextInput = inputRefs.value[index + 1];
   if (nextInput) nextInput.focus();
@@ -327,8 +315,11 @@ const removeFile = (idToRemove) => {
     // ไม่ต้องทำอะไรใน removeFile ที่นี่, แต่ให้ payload computed property จัดการแทน
     // การใช้ computed property isFormModified ก็จะจัดการการเปลี่ยนแปลงนี้ได้
   }
-  if (props.formtype !== 'edit') {
+  if (props.formtype) {
     validateImages();
+  }
+  if (props.formtype === 'edit') {
+    
   }
 };
 
@@ -357,7 +348,7 @@ const moveFileDown = (id) => {
     moveFile(index, index + 1);
   }
 };
- 
+
 onMounted(async () => {
   try {
     brands.value = await fetchBrands();
@@ -377,7 +368,7 @@ onMounted(async () => {
   } catch (err) {
     console.error("Failed to load brands", err);
   }
- 
+
   if (props.formtype === "edit") {
     Object.assign(form.value, props.form);
     
@@ -401,7 +392,7 @@ onMounted(async () => {
     originData.value.fileList = JSON.parse(JSON.stringify(fileList.value));
   }
 });
- 
+
 watch(
   () => form.value.brandId,
   (selectedId) => {
@@ -416,7 +407,7 @@ watch(
     form.value.brandId = selected ? selected.id : null;
   }
 );
- 
+
 const validateField = (key) => {
   const value = form.value[key];
   switch (key) {
@@ -469,7 +460,7 @@ const validateImages = () => {
   errors.images = '';
   return true;
 };
- 
+
 const validateForm = () => {
   let isValid = true;
   ['brandName', 'model', 'description', 'price', 'ramGb', 'screenSizeInch', 'storageGb', 'quantity', 'color'].forEach(key => {
@@ -482,14 +473,14 @@ const validateForm = () => {
   }
   return isValid;
 };
- 
+
 const trim = (key) => {
   if (typeof form.value[key] === 'string') {
     form.value[key] = form.value[key].trim();
   }
   validateField(key)
 };
- 
+
 const payload = computed(() => {
   const dtoPayload = {
     model: form.value.model.trim(),
@@ -531,7 +522,7 @@ const payload = computed(() => {
     files: filesToUpload
   };
 });
- 
+
 const isFormValid = computed(() => {
   let baseValidation = (
     form.value.brandName &&
@@ -547,7 +538,7 @@ const isFormValid = computed(() => {
   }
   return baseValidation;
 });
- 
+
 const isFormModified = computed(() => {
   const currentFormData = JSON.parse(JSON.stringify(form.value));
   const originalFormData = JSON.parse(JSON.stringify(originData.value));
@@ -585,15 +576,15 @@ const isFormModified = computed(() => {
 
   return formFieldsModified || imagesModified;
 });
- 
+
 const emits = defineEmits(["payload"]);
- 
+
 const handleSubmit = () => {
   if (validateForm()) {
     emits("payload", payload.value);
   }
 };
 </script>
- 
- 
+
+
 <style scoped></style>
