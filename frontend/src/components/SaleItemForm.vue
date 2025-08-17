@@ -1,70 +1,167 @@
 <template>
   <div>
-    <form @submit.prevent="handleSubmit" class="flex flex-col md:flex-row gap-12">
+    <form
+      @submit.prevent="handleSubmit"
+      class="flex flex-col md:flex-row gap-12"
+    >
       <div class="md:w-1/2 w-full">
         <div
-          class="bg-gray-50 rounded-xl border border-gray-200 shadow-sm p-3 transition-all duration-300 hover:shadow-md">
-          <img :src="mainImagePreview" class="w-full rounded-lg object-cover aspect-square mb-4" />
-          
+          class="bg-gray-50 rounded-xl border border-gray-200 shadow-sm p-3 transition-all duration-300 hover:shadow-md"
+        >
+          <img
+            :src="mainImagePreview"
+            class="w-full rounded-lg object-cover aspect-square mb-4"
+          />
+
           <div class="flex gap-2 overflow-x-auto pb-2">
-            <div v-for="(item) in fileList" :key="item.id"
-                 class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg overflow-hidden border-2 cursor-pointer transition-all duration-200"
-                 :class="{ 'border-blue-500 ring-2 ring-blue-300': mainImagePreview === item.previewUrl || item }"
-                 @click="setMainImage(item.previewUrl || item)">
-              <img :src="item.previewUrl || item" class="w-full h-full object-cover" />
+            <div
+              v-for="item in fileList"
+              :key="item.id"
+              class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg overflow-hidden border-2 cursor-pointer transition-all duration-200"
+              :class="{
+                'border-blue-500 ring-2 ring-blue-300':
+                  mainImagePreview === item.previewUrl || item,
+              }"
+              @click="setMainImage(item.previewUrl || item)"
+            >
+              <img
+                :src="item.previewUrl || item"
+                class="w-full h-full object-cover"
+              />
             </div>
-            <label for="file-upload"
-                   class="w-24 h-24 flex-shrink-0 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer text-gray-500 hover:bg-gray-200 transition-colors duration-200"
-                   :class="{'cursor-not-allowed opacity-50': fileList.length >= 4}">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            <label
+              for="file-upload"
+              class="w-24 h-24 flex-shrink-0 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer text-gray-500 hover:bg-gray-200 transition-colors duration-200"
+              :class="{ 'cursor-not-allowed opacity-50': fileList.length >= 4 }"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-8 w-8"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                />
               </svg>
             </label>
           </div>
         </div>
-        
-        <input type="file" id="file-upload" multiple accept="image/*" @change="handleFileChange" class="hidden" :disabled="fileList.length >= 4"/>
-        <label for="file-upload"
-               class="itbms-upload-button mt-4 inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-200 cursor-pointer shadow-md"
-               :class="{'cursor-not-allowed opacity-50': fileList.length >= 4}">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+
+        <input
+          type="file"
+          id="file-upload"
+          multiple
+          accept="image/*"
+          @change="handleFileChange"
+          class="hidden"
+          :disabled="fileList.length >= 4"
+        />
+        <label
+          for="file-upload"
+          class="itbms-upload-button mt-4 inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-200 cursor-pointer shadow-md"
+          :class="{ 'cursor-not-allowed opacity-50': fileList.length >= 4 }"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+            />
           </svg>
           Upload Pictures
         </label>
-        <p v-if="errors.images" class="itbms-message text-red-500 text-sm mt-2">{{ errors.images }}</p>
-      
+        <p v-if="errors.images" class="itbms-message text-red-500 text-sm mt-2">
+          {{ errors.images }}
+        </p>
+
         <div class="mt-4 space-y-2">
-            <div v-for="(item, index) in fileList" :key="item.id"
-                 :class="`itbms-picture-file${index + 1}`"
-                 class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm border border-gray-200">
-                <span class="text-gray-700 truncate mr-2">{{ item.name }}</span>
-                <div class="flex items-center gap-2">
-                    <button type="button" @click="moveFileUp(item.id)"
-                            :class="`itbms-picture-file${index + 1}-up`"
-                            :disabled="index === 0"
-                            class="p-1 rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-                        </svg>
-                    </button>
-                    <button type="button" @click="moveFileDown(item.id)"
-                            :class="`itbms-picture-file${index + 1}-down`"
-                            :disabled="index === fileList.length - 1"
-                            class="p-1 rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                    <button type="button" @click="removeFile(item.id)"
-                            :class="`itbms-picture-file${index + 1}-clear`"
-                            class="p-1 rounded-full text-red-500 hover:bg-red-100">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
+          <div
+            v-for="(item, index) in fileList"
+            :key="item.id"
+            :class="`itbms-picture-file${index + 1}`"
+            class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm border border-gray-200"
+          >
+            <span class="text-gray-700 truncate mr-2">{{ item.name }}</span>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                @click="moveFileUp(item.id)"
+                :class="`itbms-picture-file${index + 1}-up`"
+                :disabled="index === 0"
+                class="p-1 rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 15l7-7 7 7"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                @click="moveFileDown(item.id)"
+                :class="`itbms-picture-file${index + 1}-down`"
+                :disabled="index === fileList.length - 1"
+                class="p-1 rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                @click="removeFile(item.id)"
+                :class="`itbms-picture-file${index + 1}-clear`"
+                class="p-1 rounded-full text-red-500 hover:bg-red-100"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
             </div>
+          </div>
         </div>
       </div>
 
@@ -84,125 +181,252 @@
               <label class="text-gray-700 font-medium">Brand</label>
               <span class="text-red-500 text-sm font-medium">Required*</span>
             </div>
-            <select @blur="trim('brandName')" v-model="form.brandName"
+            <select
+              @blur="trim('brandName')"
+              v-model="form.brandName"
               class="itbms-brand w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-200"
-              required :ref="el => inputRefs[0] = el" @keydown.enter.prevent="handleEnter(0)">
-              <option v-if="formtype !== 'edit'" value="" selected>  
-              </option>
-              <option v-for="(brand, index) in brands" :key="brand.id || index" :value="brand.name">
+              required
+              :ref="(el) => (inputRefs[0] = el)"
+              @keydown.enter.prevent="handleEnter(0)"
+            >
+              <option v-if="formtype !== 'edit'" value="" selected></option>
+              <option
+                v-for="(brand, index) in brands"
+                :key="brand.id || index"
+                :value="brand.name"
+              >
                 {{ brand?.name }}
               </option>
             </select>
-            <p v-if="errors.brandName" class="itbms-message text-red-500 text-sm mt-1">{{ errors.brandName }}</p>
+            <p
+              v-if="errors.brandName"
+              class="itbms-message text-red-500 text-sm mt-1"
+            >
+              {{ errors.brandName }}
+            </p>
           </div>
 
           <div>
-            <label class="text-gray-700 font-medium block mb-1">Model <span class="text-red-500">*</span></label>
-            <input @blur="trim('model')" v-model="form.model" type="text" placeholder="Enter model name"
+            <label class="text-gray-700 font-medium block mb-1"
+              >Model <span class="text-red-500">*</span></label
+            >
+            <input
+              @blur="trim('model')"
+              v-model="form.model"
+              type="text"
+              placeholder="Enter model name"
               class="itbms-model w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-200"
-              maxlength="80" :ref="el => inputRefs[1] = el" @keydown.enter.prevent="handleEnter(1)" />
-            <p v-if="errors.model" class="itbms-message text-red-500 text-sm mt-1">{{ errors.model }}</p>
+              maxlength="80"
+              :ref="(el) => (inputRefs[1] = el)"
+              @keydown.enter.prevent="handleEnter(1)"
+            />
+            <p
+              v-if="errors.model"
+              class="itbms-message text-red-500 text-sm mt-1"
+            >
+              {{ errors.model }}
+            </p>
           </div>
 
           <div class="grid grid-cols-2 gap-5">
             <div>
-              <label class="text-gray-700 font-medium block mb-1">Price <span class="text-red-500">*</span></label>
+              <label class="text-gray-700 font-medium block mb-1"
+                >Price <span class="text-red-500">*</span></label
+              >
               <div class="relative">
-                <input @blur="trim('price')" v-model.number="form.price" type="number" placeholder="0"
+                <input
+                  @blur="trim('price')"
+                  v-model.number="form.price"
+                  type="number"
+                  placeholder="0"
                   class="itbms-price w-full border border-gray-300 p-3 pl-16 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-200"
-                  :ref="el => inputRefs[2] = el" @keydown.enter.prevent="handleEnter(2)" />
+                  :ref="(el) => (inputRefs[2] = el)"
+                  @keydown.enter.prevent="handleEnter(2)"
+                />
                 <div
-                  class="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none bg-gray-100 rounded-l-lg border-r border-gray-300 text-gray-700 font-medium">
+                  class="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none bg-gray-100 rounded-l-lg border-r border-gray-300 text-gray-700 font-medium"
+                >
                   Baht
                 </div>
               </div>
-              <p v-if="errors.price" class="itbms-message text-red-500 text-sm mt-1">{{ errors.price }}</p>
+              <p
+                v-if="errors.price"
+                class="itbms-message text-red-500 text-sm mt-1"
+              >
+                {{ errors.price }}
+              </p>
             </div>
-              <div>
-              <label class="text-gray-600 text-sm block mb-1">Quantity <span class="text-red-500">*</span></label>
-              <input @blur="trim('quantity')" v-model="form.quantity" type="number" placeholder="1"
+            <div>
+              <label class="text-gray-600 text-sm block mb-1"
+                >Quantity <span class="text-red-500">*</span></label
+              >
+              <input
+                @blur="trim('quantity')"
+                v-model="form.quantity"
+                type="number"
+                placeholder="1"
                 class="itbms-quantity w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-200"
-                :ref="el => inputRefs[8] = el" @keydown.enter.prevent="handleEnter(8)" />
-              <p v-if="errors.quantity" class="itbms-message text-red-500 text-sm mt-1">{{ errors.quantity }}</p>
+                :ref="(el) => (inputRefs[8] = el)"
+                @keydown.enter.prevent="handleEnter(8)"
+              />
+              <p
+                v-if="errors.quantity"
+                class="itbms-message text-red-500 text-sm mt-1"
+              >
+                {{ errors.quantity }}
+              </p>
             </div>
           </div>
 
           <div>
-            <label class="text-gray-700 font-medium block mb-1">Description <span class="text-red-500">*</span></label>
-            <textarea v-model="form.description" placeholder="Enter product description"
+            <label class="text-gray-700 font-medium block mb-1"
+              >Description <span class="text-red-500">*</span></label
+            >
+            <textarea
+              v-model="form.description"
+              placeholder="Enter product description"
               class="itbms-description w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-200"
-              rows="3" @blur="trim('description')" :ref="el => inputRefs[3] = el"
-              @keydown.enter.prevent="handleEnter(3)"></textarea>
-            <p v-if="errors.description" class="itbms-message text-red-500 text-sm mt-1">{{ errors.description }}</p>
+              rows="3"
+              @blur="trim('description')"
+              :ref="(el) => (inputRefs[3] = el)"
+              @keydown.enter.prevent="handleEnter(3)"
+            ></textarea>
+            <p
+              v-if="errors.description"
+              class="itbms-message text-red-500 text-sm mt-1"
+            >
+              {{ errors.description }}
+            </p>
           </div>
 
           <div class="mt-8">
-            <h3 class="text-gray-700 font-medium pb-2 border-b border-gray-200 mb-4">
+            <h3
+              class="text-gray-700 font-medium pb-2 border-b border-gray-200 mb-4"
+            >
               Additional Information (Optional)
             </h3>
             <div class="grid grid-cols-2 gap-5">
               <div>
                 <label class="text-gray-600 text-sm block mb-1">RAM</label>
                 <div class="relative">
-                  <input @blur="trim('ramGb')" v-model="form.ramGb" type="number" placeholder="0"
+                  <input
+                    @blur="trim('ramGb')"
+                    v-model="form.ramGb"
+                    type="number"
+                    placeholder="0"
                     class="itbms-ramGb w-full border border-gray-300 p-3 pl-12 rounded-lg focus:ring-1 focus:ring-blue-400 focus:border-blue-400 outline-none transition-all duration-200"
-                    :ref="el => inputRefs[4] = el" @keydown.enter.prevent="handleEnter(4)" />
+                    :ref="(el) => (inputRefs[4] = el)"
+                    @keydown.enter.prevent="handleEnter(4)"
+                  />
                   <div
-                    class="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 font-medium">
+                    class="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 font-medium"
+                  >
                     GB
                   </div>
                 </div>
-                <p v-if="errors.ramGb" class="itbms-message text-red-500 text-sm mt-1">{{ errors.ramGb }}</p>
+                <p
+                  v-if="errors.ramGb"
+                  class="itbms-message text-red-500 text-sm mt-1"
+                >
+                  {{ errors.ramGb }}
+                </p>
               </div>
               <div>
-                <label class="text-gray-600 text-sm block mb-1">Screen Size</label>
+                <label class="text-gray-600 text-sm block mb-1"
+                  >Screen Size</label
+                >
                 <div class="relative">
-                  <input @blur="trim('screenSizeInch')" v-model="form.screenSizeInch" type="number" step="0.01"
+                  <input
+                    @blur="trim('screenSizeInch')"
+                    v-model="form.screenSizeInch"
+                    type="number"
+                    step="0.01"
                     placeholder="0.0"
                     class="itbms-screenSizeInch w-full border border-gray-300 p-3 pl-16 rounded-lg focus:ring-1 focus:ring-blue-400 focus:border-blue-400 outline-none transition-all duration-200"
-                    :ref="el => inputRefs[5] = el" @keydown.enter.prevent="handleEnter(5)" />
+                    :ref="(el) => (inputRefs[5] = el)"
+                    @keydown.enter.prevent="handleEnter(5)"
+                  />
                   <div
-                    class="absolute inset-y-0 left-0 flex items-center px-2 pointer-events-none text-gray-500 font-medium">
+                    class="absolute inset-y-0 left-0 flex items-center px-2 pointer-events-none text-gray-500 font-medium"
+                  >
                     inches
                   </div>
                 </div>
-                <p v-if="errors.screenSizeInch" class="itbms-message text-red-500 text-sm mt-1">{{ errors.screenSizeInch }}</p>
+                <p
+                  v-if="errors.screenSizeInch"
+                  class="itbms-message text-red-500 text-sm mt-1"
+                >
+                  {{ errors.screenSizeInch }}
+                </p>
               </div>
               <div>
                 <label class="text-gray-600 text-sm block mb-1">Storage</label>
                 <div class="relative">
-                  <input @blur="trim('storageGb')" v-model="form.storageGb" type="number" placeholder="0"
+                  <input
+                    @blur="trim('storageGb')"
+                    v-model="form.storageGb"
+                    type="number"
+                    placeholder="0"
                     class="itbms-storageGb w-full border border-gray-300 p-3 pl-12 rounded-lg focus:ring-1 focus:ring-blue-400 focus:border-blue-400 outline-none transition-all duration-200"
-                    :ref="el => inputRefs[6] = el" @keydown.enter.prevent="handleEnter(6)" />
+                    :ref="(el) => (inputRefs[6] = el)"
+                    @keydown.enter.prevent="handleEnter(6)"
+                  />
                   <div
-                    class="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 font-medium">
+                    class="absolute inset-y-0 left-0 flex items-center px-3 pointer-events-none text-gray-500 font-medium"
+                  >
                     GB
                   </div>
                 </div>
-                <p v-if="errors.storageGb" class="itbms-message text-red-500 text-sm mt-1">{{ errors.storageGb }}</p>
+                <p
+                  v-if="errors.storageGb"
+                  class="itbms-message text-red-500 text-sm mt-1"
+                >
+                  {{ errors.storageGb }}
+                </p>
               </div>
               <div>
                 <label class="text-gray-600 text-sm block mb-1">Color</label>
-                <input @blur="trim('color')" v-model="form.color" type="text" placeholder="Enter color"
+                <input
+                  @blur="trim('color')"
+                  v-model="form.color"
+                  type="text"
+                  placeholder="Enter color"
                   class="itbms-color w-full border border-gray-300 p-3 rounded-lg focus:ring-1 focus:ring-blue-400 focus:border-blue-400 outline-none transition-all duration-200"
-                  :ref="el => inputRefs[7] = el" @keydown.enter.prevent="handleEnter(7)" />
-                <p v-if="errors.color" class="itbms-message text-red-500 text-sm mt-1">{{ errors.color }}</p>
+                  :ref="(el) => (inputRefs[7] = el)"
+                  @keydown.enter.prevent="handleEnter(7)"
+                />
+                <p
+                  v-if="errors.color"
+                  class="itbms-message text-red-500 text-sm mt-1"
+                >
+                  {{ errors.color }}
+                </p>
               </div>
             </div>
           </div>
 
-          <div class="flex items-center gap-4 pt-6 mt-8 border-t border-gray-200">
-            <button ref="submitButton" type="submit" :disabled="!isFormValid || submitting || !isFormModified" :class="[
-              'itbms-save-button px-6 py-3 rounded-lg font-medium transition-all duration-200',
-              isFormValid && !submitting
-                ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg disable'
-                : 'bg-gray-100 text-gray-400 border border-gray-300 cursor-not-allowed',
-              !isFormModified ? 'disabled:opacity-50' : ''
-            ]">
+          <div
+            class="flex items-center gap-4 pt-6 mt-8 border-t border-gray-200"
+          >
+            <button
+              ref="submitButton"
+              type="submit"
+              :disabled="!isFormValid || submitting || !isFormModified"
+              :class="[
+                'itbms-save-button px-6 py-3 rounded-lg font-medium transition-all duration-200',
+                isFormValid && !submitting
+                  ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg disable'
+                  : 'bg-gray-100 text-gray-400 border border-gray-300 cursor-not-allowed',
+                !isFormModified ? 'disabled:opacity-50' : '',
+              ]"
+            >
               Save
             </button>
-            <button type="button" @click="router.back()"
-              class="itbms-cancel-button px-6 py-3 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 hover:text-red-600 hover:border-red-200 transition-all duration-200">
+            <button
+              type="button"
+              @click="router.back()"
+              class="itbms-cancel-button px-6 py-3 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 hover:text-red-600 hover:border-red-200 transition-all duration-200"
+            >
               Cancel
             </button>
           </div>
@@ -220,7 +444,7 @@ import { fetchBrands } from "../libs/fetchBrand.js";
 import { fetchFile } from "@/libs/fetchFile.js";
 import { useRoute } from "vue-router";
 
-const route = useRoute()
+const route = useRoute();
 
 const stateStore = useStateStore();
 const { getImageUrl } = stateStore;
@@ -241,20 +465,22 @@ const brands = ref([]);
 // New refs for image handling
 // เพิ่ม isDeleted ใน fileList เพื่อติดตามไฟล์ที่ถูกลบ
 const fileList = ref([]); // Stores { id: string, file: File | null, previewUrl: string, name: string, isNew: boolean, isDeleted: boolean, order: number (for existing) }
-const mainImagePreview = ref(getImageUrl.value || 'https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture'); // Default placeholder
-
+const mainImagePreview = ref(
+  getImageUrl.value ||
+    "https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture"
+); // Default placeholder
 
 const errors = reactive({
-  brandName: '',
-  model: '',
-  description: '',
-  price: '',
-  ramGb: '',
-  screenSizeInch: '',
-  storageGb: '',
-  quantity: '',
-  color: '',
-  images: '', // New error field for images
+  brandName: "",
+  model: "",
+  description: "",
+  price: "",
+  ramGb: "",
+  screenSizeInch: "",
+  storageGb: "",
+  quantity: "",
+  color: "",
+  images: "", // New error field for images
 });
 
 const handleEnter = (index) => {
@@ -271,29 +497,34 @@ const handleFileChange = (event) => {
   const newFilesToAdd = files.slice(0, 4 - fileList.value.length);
 
   if (newFilesToAdd.length === 0 && fileList.value.length === 0) {
-    errors.images = 'Please select at least one image.';
+    errors.images = "Please select at least one image.";
     return;
   }
   if (files.length > newFilesToAdd.length) {
     errors.images = `Maximum 4 pictures are allowed. Only the first ${newFilesToAdd.length} pictures will be uploaded.`;
   } else {
-    errors.images = '';
+    errors.images = "";
   }
 
-  newFilesToAdd.forEach(file => {
+  newFilesToAdd.forEach((file) => {
     const reader = new FileReader();
     reader.onload = (e) => {
-      const uniqueId = `new-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const uniqueId = `new-${Date.now()}-${Math.random()
+        .toString(36)
+        .substr(2, 9)}`;
       fileList.value.push({
-        id: uniqueId, 
+        id: uniqueId,
         file: file,
         previewUrl: e.target.result,
         name: file.name,
         isNew: true,
         isDeleted: false,
-        originalOrder: null
+        originalOrder: null,
       });
-      if (mainImagePreview.value === getImageUrl.value || mainImagePreview.value.startsWith('https://placehold.co/')) {
+      if (
+        mainImagePreview.value === getImageUrl.value ||
+        mainImagePreview.value.startsWith("https://placehold.co/")
+      ) {
         mainImagePreview.value = e.target.result;
       }
     };
@@ -302,16 +533,19 @@ const handleFileChange = (event) => {
 };
 
 const removeFile = (idToRemove) => {
-  const indexToRemove = fileList.value.findIndex(item => item.id === idToRemove);
+  const indexToRemove = fileList.value.findIndex(
+    (item) => item.id === idToRemove
+  );
   if (indexToRemove !== -1) {
     const removedItem = fileList.value.splice(indexToRemove, 1)[0];
-    
+
     // หากภาพที่ถูกลบเป็นภาพหลัก ให้เปลี่ยนภาพหลักเป็นภาพแรกที่เหลือ
     if (mainImagePreview.value === removedItem.previewUrl) {
       if (fileList.value.length > 0) {
         mainImagePreview.value = fileList.value[0].previewUrl;
       } else {
-        mainImagePreview.value = 'https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture';
+        mainImagePreview.value =
+          "https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture";
       }
     }
 
@@ -322,32 +556,34 @@ const removeFile = (idToRemove) => {
   if (props.formtype) {
     validateImages();
   }
-  if (props.formtype === 'edit') {
-    
-  }
 };
 
 const moveFile = (fromIndex, toIndex) => {
-  if (fromIndex < 0 || fromIndex >= fileList.value.length ||
-      toIndex < 0 || toIndex >= fileList.value.length || fromIndex === toIndex) {
+  if (
+    fromIndex < 0 ||
+    fromIndex >= fileList.value.length ||
+    toIndex < 0 ||
+    toIndex >= fileList.value.length ||
+    fromIndex === toIndex
+  ) {
     return;
   }
   const element = fileList.value.splice(fromIndex, 1)[0];
   fileList.value.splice(toIndex, 0, element);
   if (mainImagePreview.value === element.previewUrl) {
-      mainImagePreview.value = element.previewUrl;
+    mainImagePreview.value = element.previewUrl;
   }
 };
 
 const moveFileUp = (id) => {
-  const index = fileList.value.findIndex(item => item.id === id);
+  const index = fileList.value.findIndex((item) => item.id === id);
   if (index > 0) {
     moveFile(index, index - 1);
   }
 };
 
 const moveFileDown = (id) => {
-  const index = fileList.value.findIndex(item => item.id === id);
+  const index = fileList.value.findIndex((item) => item.id === id);
   if (index < fileList.value.length - 1) {
     moveFile(index, index + 1);
   }
@@ -357,15 +593,25 @@ onMounted(async () => {
   try {
     brands.value = await fetchBrands();
     brands.value.sort((a, b) => a.name.localeCompare(b.name));
-    
-    if (props.formtype !== 'edit') {
+
+    if (props.formtype !== "edit") {
       if (brands.value.length > 0 && !form.value.brandId) {
         form.value.brandId = brands.value[0].id;
       }
-      if (form.value.quantity === undefined || form.value.quantity === null || isNaN(Number(form.value.quantity))) {
+
+      if (
+        form.value.quantity === undefined ||
+        form.value.quantity === null ||
+        isNaN(Number(form.value.quantity))
+      ) {
         form.value.quantity = 1;
       }
-      if (form.value.price === undefined || form.value.price === null || isNaN(Number(form.value.price))) {
+
+      if (
+        form.value.price === undefined ||
+        form.value.price === null ||
+        isNaN(Number(form.value.price))
+      ) {
         form.value.price = 0;
       }
     }
@@ -375,124 +621,144 @@ onMounted(async () => {
 
   if (props.formtype === "edit") {
     // image management
-    const imageUrls = ref([])
-    const files = await fetchFile(route.params.id)
-    imageUrls.value = files.map(blob => URL.createObjectURL(blob))
-    fileList.value = imageUrls.value
-    mainImagePreview.value = fileList.value[0]
-    console.log(files);
-    
-    
+    const files = await fetchFile(route.params.id);
 
-    Object.assign(form.value, props.form);
-    
-    originData.value = JSON.parse(JSON.stringify(form.value));
+    if (files && files.length > 0) {
+      // Create a new fileList array with full objects, not just URLs
+      fileList.value = files.map((file, index) => {
+        return {
+          id: `existing-${index}`,
+          file: file,
+          previewUrl: URL.createObjectURL(file),
+          name: file.name, // The filename is now available and correctly stored
+          isNew: false,
+          isDeleted: false,
+        };
+      });
 
-    if (props.form.images && props.form.images.length > 0) {
-      fileList.value = props.form.images.map((img, index) => ({
-        id: img.id || `existing-${index}-${Math.random().toString(36).substr(2, 9)}`,
-        file: null,
-        previewUrl: img.url,
-        name: img.fileName,
-        isNew: false,
-        isDeleted: false,
-        originalOrder: img.order
-      })).sort((a, b) => (a.originalOrder || 0) - (b.originalOrder || 0));
-
-      if (fileList.value.length > 0) {
-        mainImagePreview.value = fileList.value[0].previewUrl;
-      }
+      // Set the main image preview to the first file's previewUrl
+      mainImagePreview.value = fileList.value[0].previewUrl;
+    } else {
+      // If no files are returned, initialize with an empty array
+      fileList.value = [];
+      mainImagePreview.value =
+        "https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture";
     }
-    originData.value.fileList = JSON.parse(JSON.stringify(fileList.value));
   }
 });
-
-watch(
-  () => form.value.brandId,
-  (selectedId) => {
-    const selected = brands.value.find((b) => b.id === selectedId);
-    form.value.brandName = selected ? selected.name : '';
-  }
-);
-watch(
-  () => form.value.brandName,
-  (selectedName) => {
-    const selected = brands.value.find((b) => b.name === selectedName);
-    form.value.brandId = selected ? selected.id : null;
-  }
-);
 
 const validateField = (key) => {
   const value = form.value[key];
   switch (key) {
-    case 'brandName':
-      errors.brandName = !value || value.trim() === "" ? 'Brand must be selected.' : '';
+    case "brandName":
+      errors.brandName =
+        !value || value.trim() === "" ? "Brand must be selected." : "";
       break;
-    case 'model':
-      const trimmedModel = value?.trim() || '';
-      errors.model = trimmedModel.length === 0 || trimmedModel.length > 60 ? 'Model must be 1-60 characters long.' : '';
+    case "model":
+      const trimmedModel = value?.trim() || "";
+      errors.model =
+        trimmedModel.length === 0 || trimmedModel.length > 60
+          ? "Model must be 1-60 characters long."
+          : "";
       break;
-    case 'description':
-      const trimmedDescription = value?.trim() || '';
-      errors.description = trimmedDescription.length === 0 || trimmedDescription.length > 16384  ? "Description must be 1-16,384 characters long." : '';
+    case "description":
+      const trimmedDescription = value?.trim() || "";
+      errors.description =
+        trimmedDescription.length === 0 || trimmedDescription.length > 16384
+          ? "Description must be 1-16,384 characters long."
+          : "";
 
       break;
-    case 'price':
-      errors.price = value === '' || isNaN(Number(value)) || Number(value) < 0 ? "Price must be non-negative integer." : '';
+    case "price":
+      errors.price =
+        value === "" || isNaN(Number(value)) || Number(value) < 0
+          ? "Price must be non-negative integer."
+          : "";
       break;
-    case 'ramGb':
-      errors.ramGb = value !== '' && value !== null && value !== undefined && Number(value) <= 0 ? "RAM size must be positive integer or not specified." : '';
+    case "ramGb":
+      errors.ramGb =
+        value !== "" &&
+        value !== null &&
+        value !== undefined &&
+        Number(value) <= 0
+          ? "RAM size must be positive integer or not specified."
+          : "";
       break;
-    case 'screenSizeInch':
+    case "screenSizeInch":
       const isValidDecimal = (val) => {
-        if (val === '' || val === null || val === undefined) return true;
+        if (val === "" || val === null || val === undefined) return true;
         const num = Number(val);
         if (isNaN(num) || num <= 0) return false;
-        const decimalPart = val.toString().split('.')[1];
+        const decimalPart = val.toString().split(".")[1];
         return !decimalPart || decimalPart.length <= 2;
       };
-      errors.screenSizeInch = value !== '' && (!isValidDecimal(value)) ? "Screen size must be positive number with at most 2 decimal points or not specified." : '';
+      errors.screenSizeInch =
+        value !== "" && !isValidDecimal(value)
+          ? "Screen size must be positive number with at most 2 decimal points or not specified."
+          : "";
       break;
-    case 'storageGb':
-      errors.storageGb = value !== '' && value !== null && value !== undefined && Number(value) <= 0 ? "Storage size must be positive integer or not specified." : '';
+    case "storageGb":
+      errors.storageGb =
+        value !== "" &&
+        value !== null &&
+        value !== undefined &&
+        Number(value) <= 0
+          ? "Storage size must be positive integer or not specified."
+          : "";
       break;
-    case 'quantity':
-      errors.quantity = value !== '' && Number(value) < 0 ? 'Quantity must be non-negative integer.' : '';
+    case "quantity":
+      errors.quantity =
+        value !== "" && Number(value) < 0
+          ? "Quantity must be non-negative integer."
+          : "";
       break;
-    case 'color':
-      const trimmedColor = value?.trim() || '';
-      errors.color = trimmedColor.length > 40 ? "Color must be 1-40 characters long or not specified." : '';
+    case "color":
+      const trimmedColor = value?.trim() || "";
+      errors.color =
+        trimmedColor.length > 40
+          ? "Color must be 1-40 characters long or not specified."
+          : "";
       break;
   }
 };
 
 const validateImages = () => {
-  if (props.formtype !== 'edit' && fileList.value.length === 0) {
-    errors.images = 'Please upload at least one image for a new product.';
+  if (props.formtype !== "edit" && fileList.value.length === 0) {
+    errors.images = "Please upload at least one image for a new product.";
     return false;
   }
-  errors.images = '';
+  errors.images = "";
   return true;
 };
 
 const validateForm = () => {
   let isValid = true;
-  ['brandName', 'model', 'description', 'price', 'ramGb', 'screenSizeInch', 'storageGb', 'quantity', 'color'].forEach(key => {
+  [
+    "brandName",
+    "model",
+    "description",
+    "price",
+    "ramGb",
+    "screenSizeInch",
+    "storageGb",
+    "quantity",
+    "color",
+  ].forEach((key) => {
     validateField(key);
     if (errors[key]) isValid = false;
   });
-  
-  if (props.formtype !== 'edit') {
+
+  if (props.formtype !== "edit") {
     if (!validateImages()) isValid = false;
   }
   return isValid;
 };
 
 const trim = (key) => {
-  if (typeof form.value[key] === 'string') {
+  if (typeof form.value[key] === "string") {
     form.value[key] = form.value[key].trim();
   }
-  validateField(key)
+  validateField(key);
 };
 
 const payload = computed(() => {
@@ -503,51 +769,59 @@ const payload = computed(() => {
     quantity: Number(form.value.quantity),
     color: form.value.color?.trim() || null,
     ramGb: form.value.ramGb ? Number(form.value.ramGb) : null,
-    screenSizeInch: form.value.screenSizeInch ? Number(form.value.screenSizeInch) : null,
+    screenSizeInch: form.value.screenSizeInch
+      ? Number(form.value.screenSizeInch)
+      : null,
     storageGb: form.value.storageGb ? Number(form.value.storageGb) : null,
     brand: {
       id: form.value.brandId,
       name: form.value.brandName,
-    }
+    },
   };
 
   // รวมข้อมูลที่ส่งในทั้งสองโหมด (ADD, EDIT) ให้อยู่ในรูปแบบเดียวกัน
   const imageInfos = fileList.value.map((item, index) => ({
     order: index + 1,
     fileName: item.name,
-    status: item.isNew ? 'NEW' : 'ONLINE',
-    id: item.id
+    status: item.isNew ? "NEW" : "ONLINE",
+    id: item.id,
   }));
 
-  const deletedImageInfos = (props.form.images || []).filter(originalImg => 
-    !fileList.value.some(currentImg => currentImg.id === originalImg.id && !currentImg.isNew)
-  ).map(deletedImg => ({
-    id: deletedImg.id,
-    fileName: deletedImg.fileName,
-    order: deletedImg.order,
-    status: 'DELETE'
-  }));
+  const deletedImageInfos = (props.form.images || [])
+    .filter(
+      (originalImg) =>
+        !fileList.value.some(
+          (currentImg) => currentImg.id === originalImg.id && !currentImg.isNew
+        )
+    )
+    .map((deletedImg) => ({
+      id: deletedImg.id,
+      fileName: deletedImg.fileName,
+      order: deletedImg.order,
+      status: "DELETE",
+    }));
 
-  const filesToUpload = fileList.value.filter(item => item.isNew).map(item => item.file);
+  const filesToUpload = fileList.value
+    .filter((item) => item.isNew)
+    .map((item) => item.file);
 
   return {
     saleItem: dtoPayload,
     imageInfos: [...imageInfos, ...deletedImageInfos],
-    files: filesToUpload
+    files: filesToUpload,
   };
 });
 
 const isFormValid = computed(() => {
-  let baseValidation = (
+  let baseValidation =
     form.value.brandName &&
     form.value.model?.trim().length > 0 &&
     form.value.description?.trim().length > 0 &&
     form.value.price >= 0 &&
     form.value.quantity >= 0 &&
-    !Object.values(errors).some((e) => e)
-  );
+    !Object.values(errors).some((e) => e);
 
-  if (props.formtype !== 'edit') {
+  if (props.formtype !== "edit") {
     baseValidation = baseValidation && fileList.value.length > 0;
   }
   return baseValidation;
@@ -558,30 +832,33 @@ const isFormModified = computed(() => {
   const originalFormData = JSON.parse(JSON.stringify(originData.value));
   delete currentFormData.images;
   delete originalFormData.images;
-  let formFieldsModified = JSON.stringify(currentFormData) !== JSON.stringify(originalFormData);
+  let formFieldsModified =
+    JSON.stringify(currentFormData) !== JSON.stringify(originalFormData);
 
   let imagesModified = false;
-  const currentImageInfo = fileList.value.map(item => ({
+  const currentImageInfo = fileList.value.map((item) => ({
     id: item.id,
     previewUrl: item.previewUrl,
     name: item.name,
-    isNew: item.isNew
+    isNew: item.isNew,
   }));
 
-  const originalImageInfo = (originData.value.fileList || []).map(item => ({
+  const originalImageInfo = (originData.value.fileList || []).map((item) => ({
     id: item.id,
     previewUrl: item.previewUrl,
     name: item.name,
-    isNew: item.isNew
+    isNew: item.isNew,
   }));
 
   if (currentImageInfo.length !== originalImageInfo.length) {
     imagesModified = true;
   } else {
     for (let i = 0; i < currentImageInfo.length; i++) {
-      if (currentImageInfo[i].id !== originalImageInfo[i].id ||
-          currentImageInfo[i].previewUrl !== originalImageInfo[i].previewUrl ||
-          currentImageInfo[i].isNew !== originalImageInfo[i].isNew) {
+      if (
+        currentImageInfo[i].id !== originalImageInfo[i].id ||
+        currentImageInfo[i].previewUrl !== originalImageInfo[i].previewUrl ||
+        currentImageInfo[i].isNew !== originalImageInfo[i].isNew
+      ) {
         imagesModified = true;
         break;
       }
@@ -599,6 +876,5 @@ const handleSubmit = () => {
   }
 };
 </script>
-
 
 <style scoped></style>

@@ -32,24 +32,39 @@ export const editSaleItem = async (id, payload) => {
 };
 
 export const fetchFile = async (id) => {
-    const files = []
+    const files = [];
     try {
         for (let index = 1; index <= 4; index++) {
-            const filename = `${id}.${index}`
-            console.log(`${BASE_URL}/file/${filename}`);
-            const response = await fetch(`${BASE_URL}/file/${filename}`)
-           
+            const filename = `${id}.${index}`;
+            const response = await fetch(`${BASE_URL}/file/${filename}`);
+            
             if (!response.ok) {
-                console.warn(`File ${filename} not found (${response.status}). Stopping loop.`)
-                break
+                // หากไฟล์ไม่พบ ให้หยุดการทำงานของ loop
+                console.warn(`File ${filename} not found (${response.status}). Stopping loop.`);
+                break;
             }
             
-            // ถ้า fetch สำเร็จ ให้อ่านไฟล์และเพิ่มลงใน array
-            const file = await response.blob()
-            files.push(file)
+            // ดึงชื่อไฟล์จาก Content-Disposition header
+            const contentDisposition = response.headers.get('Content-Disposition');
+            let realFilename = null;
+            if (contentDisposition) {
+                const filenameMatch = contentDisposition.match(/filename="?(.+)"?/);
+                if (filenameMatch && filenameMatch.length > 1) {
+                    realFilename = filenameMatch[1];
+                }
+            }
+
+            // อ่านข้อมูลไฟล์ในรูปแบบ Blob
+            const fileBlob = await response.blob();
+            
+            // สร้าง File object ด้วยข้อมูล Blob และชื่อไฟล์ที่ได้มา
+            const file = new File([fileBlob], realFilename || filename, { type: fileBlob.type });
+
+            files.push(file);
         }
-        return files
+        return files;
     } catch (error) {
+        console.error("An error occurred during file fetch:", error);
         return null;
     }
-}
+};
