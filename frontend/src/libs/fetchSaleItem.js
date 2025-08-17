@@ -23,14 +23,12 @@ async function fetchSaleItemById(id) {
   }
 }
 
-async function postSaleItem(payload) {
+async function postSaleItem(formData) {
   try {
-    const response = await fetch(`${VITE_APP_URL}/sale-items`, {
+    const response = await fetch(`${import.meta.env.VITE_APP_URL}/sale-items`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
+      // ลบ 'Content-Type': 'application/json'
+      body: formData,
     });
     return response;
   } catch (error) {
@@ -38,16 +36,15 @@ async function postSaleItem(payload) {
   }
 }
 
-async function editSaleItem(id, payload) {
+
+async function editSaleItem(id, formData) {
   try {
     const response = await fetch(
       `${import.meta.env.VITE_APP_URL}/sale-items/${id}`,
       {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
+        // ลบ 'Content-Type': 'application/json'
+        body: formData,
       }
     );
 

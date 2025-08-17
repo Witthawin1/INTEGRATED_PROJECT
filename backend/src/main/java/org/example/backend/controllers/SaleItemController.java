@@ -105,7 +105,7 @@ public class SaleItemController {
 
     @PostMapping("/v1/sale-items")
     public ResponseEntity<SaleItemDetailDTO> createSaleItem(
-            @RequestParam("file") List<MultipartFile> files,
+            @RequestParam("files") List<MultipartFile> files,
             @ModelAttribute SaleItemCreateDTO dto) {
 
         SaleItemBase saleItemBase = modelMapper.map(dto, SaleItemBase.class);
