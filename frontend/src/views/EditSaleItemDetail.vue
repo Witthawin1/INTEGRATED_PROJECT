@@ -72,6 +72,7 @@ let countdownInterval = null;
 
 // form state
 const form = reactive({
+  brandId : "",
   brandName: "",
   model: "",
   price: 0,
@@ -102,10 +103,12 @@ onMounted(async () => {
       quantity: data.quantity,
       images: data.images || [] // แก้ไข: เพิ่ม || [] เพื่อป้องกัน undefined
     });
-    const bList = await fetchBrands(); 
 
+    const bList = await fetchBrands(); 
     brands.value = bList.sort((a, b) => a.name.localeCompare(b.name));
-     console.log(brands.value);
+
+    const matchedBrand = brands.value.find(b => b.name === data.brandName);
+    form.brandId = matchedBrand ? matchedBrand.id : null;
   } catch (err) {
     showErrorModal.value = true;
     timeoutRef = setTimeout(() => router.push("/sale-items"), 3000);
@@ -116,56 +119,38 @@ onMounted(async () => {
 
 // save SaleItems
 const saveProduct = async (payload) => {
-  console.log(payload);
-  
-  try {
-    const formData = new FormData();
+  console.log(payload.saleItem.brand.id);
+  const formData = new FormData();
 
-    // Append saleItem fields individually
-    for (const key in payload.saleItem) {
-      if (Object.prototype.hasOwnProperty.call(payload.saleItem, key)) {
-        // Exclude images array which is handled separately
-        if (key === 'images') continue;
-        formData.append(`saleItem.${key}`, payload.saleItem[key]);
-      }
-    }
-    // Handle brand.id separately as shown in Postman image
-    if (payload.saleItem.brand && payload.saleItem.brand.id) {
-        formData.append(`saleItem.brand.id`, payload.saleItem.brand.id);
-        console.log(payload.saleItem.brand.id);
-    }
-
-    // Append imageInfos fields with correct indexing
-    if (payload.imageInfos && payload.imageInfos.length > 0) {
-      payload.imageInfos.forEach((info, index) => {
-        for (const key in info) {
-          if (Object.prototype.hasOwnProperty.call(info, key)) {
-            // Check if the value is a file (e.g., File object)
-            if (info[key] instanceof File) {
-                formData.append(`imageInfos[${index}].${key}`, info[key]);
-            } else {
-                formData.append(`imageInfos[${index}].${key}`, JSON.stringify(info[key]));
-            }
-          }
-        }
-      });
-    }
-
-    // Append new files separately with key "files" as in Postman
-    if (payload.files && payload.files.length > 0) {
-      payload.files.forEach((file) => {
-        formData.append(`files`, file);
-      });
-    }
-
-    const a = await editSaleItem(route.params.id, formData);
-
-    alertStore.setModuleAlert('saleItem', 'updated');
-    router.push({ path: `/sale-items/${route.params.id}` });
-  } catch (err) {
-    if (err.response?.status === 404) showErrorModal.value = true;
-    else console.error(err);
+  // --- saleItem fields ---
+  for (const key in payload.saleItem) {
+  if (!Object.prototype.hasOwnProperty.call(payload.saleItem, key)) continue;
+  if (key === "brand") continue; // <-- skip the object
+  if (payload.saleItem[key] !== null && payload.saleItem[key] !== undefined) {
+    formData.append(`saleItem.${key}`, payload.saleItem[key]);
   }
+}
+
+// --- brand.id separately ---
+if (payload.saleItem.brand && payload.saleItem.brand.id) {
+  formData.append("saleItem.brand.id", payload.saleItem.brand.id);
+}
+  // --- imageInfos ---
+  if (payload.imageInfos && payload.imageInfos.length > 0) {
+    payload.imageInfos.forEach((info, index) => {
+      formData.append(`imageInfos[${index}].order`, info.order);
+      formData.append(`imageInfos[${index}].fileName`, info.fileName);
+      formData.append(`imageInfos[${index}].status`, info.status);   
+      if (payload.files[index]) {
+        formData.append(`imageInfos[${index}].imageFile`, payload.files[index]);
+      }
+    });
+  }
+
+  await editSaleItem(route.params.id, formData);
+
+  alertStore.setModuleAlert("saleItem", "updated");
+  router.push({ path: `/sale-items/${route.params.id}` });
 };
 
 // Watch for error modal to start countdown
