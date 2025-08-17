@@ -9,9 +9,9 @@
           <div class="flex gap-2 overflow-x-auto pb-2">
             <div v-for="(item) in fileList" :key="item.id"
                  class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg overflow-hidden border-2 cursor-pointer transition-all duration-200"
-                 :class="{ 'border-blue-500 ring-2 ring-blue-300': mainImagePreview === item.previewUrl }"
-                 @click="setMainImage(item.previewUrl)">
-              <img :src="item.previewUrl" class="w-full h-full object-cover" />
+                 :class="{ 'border-blue-500 ring-2 ring-blue-300': mainImagePreview === item.previewUrl || item }"
+                 @click="setMainImage(item.previewUrl || item)">
+              <img :src="item.previewUrl || item" class="w-full h-full object-cover" />
             </div>
             <label for="file-upload"
                    class="w-24 h-24 flex-shrink-0 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer text-gray-500 hover:bg-gray-200 transition-colors duration-200"
@@ -217,6 +217,10 @@ import { ref, reactive, onMounted, watch, computed } from "vue";
 import { useRouter } from "vue-router";
 import { useStateStore } from "../stores/stateStore.js";
 import { fetchBrands } from "../libs/fetchBrand.js";
+import { fetchFile } from "@/libs/fetchFile.js";
+import { useRoute } from "vue-router";
+
+const route = useRoute()
 
 const stateStore = useStateStore();
 const { getImageUrl } = stateStore;
@@ -370,6 +374,16 @@ onMounted(async () => {
   }
 
   if (props.formtype === "edit") {
+    // image management
+    const imageUrls = ref([])
+    const files = await fetchFile(route.params.id)
+    imageUrls.value = files.map(blob => URL.createObjectURL(blob))
+    fileList.value = imageUrls.value
+    mainImagePreview.value = fileList.value[0]
+    console.log(files);
+    
+    
+
     Object.assign(form.value, props.form);
     
     originData.value = JSON.parse(JSON.stringify(form.value));

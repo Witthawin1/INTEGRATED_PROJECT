@@ -23,7 +23,7 @@ public class FileController {
         this.storageService = storageService;
     }
 
-    @GetMapping("/v1/file/{filename}")
+    @GetMapping("/v2/file/{filename}")
     @ResponseBody
     public ResponseEntity<Resource> serveFile(@PathVariable String filename) {
         Resource file = null;

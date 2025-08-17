@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_APP_BASE_URL_2;
+const BASE_URL = import.meta.env.VITE_APP_URL_2;
 
 export const editSaleItem = async (id, payload) => {
     try {
@@ -12,7 +12,7 @@ export const editSaleItem = async (id, payload) => {
         });
 
         // ใช้ fetch API แทน axios
-        const response = await fetch(`${BASE_URL}/v2/sale-items/${id}`, {
+        const response = await fetch(`${BASE_URL}/sale-items/${id}`, {
             method: 'PUT',
             body: formData,
         });
@@ -30,3 +30,26 @@ export const editSaleItem = async (id, payload) => {
         throw error;
     }
 };
+
+export const fetchFile = async (id) => {
+    const files = []
+    try {
+        for (let index = 1; index <= 4; index++) {
+            const filename = `${id}.${index}`
+            console.log(`${BASE_URL}/file/${filename}`);
+            const response = await fetch(`${BASE_URL}/file/${filename}`)
+           
+            if (!response.ok) {
+                console.warn(`File ${filename} not found (${response.status}). Stopping loop.`)
+                break
+            }
+            
+            // ถ้า fetch สำเร็จ ให้อ่านไฟล์และเพิ่มลงใน array
+            const file = await response.blob()
+            files.push(file)
+        }
+        return files
+    } catch (error) {
+        return null;
+    }
+}
