@@ -7,10 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Stream;
 
 import jakarta.annotation.PostConstruct;
@@ -214,6 +211,32 @@ public class FileSystemStorageService implements StorageService {
         } catch (IOException e) {
             throw new StorageException("Failed to store file for id " + id + " order " + order, e);
         }
+    }
+
+    public List<SaleItemImageDTO> loadImagesBySaleItemId(Integer saleItemId) {
+        try (Stream<Path> stream = Files.list(rootLocation)) {
+            return stream
+                    .filter(Files::isRegularFile)
+                    .map(Path::getFileName)
+                    .map(Path::toString)
+                    .filter(fileName -> fileName.startsWith(saleItemId + "."))
+                    .map(fileName -> {
+                        String[] parts = fileName.split("\\.", 3);
+                        int order = Integer.parseInt(parts[1]);
+                        SaleItemImageDTO dto = new SaleItemImageDTO();
+                        dto.setFileName(fileName);
+                        dto.setImageViewOrder(order);
+                        return dto;
+                    })
+                    .sorted(Comparator.comparing(SaleItemImageDTO::getImageViewOrder))
+                    .toList();
+        } catch (IOException e) {
+            throw new StorageException("Failed to load images for item " + saleItemId, e);
+        }
+    }
+
+    public Path getStorageLocation() {
+        return this.rootLocation;
     }
     @Override
     public void deleteByItemId(Integer id) {

@@ -154,35 +154,43 @@ public class SaleItemController {
 
         for (SaleItemImageRequest imgReq : dto.getImageInfos()) {
             String status = imgReq.getStatus();
-
             switch (status.toUpperCase()) {
                 case "DELETE":
                     fileSystemStorageService.deleteFileByOrder(saved.getId(), imgReq.getOrder());
                     break;
-
                 case "NEW":
                     if (imgReq.getImageFile() != null && !imgReq.getImageFile().isEmpty()) {
                         fileSystemStorageService.storeSingle(imgReq.getImageFile(), saved.getId(), imgReq.getOrder());
                     }
                     break;
-
                 case "MOVE":
                     if (imgReq.getFileName() != null) {
                         fileSystemStorageService.renameFileOrder(saved.getId(), imgReq.getFileName(), imgReq.getOrder());
                     }
                     break;
-
                 case "ONLINE":
                     break;
-
                 default:
                     throw new IllegalArgumentException("Unknown image status: " + status);
             }
         }
         SaleItemDetailDTO responseDto = modelMapper.map(saved, SaleItemDetailDTO.class);
         responseDto.setBrandName(saved.getBrand().getName());
+        List<SaleItemImageDTO> imageDtos = fileSystemStorageService
+                .loadImagesBySaleItemId(saved.getId())
+                .stream()
+                .map(info -> {
+                    SaleItemImageDTO dtoImg = new SaleItemImageDTO();
+                    dtoImg.setFileName(info.getFileName());
+                    dtoImg.setImageViewOrder(info.getImageViewOrder());
+                    return dtoImg;
+                })
+                .toList();
+
+        responseDto.setSaleItemImages(imageDtos);
         return ResponseEntity.ok(responseDto);
     }
+
     @DeleteMapping("/v1/sale-items/{id}")
     public ResponseEntity<Void> deleteSaleItem(@PathVariable Integer id) {
         saleItemService.deleteById(id);
