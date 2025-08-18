@@ -88,6 +88,7 @@ const form = reactive({
 // fetch saleItems and assign origin data
 onMounted(async () => {
   try {
+    // fetch sale item first
     const data = await fetchSaleItemById(route.params.id);
     product.value = data;
 
@@ -101,14 +102,19 @@ onMounted(async () => {
       storageGb: data.storageGb,
       color: data.color,
       quantity: data.quantity,
-      images: data.images || [] // แก้ไข: เพิ่ม || [] เพื่อป้องกัน undefined
+      images: data.images || []
     });
 
+    
+
+    // fetch all brands
     const bList = await fetchBrands(); 
     brands.value = bList.sort((a, b) => a.name.localeCompare(b.name));
 
+    // now that brands are available, map brandName -> brandId
     const matchedBrand = brands.value.find(b => b.name === data.brandName);
     form.brandId = matchedBrand ? matchedBrand.id : null;
+
   } catch (err) {
     showErrorModal.value = true;
     timeoutRef = setTimeout(() => router.push("/sale-items"), 3000);
@@ -116,16 +122,13 @@ onMounted(async () => {
   }
 });
 
-
 // save SaleItems
 const saveProduct = async (payload) => {
-  console.log(payload.saleItem.brand.id);
   const formData = new FormData();
-
   // --- saleItem fields ---
   for (const key in payload.saleItem) {
   if (!Object.prototype.hasOwnProperty.call(payload.saleItem, key)) continue;
-  if (key === "brand") continue; // <-- skip the object
+  if (key === "brand") continue; // skip both
   if (payload.saleItem[key] !== null && payload.saleItem[key] !== undefined) {
     formData.append(`saleItem.${key}`, payload.saleItem[key]);
   }
@@ -135,6 +138,7 @@ const saveProduct = async (payload) => {
 if (payload.saleItem.brand && payload.saleItem.brand.id) {
   formData.append("saleItem.brand.id", payload.saleItem.brand.id);
 }
+
   // --- imageInfos ---
   if (payload.imageInfos && payload.imageInfos.length > 0) {
     payload.imageInfos.forEach((info, index) => {
@@ -142,7 +146,7 @@ if (payload.saleItem.brand && payload.saleItem.brand.id) {
       formData.append(`imageInfos[${index}].fileName`, info.fileName);
       formData.append(`imageInfos[${index}].status`, info.status);   
       if (payload.files[index]) {
-        formData.append(`imageInfos[${index}].imageFile`, payload.files[index]);
+        formData.append(`imageInfos[${index+1}].imageFile`, payload.files[index]);
       }
     });
   }
