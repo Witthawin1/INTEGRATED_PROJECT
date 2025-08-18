@@ -492,6 +492,12 @@ const setMainImage = (url) => {
   mainImagePreview.value = url;
 };
 
+const updateOrders = () => {
+  fileList.value.forEach((item, index) => {
+    item.order = index + 1;
+  });
+};
+
 const handleFileChange = (event) => {
   const files = Array.from(event.target.files);
   const maxFileSize = 2 * 1024 * 1024; 
@@ -551,22 +557,31 @@ const removeFile = (idToRemove) => {
     (item) => item.id === idToRemove
   );
   if (indexToRemove !== -1) {
-    const removedItem = fileList.value.splice(indexToRemove, 1)[0];
+    const removedItem = fileList.value[indexToRemove];
 
-    // หากภาพที่ถูกลบเป็นภาพหลัก ให้เปลี่ยนภาพหลักเป็นภาพแรกที่เหลือ
+    // Instead of splicing, just mark it deleted if it's an existing image
+    if (!removedItem.isNew) {
+      removedItem.isDeleted = true;
+    } else {
+      // For new files, just remove them completely
+      fileList.value.splice(indexToRemove, 1);
+    }
+
+    // If the removed image was the main image, switch to next or placeholder
     if (mainImagePreview.value === removedItem.previewUrl) {
-      if (fileList.value.length > 0) {
-        mainImagePreview.value = fileList.value[0].previewUrl;
+      const nextValid = fileList.value.find((f) => !f.isDeleted);
+      if (nextValid) {
+        mainImagePreview.value = nextValid.previewUrl;
       } else {
         mainImagePreview.value =
           "https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture";
       }
     }
 
-    // แก้ไข: สำหรับโหมดแก้ไข, หากไฟล์ที่ถูกลบไม่ใช่ไฟล์ใหม่ ให้ส่งข้อมูลแจ้งการลบไปยัง backend
-    // ไม่ต้องทำอะไรใน removeFile ที่นี่, แต่ให้ payload computed property จัดการแทน
-    // การใช้ computed property isFormModified ก็จะจัดการการเปลี่ยนแปลงนี้ได้
+    // Recalculate order
+    updateOrders();
   }
+
   if (props.formtype) {
     validateImages();
   }
@@ -793,30 +808,41 @@ const payload = computed(() => {
     },
   };
 
-  // รวมข้อมูลที่ส่งในทั้งสองโหมด (ADD, EDIT) ให้อยู่ในรูปแบบเดียวกัน
-  const imageInfos = fileList.value.map((item, index) => ({
-    order: index + 1,
-    fileName: item.name,
-    status: item.isNew ? "NEW" : "ONLINE",
-    id: item.id,
-  }));
+  const originalImages = props.form.images || [];
 
-  const deletedImageInfos = (props.form.images || [])
-    .filter(
-      (originalImg) =>
-        !fileList.value.some(
-          (currentImg) => currentImg.id === originalImg.id && !currentImg.isNew
-        )
-    )
-    .map((deletedImg) => ({
-      id: deletedImg.id,
-      fileName: deletedImg.fileName,
-      order: deletedImg.order,
+  const imageInfos = fileList.value
+    .filter((item) => !item.isDeleted) // exclude deleted from normal flow
+    .map((item, index) => {
+      let status = "ONLINE";
+      if (item.isNew) {
+        status = "NEW";
+      } else {
+        const original = originalImages.find((img) => img.id === item.id);
+        if (original && original.order !== index + 1) {
+          status = "MOVE";
+        }
+      }
+      return {
+        order: index + 1,
+        fileName: item.name,
+        status,
+        id: item.id,
+      };
+    });
+
+  // deleted images
+  const deletedImageInfos = fileList.value
+    .filter((item) => !item.isNew && item.isDeleted)
+    .map((item) => ({
+      id: item.id,
+      fileName: item.name,
+      order: item.order,
       status: "DELETE",
     }));
 
+  // only new files get uploaded
   const filesToUpload = fileList.value
-    .filter((item) => item.isNew)
+    .filter((item) => item.isNew && !item.isDeleted)
     .map((item) => item.file);
 
   return {

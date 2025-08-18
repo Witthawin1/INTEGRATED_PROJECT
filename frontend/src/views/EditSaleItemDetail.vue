@@ -135,44 +135,44 @@ const saveProduct = async (payload) => {
     }
   }
 
-  // --- brand handling (robust) ---
+  // --- brand handling ---
   let brandIdToSend = null;
 
-// If id is present, use it
-if (payload.saleItem.brand?.id && payload.saleItem.brand.id !== "") {
-  brandIdToSend = payload.saleItem.brand.id;
-}
-if (!brandIdToSend && payload.saleItem.brand?.name) {
-  const matched = brands.value.find(b => b.name === payload.saleItem.brand.name);
-  if (matched) {
-    brandIdToSend = matched.id;
+  if (payload.saleItem.brand?.id && payload.saleItem.brand.id !== "") {
+    brandIdToSend = payload.saleItem.brand.id;
+  } else if (payload.saleItem.brand?.name) {
+    const matched = brands.value.find(b => b.name === payload.saleItem.brand.name);
+    if (matched) {
+      brandIdToSend = matched.id;
+    }
+  } else if (payload.saleItem.brandId) {
+    brandIdToSend = payload.saleItem.brandId;
   }
-}
 
-if (!brandIdToSend && payload.saleItem.brandId) {
-  brandIdToSend = payload.saleItem.brandId;
-}
+  if (brandIdToSend) {
+    formData.append("saleItem.brand.id", String(brandIdToSend));
+  } else {
+    console.warn("⚠️ No brand id found to send");
+  }
 
-// Append to formData
-if (brandIdToSend) {
-  formData.append("saleItem.brand.id", String(brandIdToSend));
-} else {
-  console.warn(" No brand id found to send");
-}
+  // --- imageInfos handling (NEW / MOVE / DELETE) ---
+  let fileCounter = 0;
+  payload.imageInfos.forEach((info, index) => {
+    formData.append(`imageInfos[${index}].order`, info.order);
+    formData.append(`imageInfos[${index}].fileName`, info.fileName);
+    formData.append(`imageInfos[${index}].status`, info.status);
 
-  // --- imageInfos ---
-  if (payload.imageInfos?.length > 0) {
-    payload.imageInfos.forEach((info, index) => {
-      formData.append(`imageInfos[${index}].order`, info.order);
-      formData.append(`imageInfos[${index}].fileName`, info.fileName);
-      formData.append(`imageInfos[${index}].status`, info.status);
-
-      // only append file for NEW images
-      if (info.status === "NEW") {
-        formData.append(`imageInfos[${index}].imageFile`, payload.files[index]);
+    if (info.status === "NEW") {
+      if (payload.files[fileCounter]) {
+        formData.append(
+          `imageInfos[${index}].imageFile`,
+          payload.files[fileCounter]
+        );
+        fileCounter++;
       }
-    });
-  }
+    }
+    // 👉 For MOVE/DELETE no file is appended
+  });
 
   // --- send request ---
   await editSaleItem(route.params.id, formData);
