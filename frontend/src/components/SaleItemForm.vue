@@ -494,19 +494,33 @@ const setMainImage = (url) => {
 
 const handleFileChange = (event) => {
   const files = Array.from(event.target.files);
-  const newFilesToAdd = files.slice(0, 4 - fileList.value.length);
+  const maxFileSize = 2 * 1024 * 1024; 
+  let filesToAdd = [];
+  let sizeExceeded = false;
 
-  if (newFilesToAdd.length === 0 && fileList.value.length === 0) {
+  files.forEach((file) => {
+    if (file.size > maxFileSize) {
+      sizeExceeded = true;
+    } else if (filesToAdd.length < 4 - fileList.value.length) {
+      filesToAdd.push(file);
+    }
+  });
+
+  if (sizeExceeded) {
+    errors.images = "The picture file size cannot be larger than 2MB.";
+  } else if (fileList.value.length + filesToAdd.length === 0) {
     errors.images = "Please select at least one image.";
-    return;
-  }
-  if (files.length > newFilesToAdd.length) {
-    errors.images = `Maximum 4 pictures are allowed. Only the first ${newFilesToAdd.length} pictures will be uploaded.`;
+  } else if (files.length > filesToAdd.length) {
+    errors.images = `Maximum 4 pictures are allowed. Only the first ${filesToAdd.length} pictures will be uploaded.`;
   } else {
     errors.images = "";
   }
 
-  newFilesToAdd.forEach((file) => {
+  if (filesToAdd.length === 0) {
+    return;
+  }
+
+  filesToAdd.forEach((file) => {
     const reader = new FileReader();
     reader.onload = (e) => {
       const uniqueId = `new-${Date.now()}-${Math.random()
@@ -819,7 +833,7 @@ const isFormValid = computed(() => {
     form.value.description?.trim().length > 0 &&
     form.value.price >= 0 &&
     form.value.quantity >= 0 &&
-    !Object.values(errors).some((e) => e);
+    !Object.values(errors).some((e) => e && e !== errors.images);
 
   if (props.formtype !== "edit") {
     baseValidation = baseValidation && fileList.value.length > 0;
