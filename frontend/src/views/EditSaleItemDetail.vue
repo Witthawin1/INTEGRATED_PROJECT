@@ -72,7 +72,7 @@ let countdownInterval = null;
 
 // form state
 const form = reactive({
-  brandId : "",
+  brandId: "",
   brandName: "",
   model: "",
   price: 0,
@@ -88,74 +88,99 @@ const form = reactive({
 // fetch saleItems and assign origin data
 onMounted(async () => {
   try {
-    // fetch sale item first
+    // 1. fetch sale item
     const data = await fetchSaleItemById(route.params.id);
     product.value = data;
 
     Object.assign(form, {
-      brandName: data.brandName,
-      model: data.model,
-      price: data.price,
-      description: data.description,
-      ramGb: data.ramGb,
-      screenSizeInch: data.screenSizeInch,
-      storageGb: data.storageGb,
-      color: data.color,
-      quantity: data.quantity,
-      images: data.images || []
-    });
+  brandName: data.brandName,
+  model: data.model,
+  price: data.price,
+  description: data.description,
+  ramGb: data.ramGb,
+  screenSizeInch: data.screenSizeInch,
+  storageGb: data.storageGb,
+  color: data.color,
+  quantity: data.quantity,
+  images: data.images || []
+});
 
-    
-
-    // fetch all brands
-    const bList = await fetchBrands(); 
+  const bList = await fetchBrands(); 
     brands.value = bList.sort((a, b) => a.name.localeCompare(b.name));
 
     // now that brands are available, map brandName -> brandId
     const matchedBrand = brands.value.find(b => b.name === data.brandName);
     form.brandId = matchedBrand ? matchedBrand.id : null;
 
+
   } catch (err) {
     showErrorModal.value = true;
     timeoutRef = setTimeout(() => router.push("/sale-items"), 3000);
-    countdownInterval = setInterval(() => { if (secondsLeft.value > 0) secondsLeft.value--; }, 1000);
+    countdownInterval = setInterval(() => {
+      if (secondsLeft.value > 0) secondsLeft.value--;
+    }, 1000);
   }
 });
 
 // save SaleItems
 const saveProduct = async (payload) => {
   const formData = new FormData();
+
   // --- saleItem fields ---
   for (const key in payload.saleItem) {
-  if (!Object.prototype.hasOwnProperty.call(payload.saleItem, key)) continue;
-  if (key === "brand") continue; // skip both
-  if (payload.saleItem[key] !== null && payload.saleItem[key] !== undefined) {
-    formData.append(`saleItem.${key}`, payload.saleItem[key]);
+    if (!Object.prototype.hasOwnProperty.call(payload.saleItem, key)) continue;
+    if (key === "brand") continue; // skip nested brand object, handle separately
+    if (payload.saleItem[key] !== null && payload.saleItem[key] !== undefined) {
+      formData.append(`saleItem.${key}`, payload.saleItem[key]);
+    }
+  }
+
+  // --- brand handling (robust) ---
+  let brandIdToSend = null;
+
+// If id is present, use it
+if (payload.saleItem.brand?.id && payload.saleItem.brand.id !== "") {
+  brandIdToSend = payload.saleItem.brand.id;
+}
+if (!brandIdToSend && payload.saleItem.brand?.name) {
+  const matched = brands.value.find(b => b.name === payload.saleItem.brand.name);
+  if (matched) {
+    brandIdToSend = matched.id;
   }
 }
 
-// --- brand.id separately ---
-if (payload.saleItem.brand && payload.saleItem.brand.id) {
-  formData.append("saleItem.brand.id", payload.saleItem.brand.id);
+if (!brandIdToSend && payload.saleItem.brandId) {
+  brandIdToSend = payload.saleItem.brandId;
+}
+
+// Append to formData
+if (brandIdToSend) {
+  formData.append("saleItem.brand.id", String(brandIdToSend));
+} else {
+  console.warn(" No brand id found to send");
 }
 
   // --- imageInfos ---
-  if (payload.imageInfos && payload.imageInfos.length > 0) {
+  if (payload.imageInfos?.length > 0) {
     payload.imageInfos.forEach((info, index) => {
       formData.append(`imageInfos[${index}].order`, info.order);
       formData.append(`imageInfos[${index}].fileName`, info.fileName);
-      formData.append(`imageInfos[${index}].status`, info.status);   
-      if (payload.files[index]) {
-        formData.append(`imageInfos[${index+1}].imageFile`, payload.files[index]);
+      formData.append(`imageInfos[${index}].status`, info.status);
+
+      // only append file for NEW images
+      if (info.status === "NEW") {
+        formData.append(`imageInfos[${index}].imageFile`, payload.files[index]);
       }
     });
   }
 
+  // --- send request ---
   await editSaleItem(route.params.id, formData);
 
   alertStore.setModuleAlert("saleItem", "updated");
   router.push({ path: `/sale-items/${route.params.id}` });
 };
+
 
 // Watch for error modal to start countdown
 watch(showErrorModal, (v) => {
