@@ -148,28 +148,20 @@ public class SaleItemService {
 
         boolean searchNullStorage = false;
 
-        // ตรวจสอบเงื่อนไขสำหรับ storage ที่เป็น NULL
         if (storages != null && !storages.isEmpty()) {
-            // ใช้ stream เพื่อเช็คว่ามีค่าใดน้อยกว่า 0 หรือไม่
             if (storages.stream().anyMatch(s -> s < 0)) {
                 searchNullStorage = true;
-                // ลบค่าทั้งหมดที่น้อยกว่า 0 ออกจาก list
                 storages.removeIf(s -> s < 0);
             }
         }
 
-        // ถ้าหลังจากลบค่า < 0 ออกแล้ว list ว่าง, ให้ set เป็น null
-        // เพื่อให้เงื่อนไข (:storages IS NULL...) ใน Query ทำงาน
-        // แต่ถ้า searchNullStorage เป็น true เรายังคงต้องการค้นหา NULL อยู่
-        if (storages != null && storages.isEmpty()) {
-            storages = null;
-        }
+        // *** ไม่ต้อง set storages เป็น null อีกต่อไป ***
+        // เราจะส่ง list ว่าง [] เข้าไปใน query โดยตรง
 
         Sort.Direction direction = Sort.Direction.fromString(sortDirection);
         Sort sort = Sort.by(direction, sortField).and(Sort.by(Sort.Direction.ASC, "id"));
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        // ส่งค่า searchNullStorage เข้าไปในเมธอดของ repository
         return saleItemBaseRepository.findByFilters(brands, storages, priceLower, priceUpper, searchNullStorage, pageable);
     }
 }
