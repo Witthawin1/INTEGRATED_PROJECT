@@ -11,7 +11,7 @@ import java.nio.file.Files;
 import java.util.Objects;
 
 @RestController
-@RequestMapping("/files")
+@RequestMapping("/itb-mshop")
 @CrossOrigin(origins = {
         "http://localhost:5173/"
 })
@@ -23,7 +23,7 @@ public class FileController {
         this.storageService = storageService;
     }
 
-    @GetMapping("/v1/{filename}")
+    @GetMapping("/v2/file/{filename}")
     @ResponseBody
     public ResponseEntity<Resource> serveFile(@PathVariable String filename) {
         Resource file = null;
@@ -56,6 +56,7 @@ public class FileController {
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_TYPE, contentType)
+                .header(HttpHeaders.CONTENT_DISPOSITION, file.getFilename())
                 .body(file);
     }
 

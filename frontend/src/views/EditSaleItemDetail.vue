@@ -2,10 +2,8 @@
   <div class="bg-gradient-to-br from-indigo-100 via-white to-purple-100 min-h-screen flex-col">
     <Header />
     <main class="flex-grow">
-      <!-- Product Detail -->
       <div v-if="product"
         class="bg-white text-gray-800 px-8 py-12 mx-auto max-w-5xl rounded-3xl shadow-2xl mt-10 space-y-8">
-        <!-- Breadcrumb -->
         <nav class="flex items-center space-x-2 text-sm text-gray-500">
           <router-link to="/sale-items" class="itbms-home-button font-medium text-blue-600 hover:underline">
             Home
@@ -18,17 +16,15 @@
         </nav>
 
         <div class="flex flex-col lg:flex-row gap-12">
-          <SaleItemForm @payload="saveProduct" :formtype="'edit'" :form=form>
+          <SaleItemForm @payload="saveProduct" :formtype="'edit'" :form="form">
           </SaleItemForm>
         </div>
       </div>
 
-      <!-- Fallback -->
       <div v-else class="text-center text-red-500 py-16 text-lg">
         Product not found.
       </div>
 
-      <!-- Error Modal -->
       <transition name="fade">
         <div v-if="showErrorModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
           <div class="bg-white p-6 rounded-2xl shadow-lg max-w-sm text-center">
@@ -76,6 +72,7 @@ let countdownInterval = null;
 
 // form state
 const form = reactive({
+  brandId: "",
   brandName: "",
   model: "",
   price: 0,
@@ -85,55 +82,105 @@ const form = reactive({
   storageGb: 0,
   color: "",
   quantity: null,
+  images: [],
 });
 
 // fetch saleItems and assign origin data
 onMounted(async () => {
   try {
+    // 1. fetch sale item
     const data = await fetchSaleItemById(route.params.id);
     product.value = data;
 
     Object.assign(form, {
-      brandName: data.brandName,
-      model: data.model,
-      price: data.price,
-      description: data.description,
-      ramGb: data.ramGb,
-      screenSizeInch: data.screenSizeInch,
-      storageGb: data.storageGb,
-      color: data.color,
-      quantity: data.quantity,
-    });
-    // originData.value = { ...form };
-    const bList = await fetchBrands();
+  brandName: data.brandName,
+  model: data.model,
+  price: data.price,
+  description: data.description,
+  ramGb: data.ramGb,
+  screenSizeInch: data.screenSizeInch,
+  storageGb: data.storageGb,
+  color: data.color,
+  quantity: data.quantity,
+  images: data.images || []
+});
+
+  const bList = await fetchBrands(); 
     brands.value = bList.sort((a, b) => a.name.localeCompare(b.name));
+
+    // now that brands are available, map brandName -> brandId
+    const matchedBrand = brands.value.find(b => b.name === data.brandName);
+    form.brandId = matchedBrand ? matchedBrand.id : null;
+
+
   } catch (err) {
     showErrorModal.value = true;
     timeoutRef = setTimeout(() => router.push("/sale-items"), 3000);
-    countdownInterval = setInterval(() => { if (secondsLeft.value > 0) secondsLeft.value--; }, 1000);
+    countdownInterval = setInterval(() => {
+      if (secondsLeft.value > 0) secondsLeft.value--;
+    }, 1000);
   }
 });
 
-// save SaleITems
+// save SaleItems
 const saveProduct = async (payload) => {
-  try {
+  const formData = new FormData();
 
-    const matched = brands.value.find(b => b.name === payload.brand.name);
-
-    const sendPayload = {
-      ...payload,
-      brand: { id: matched?.id, name: matched?.name }
+  // --- saleItem fields ---
+  for (const key in payload.saleItem) {
+    if (!Object.prototype.hasOwnProperty.call(payload.saleItem, key)) continue;
+    if (key === "brand") continue; // skip nested brand object, handle separately
+    if (payload.saleItem[key] !== null && payload.saleItem[key] !== undefined) {
+      formData.append(`saleItem.${key}`, payload.saleItem[key]);
     }
-
-    const a = await editSaleItem(route.params.id, sendPayload);
-    alertStore.setModuleAlert('saleItem','updated')
-    router.push({ path: `/sale-items/${route.params.id}`});
-
-  } catch (err) {
-    if (err.response?.status === 404) showErrorModal.value = true;
-    else console.error(err);
   }
+
+  // --- brand handling ---
+  let brandIdToSend = null;
+
+  if (payload.saleItem.brand?.id && payload.saleItem.brand.id !== "") {
+    brandIdToSend = payload.saleItem.brand.id;
+  } else if (payload.saleItem.brand?.name) {
+    const matched = brands.value.find(b => b.name === payload.saleItem.brand.name);
+    if (matched) {
+      brandIdToSend = matched.id;
+    }
+  } else if (payload.saleItem.brandId) {
+    brandIdToSend = payload.saleItem.brandId;
+  }
+
+  if (brandIdToSend) {
+    formData.append("saleItem.brand.id", String(brandIdToSend));
+  } else {
+    console.warn("⚠️ No brand id found to send");
+  }
+
+  // --- imageInfos handling (NEW / MOVE / DELETE) ---
+  let fileCounter = 0;
+  payload.imageInfos.forEach((info, index) => {
+    formData.append(`imageInfos[${index}].order`, info.order);
+    formData.append(`imageInfos[${index}].fileName`, info.fileName);
+    formData.append(`imageInfos[${index}].status`, info.status);
+
+    if (info.status === "NEW") {
+      if (payload.files[fileCounter]) {
+        formData.append(
+          `imageInfos[${index}].imageFile`,
+          payload.files[fileCounter]
+        );
+        fileCounter++;
+      }
+    }
+    // 👉 For MOVE/DELETE no file is appended
+  });
+
+  // --- send request ---
+  await editSaleItem(route.params.id, formData);
+
+  alertStore.setModuleAlert("saleItem", "updated");
+  router.push({ path: `/sale-items/${route.params.id}` });
 };
+
 
 // Watch for error modal to start countdown
 watch(showErrorModal, (v) => {

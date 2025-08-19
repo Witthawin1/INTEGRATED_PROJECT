@@ -25,7 +25,7 @@ async function fetchSaleItemById(id) {
 
 async function postSaleItem(formData) {
   try {
-    const response = await fetch(`${import.meta.env.VITE_APP_URL}/sale-items`, {
+    const response = await fetch(`${import.meta.env.VITE_APP_URL_2}/sale-items`, {
       method: "POST",
       // ลบ 'Content-Type': 'application/json'
       body: formData,
@@ -40,7 +40,7 @@ async function postSaleItem(formData) {
 async function editSaleItem(id, formData) {
   try {
     const response = await fetch(
-      `${import.meta.env.VITE_APP_URL}/sale-items/${id}`,
+      `${import.meta.env.VITE_APP_URL_2}/sale-items/${id}`,
       {
         method: "PUT",
         // ลบ 'Content-Type': 'application/json'
