@@ -325,7 +325,7 @@ const customPrice = ref({ min: null, max: null });
 
 // Storage filter state
 const storageOptions = ref([
-  { label: "32Gb", value: 32 },
+  { label: "Not Specified", value: -1 },
   { label: "64Gb", value: 64 },
   { label: "128Gb", value: 128 },
   { label: "256Gb", value: 256 },

@@ -27,7 +27,6 @@ async function postSaleItem(formData) {
   try {
     const response = await fetch(`${import.meta.env.VITE_APP_URL_2}/sale-items`, {
       method: "POST",
-      // ลบ 'Content-Type': 'application/json'
       body: formData,
     });
     return response;

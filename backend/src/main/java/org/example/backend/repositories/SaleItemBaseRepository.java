@@ -19,18 +19,23 @@ public interface SaleItemBaseRepository extends JpaRepository<SaleItemBase, Inte
 
 
     @Query("""
-            SELECT s FROM SaleItemBase s
-            JOIN s.brand b
-            WHERE (:brands IS NULL OR b.name IN :brands)
-              AND (:storages IS NULL OR s.storageGb IN :storages)
-              AND (:priceLower IS NULL OR s.price >= :priceLower)
-              AND (:priceUpper IS NULL OR s.price <= :priceUpper)
-            """)
+        SELECT s FROM SaleItemBase s
+        JOIN s.brand b
+        WHERE (:brands IS NULL OR b.name IN :brands)
+          AND (
+                (:storages IS NULL OR s.storageGb IN :storages)
+                OR
+                (:searchNullStorage = TRUE AND s.storageGb IS NULL)
+              )
+          AND (:priceLower IS NULL OR s.price >= :priceLower)
+          AND (:priceUpper IS NULL OR s.price <= :priceUpper)
+        """)
     Page<SaleItemBase> findByFilters(
             @Param("brands") List<String> brands,
             @Param("storages") List<Integer> storages,
             @Param("priceLower") Integer priceLower,
             @Param("priceUpper") Integer priceUpper,
+            @Param("searchNullStorage") Boolean searchNullStorage, // เพิ่ม Parameter นี้
             Pageable pageable
     );
 }

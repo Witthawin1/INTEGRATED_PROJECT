@@ -582,9 +582,9 @@ const removeFile = (idToRemove) => {
     updateOrders();
   }
 
-  if (props.formtype) {
-    validateImages();
-  }
+  // if (props.formtype) {
+  //   validateImages();
+  // }
 };
 
 const moveFile = (fromIndex, toIndex) => {
@@ -751,14 +751,14 @@ const validateField = (key) => {
   }
 };
 
-const validateImages = () => {
-  if (props.formtype !== "edit" && fileList.value.length === 0) {
-    errors.images = "Please upload at least one image for a new product.";
-    return false;
-  }
-  errors.images = "";
-  return true;
-};
+// const validateImages = () => {
+//   if (props.formtype !== "edit" && fileList.value.length === 0) {
+//     errors.images = "Please upload at least one image for a new product.";
+//     return false;
+//   }
+//   errors.images = "";
+//   return true;
+// };
 
 const validateForm = () => {
   let isValid = true;
@@ -777,9 +777,11 @@ const validateForm = () => {
     if (errors[key]) isValid = false;
   });
 
-  if (props.formtype !== "edit") {
-    if (!validateImages()) isValid = false;
-  }
+  // if (props.formtype !== "edit") {
+  //   if (!validateImages()) isValid = false;
+  // }
+  console.log(isValid);
+  
   return isValid;
 };
 
@@ -811,6 +813,7 @@ const payload = computed(() => {
   const originalImages = props.form.images || [];
 
   const imageInfos = fileList.value
+  
     .filter((item) => !item.isDeleted) // exclude deleted from normal flow
     .map((item, index) => {
       let status = "ONLINE";
@@ -858,13 +861,9 @@ const isFormValid = computed(() => {
     form.value.model?.trim().length > 0 &&
     form.value.description?.trim().length > 0 &&
     form.value.price >= 0 &&
-    form.value.quantity >= 0 &&
-    !Object.values(errors).some((e) => e && e !== errors.images);
-
-  if (props.formtype !== "edit") {
-    baseValidation = baseValidation && fileList.value.length > 0;
-  }
-  return baseValidation;
+    form.value.quantity >= 0 
+   
+    return baseValidation;
 });
 
 const isFormModified = computed(() => {
@@ -912,6 +911,9 @@ const emits = defineEmits(["payload"]);
 
 const handleSubmit = () => {
   if (validateForm()) {
+    console.log("emit");
+    console.log(payload.value);
+    
     emits("payload", payload.value);
   }
 };

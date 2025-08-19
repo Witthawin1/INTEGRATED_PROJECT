@@ -64,7 +64,8 @@ const saveProduct = async (payload) => {
     submitting.value = true;
     const formData = new FormData();
     const saleItemData = payload.saleItem;
-
+    console.log("before loop");
+    
     // 1. วนลูปเพื่อ append ข้อมูลสินค้าแต่ละฟิลด์ลงใน FormData
     //    เพื่อให้ตรงกับรูปแบบที่เห็นใน Postman
     for (const key in saleItemData) {
@@ -81,6 +82,7 @@ const saveProduct = async (payload) => {
       // กรณีที่เป็นฟิลด์ธรรมดา
       else {
         if (value !== null && value !== undefined) {
+            console.log(`formdata ${value}`);
             formData.append(key, value);
         }
       }
@@ -88,14 +90,16 @@ const saveProduct = async (payload) => {
 
     // 2. เพิ่มไฟล์ภาพลงใน FormData
     if (payload.files && payload.files.length > 0) {
+      console.log("have file");
       payload.files.forEach((file) => {
         formData.append('files', file);
       });
-    } else {
-      alertStore.setModuleAlert('saleItem', 'error', 'Please upload at least one image.');
-      submitting.value = false; // หยุดการทำงาน
-      return;
-    }
+    } 
+    // else {
+    //    console.log(`formdata ${value}`);
+    //   alertStore.setModuleAlert('saleItem', 'error', 'Please upload at least one image.');
+    //   submitting.value = false; 
+    // }
 
     // 3. ส่ง FormData ไปยัง Backend
     const res = await postSaleItem(formData);
