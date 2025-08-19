@@ -23,9 +23,9 @@ public interface SaleItemBaseRepository extends JpaRepository<SaleItemBase, Inte
     JOIN s.brand b
     WHERE (:brands IS NULL OR b.name IN :brands)
       AND (
-            (s.storageGb IN :storages)
-            OR
-            (:searchNullStorage = TRUE AND s.storageGb IS NULL)
+            :storagesFilterIsActive = FALSE 
+            OR s.storageGb IN :storages
+            OR (:searchNullStorage = TRUE AND s.storageGb IS NULL)
           )
       AND (:priceLower IS NULL OR s.price >= :priceLower)
       AND (:priceUpper IS NULL OR s.price <= :priceUpper)
@@ -35,7 +35,8 @@ public interface SaleItemBaseRepository extends JpaRepository<SaleItemBase, Inte
             @Param("storages") List<Integer> storages,
             @Param("priceLower") Integer priceLower,
             @Param("priceUpper") Integer priceUpper,
-            @Param("searchNullStorage") Boolean searchNullStorage, // เพิ่ม Parameter นี้
+            @Param("searchNullStorage") Boolean searchNullStorage,
+            @Param("storagesFilterIsActive") Boolean storagesFilterIsActive, // เพิ่ม Parameter นี้
             Pageable pageable
     );
 }

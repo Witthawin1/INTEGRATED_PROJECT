@@ -147,22 +147,22 @@ public class SaleItemService {
         if (brands != null && brands.isEmpty()) brands = null;
 
         boolean searchNullStorage = false;
+        // เพิ่ม flag นี้เพื่อเช็คว่ามีการส่ง filter storage มาหรือไม่
+        boolean storagesFilterIsActive = storages != null && !storages.isEmpty();
 
-        if (storages != null && !storages.isEmpty()) {
+        if (storagesFilterIsActive) {
             if (storages.stream().anyMatch(s -> s < 0)) {
                 searchNullStorage = true;
                 storages.removeIf(s -> s < 0);
             }
         }
 
-        // *** ไม่ต้อง set storages เป็น null อีกต่อไป ***
-        // เราจะส่ง list ว่าง [] เข้าไปใน query โดยตรง
-
         Sort.Direction direction = Sort.Direction.fromString(sortDirection);
         Sort sort = Sort.by(direction, sortField).and(Sort.by(Sort.Direction.ASC, "id"));
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        return saleItemBaseRepository.findByFilters(brands, storages, priceLower, priceUpper, searchNullStorage, pageable);
+        // ส่ง flag ตัวใหม่เข้าไปในเมธอดของ repository
+        return saleItemBaseRepository.findByFilters(brands, storages, priceLower, priceUpper, searchNullStorage, storagesFilterIsActive, pageable);
     }
 }
 
