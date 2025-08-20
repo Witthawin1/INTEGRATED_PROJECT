@@ -296,80 +296,102 @@ import PageBar from "../components/PageBar.vue";
 import { usePageStore } from "../stores/pageStore.js";
 import { useAlertStore } from "../stores/alertStore";
 
+// STORE (page , alert)
+const pageStore = usePageStore();
 const alertStore = useAlertStore();
 
 // loop image
 const imageArray = images;
 
-// saleItems in this page
-const saleItems = ref([]);
-// all brands
-const brands = ref([]);
-// select brand to filter
-const selectedBrands = ref([]);
-// show brand drop down
-const showBrandDropdown = ref(false);
-
-// Price filter state
-const priceOptions = ref([
-  { label: "0 - 5,000 Baht", min: 0, max: 5000 },
-  { label: "5,001 - 10,000 Baht", min: 5001, max: 10000 },
-  { label: "10,001 - 20,000 Baht", min: 10001, max: 20000 },
-  { label: "20,001 - 30,000 Baht", min: 20001, max: 30000 },
-  { label: "30,001 - 40,000 Baht", min: 30001, max: 40000 },
-  { label: "40,001 - 50,000 Baht", min: 40001, max: 50000 },
-]);
-const selectedPriceRanges = ref([]);
-const showPriceDropdown = ref(false);
-const customPrice = ref({ min: null, max: null });
-
-// Storage filter state
-const storageOptions = ref([
-  { label: "Not Specified", value: -1 },
-  { label: "64Gb", value: 64 },
-  { label: "128Gb", value: 128 },
-  { label: "256Gb", value: 256 },
-  { label: "512Gb", value: 512 },
-  { label: "1Tb", value: 1024 },
-]);
-const selectedStorages = ref([]);
-const showStorageDropdown = ref(false);
-
+// PAGE HANDLER
 // current page
 const currentPage = ref(1);
 // pageSize
 const pageSize = ref(Number(sessionStorage.getItem("pageSize")) || 10);
 //total page
 const pageResponse = ref({ totalPages: 0 });
-// sort order
-const sortOrder = ref(sessionStorage.getItem("sortOrder") || "default");
-// check click button to change page ?
-const clickbutton = ref(false);
-const isLoading = ref(false);
 
-// router
+// ROUTER
 const router = useRouter();
 const route = useRoute();
+
+// go to list
+function goToList() {
+  router.push("/sale-items/list");
+}
+
+// if go to last page
+const goToLastPage = async () => {
+  await fetchData();
+  currentPage.value = pageResponse.value.totalPages - 1;
+  await fetchData();
+};
+
+// alert handler
 const added = computed(() => alertStore.getModuleAlert('saleItem') === "created");
 const deleted = computed(() => alertStore.getModuleAlert('saleItem') === "deleted");
 
-// page store
-const pageStore = usePageStore();
+// saleItems in this page
+const saleItems = ref([]);
+// all brands
+const brands = ref([]);
 
+// ONMOUNTED data on component mount
+onMounted(async () => {
+  try {
+    // Load brands
+    brands.value = await fetchBrands();
+
+    // Restore saved state
+    const savedBrands = sessionStorage.getItem("selectedBrands");
+    if (savedBrands) {
+      selectedBrands.value = JSON.parse(savedBrands);
+    }
+
+    const savedPrices = sessionStorage.getItem("selectedPriceRanges");
+    if (savedPrices) {
+      selectedPriceRanges.value = JSON.parse(savedPrices);
+    }
+
+    const savedCustomPrice = sessionStorage.getItem("customPrice");
+    if (savedCustomPrice) {
+      customPrice.value = JSON.parse(savedCustomPrice);
+    }
+
+    const savedStorages = sessionStorage.getItem("selectedStorages");
+    if (savedStorages) {
+      selectedStorages.value = JSON.parse(savedStorages);
+    }
+
+    // Get initial page from store
+    currentPage.value = pageStore.getPageNumber() || 0;
+
+    // Fetch initial data with restored state
+    await fetchData();
+  } catch (error) {
+    console.error("Error in onMounted:", error);
+  }
+});
+
+// SORT HANDLER
 // sort brands list
 const sortedBrands = computed(() => {
   return [...brands.value].sort((a, b) => a.name.localeCompare(b.name));
 });
+
+// sort order
+const sortOrder = ref(sessionStorage.getItem("sortOrder") || "default");
 
 // sort direction value
 const sortDirection = computed(() => {
   if (sortOrder.value === "asc") return "ASC";
   if (sortOrder.value === "desc") return "DESC";
   else {
-    return "default"; // default
+    return "default"; 
   }
 });
 
+// custom price
 const customPriceLabel = computed(() => {
   let label = "";
   if (customPrice.value.min && customPrice.value.max) {
@@ -382,7 +404,7 @@ const customPriceLabel = computed(() => {
   return label;
 });
 
-// *** NEW COMPUTED PROPERTY for displaying selected storage labels ***
+// display storage
 const displayedStorages = computed(() => {
   return selectedStorages.value.map(selectedValue => {
     const option = storageOptions.value.find(opt => opt.value === selectedValue);
@@ -391,7 +413,7 @@ const displayedStorages = computed(() => {
 });
 
 
-// fetchData
+// FETCH current data 
 const fetchData = async (resetPage = false) => {
   if (isLoading.value) return; // Prevent duplicate calls
 
@@ -462,56 +484,119 @@ const fetchData = async (resetPage = false) => {
   }
 };
 
-// Initialize data on component mount
-onMounted(async () => {
-  try {
-    // Load brands
-    brands.value = await fetchBrands();
+// FILTER EVENT HANDLER
+//BRAND FILTER
+// select brand to filter
+const selectedBrands = ref([]);
+// show brand drop down
+const showBrandDropdown = ref(false);
 
-    // Restore saved state
-    const savedBrands = sessionStorage.getItem("selectedBrands");
-    if (savedBrands) {
-      selectedBrands.value = JSON.parse(savedBrands);
-    }
+function toggleBrandDropdown() {
+  showBrandDropdown.value = !showBrandDropdown.value;
+}
 
-    const savedPrices = sessionStorage.getItem("selectedPriceRanges");
-    if (savedPrices) {
-      selectedPriceRanges.value = JSON.parse(savedPrices);
-    }
+// clear all filter brand
+function clearAllBrands() {
+  selectedBrands.value = [];
+}
 
-    const savedCustomPrice = sessionStorage.getItem("customPrice");
-    if (savedCustomPrice) {
-      customPrice.value = JSON.parse(savedCustomPrice);
-    }
+// remove filter brand
+function removeBrand(brand) {
+  selectedBrands.value = selectedBrands.value.filter((b) => b !== brand);
+}
 
-    const savedStorages = sessionStorage.getItem("selectedStorages");
-    if (savedStorages) {
-      selectedStorages.value = JSON.parse(savedStorages);
-    }
+// PRICE FILTER
+const selectedPriceRanges = ref([]);
+const showPriceDropdown = ref(false);
+const customPrice = ref({ min: null, max: null });
 
-    // Get initial page from store
-    currentPage.value = pageStore.getPageNumber() || 0;
+// show price drop down
+function togglePriceDropdown() {
+  showPriceDropdown.value = !showPriceDropdown.value;
+}
 
-    // Fetch initial data with restored state
-    await fetchData();
-  } catch (error) {
-    console.error("Error in onMounted:", error);
-  }
-});
+// Price filter state
+const priceOptions = ref([
+  { label: "0 - 5,000 Baht", min: 0, max: 5000 },
+  { label: "5,001 - 10,000 Baht", min: 5001, max: 10000 },
+  { label: "10,001 - 20,000 Baht", min: 10001, max: 20000 },
+  { label: "20,001 - 30,000 Baht", min: 20001, max: 30000 },
+  { label: "30,001 - 40,000 Baht", min: 30001, max: 40000 },
+  { label: "40,001 - 50,000 Baht", min: 40001, max: 50000 },
+]);
 
-// watch for fetch new Data
+// clear all filter price
+function clearAllPrices() {
+  selectedPriceRanges.value = [];
+  clearCustomPrice();
+}
+// clear custom price
+function clearCustomPrice() {
+  customPrice.value = { min: null, max: null };
+}
+// handle custom price change
+function handleCustomPriceChange() {
+  selectedPriceRanges.value = [];
+}
+
+// remove filter price
+function removePrice(price) {
+  selectedPriceRanges.value = selectedPriceRanges.value.filter((p) => p !== price);
+}
+
+// STORAGE FILTER
+const selectedStorages = ref([]);
+const showStorageDropdown = ref(false);
+
+// show storage drop down
+function toggleStorageDropdown() {
+  showStorageDropdown.value = !showStorageDropdown.value;
+}
+
+// Storage filter state
+const storageOptions = ref([
+  { label: "Not Specified", value: -1 },
+  { label: "64Gb", value: 64 },
+  { label: "128Gb", value: 128 },
+  { label: "256Gb", value: 256 },
+  { label: "512Gb", value: 512 },
+  { label: "1Tb", value: 1024 },
+]);
+
+// clear all filter storage
+function clearAllStorages() {
+  selectedStorages.value = [];
+}
+
+// remove filter storage
+function removeStorage(storage) {
+  selectedStorages.value = selectedStorages.value.filter((s) => s !== storage);
+}
+
+function clearAllFilters() {
+  clearAllBrands();
+  clearAllPrices();
+  clearAllStorages();
+}
+
+
+// WATCH FILTER to fetch new data
 watch([selectedBrands, selectedPriceRanges, selectedStorages, customPrice, sortOrder, pageSize], () => {
-  fetchData(true); // reset to page 1
+  fetchData(true); // true - set to page 1
 }, { deep: true });
 
-// watch for fetch new Data
+// WATCH PAGE change for fetch new Data
 watch(currentPage, () => {
   if (currentPage.value >= 0) {
     fetchData();
   }
 });
 
-// watch for fetch new Data
+// check click button to change page ?
+const clickbutton = ref(false);
+const isLoading = ref(false);
+
+// WATCH for fetch new Data
 watch(clickbutton, () => {
   fetchData();
 });
@@ -541,70 +626,5 @@ watch(customPrice, (newVal) => {
   sessionStorage.setItem("customPrice", JSON.stringify(newVal));
 }, { deep: true });
 
-// UI EVENT HANDLER
-// show brand drop down
-function toggleBrandDropdown() {
-  showBrandDropdown.value = !showBrandDropdown.value;
-}
-// show price drop down
-function togglePriceDropdown() {
-  showPriceDropdown.value = !showPriceDropdown.value;
-}
-// show storage drop down
-function toggleStorageDropdown() {
-  showStorageDropdown.value = !showStorageDropdown.value;
-}
 
-// clear all filter brand
-function clearAllBrands() {
-  selectedBrands.value = [];
-}
-// clear all filter price
-function clearAllPrices() {
-  selectedPriceRanges.value = [];
-  clearCustomPrice();
-}
-// clear custom price
-function clearCustomPrice() {
-  customPrice.value = { min: null, max: null };
-}
-// handle custom price change
-function handleCustomPriceChange() {
-  selectedPriceRanges.value = [];
-}
-// clear all filter storage
-function clearAllStorages() {
-  selectedStorages.value = [];
-}
-
-function clearAllFilters() {
-  clearAllBrands();
-  clearAllPrices();
-  clearAllStorages();
-}
-
-// remove filter brand
-function removeBrand(brand) {
-  selectedBrands.value = selectedBrands.value.filter((b) => b !== brand);
-}
-// remove filter price
-function removePrice(price) {
-  selectedPriceRanges.value = selectedPriceRanges.value.filter((p) => p !== price);
-}
-// remove filter storage
-function removeStorage(storage) {
-  selectedStorages.value = selectedStorages.value.filter((s) => s !== storage);
-}
-
-// go to list
-function goToList() {
-  router.push("/sale-items/list");
-}
-
-// if go to last page
-const goToLastPage = async () => {
-  await fetchData();
-  currentPage.value = pageResponse.value.totalPages - 1;
-  await fetchData();
-};
 </script>

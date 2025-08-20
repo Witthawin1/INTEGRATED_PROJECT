@@ -92,20 +92,20 @@ public class SaleItemController {
         return ResponseEntity.ok(saleItemService.getSaleItemByIdWithImage(id));
     }
 
-//    @PostMapping("/v1/sale-items")
-//    public ResponseEntity<SaleItemDetailDTO> createSaleItem(@RequestBody SaleItemCreateDTO dto){
-//
-//        SaleItemBase saleItemBase = modelMapper.map(dto, SaleItemBase.class);
-//        saleItemBase.setBrand(brandBaseService.getById(dto.getBrand().getId()));
-//        SaleItemBase saved = saleItemService.createSaleItem(saleItemBase);
-//        SaleItemDetailDTO responseDto = modelMapper.map(saved,SaleItemDetailDTO.class);
-//        responseDto.setBrandName(saved.getBrand().getName());
-//        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
-//    }
+    @PostMapping("/v1/sale-items")
+    public ResponseEntity<SaleItemDetailDTO> createSaleItem(@RequestBody SaleItemCreateDTO dto) {
+
+        SaleItemBase saleItemBase = modelMapper.map(dto, SaleItemBase.class);
+        saleItemBase.setBrand(brandBaseService.getById(dto.getBrand().getId()));
+        SaleItemBase saved = saleItemService.createSaleItem(saleItemBase);
+        SaleItemDetailDTO responseDto = modelMapper.map(saved, SaleItemDetailDTO.class);
+        responseDto.setBrandName(saved.getBrand().getName());
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
+    }
 
     @PostMapping("/v2/sale-items")
     public ResponseEntity<SaleItemDetailDTO> createSaleItem(
-            @RequestParam(value = "files", required = false) List<MultipartFile> files,
+            @RequestParam(value = "files", required = false)  List<MultipartFile> files,
             @ModelAttribute SaleItemCreateDTO dto) {
 
         SaleItemBase saleItemBase = modelMapper.map(dto, SaleItemBase.class);

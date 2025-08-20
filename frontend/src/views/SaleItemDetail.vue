@@ -164,12 +164,12 @@ import { useStateStore } from "../stores/stateStore.js";
 import Alert from "../components/Alert.vue";
 import { useAlertStore } from "../stores/alertStore";
 
-//imageStore
+// STORE
 const stateStore = useStateStore();
 const { getImageUrl } = stateStore;
 const alertStore = useAlertStore()
 
-//error modal
+// ERROR modal
 const showErrorModal = ref(false);
 
 //timing redirect after modal
@@ -180,11 +180,12 @@ const countdownInterval = ref(null);
 // confirm to delete
 const showConfirmModal = ref(false);
 
-//alert handler
+// ALERT handler
 const updated = computed(() => alertStore.getModuleAlert('saleItem') === "updated");
 
 // product info
 const product = ref(null);
+// ONMOUNTED
 onMounted(async () => {
   try {
     product.value = await fetchSaleItemById(route.params.id);
@@ -207,6 +208,7 @@ watch(showErrorModal, (newVal) => {
   }
 });
 
+// DELETE handler
 // show delete confirm modal
 const deleteSaleItemHandler = () => {
   showConfirmModal.value = true;
@@ -245,7 +247,7 @@ const confirmDeleteSaleItem = async () => {
   }
 };
 
-// router
+// ROUTER handler
 const route = useRoute();
 const router = useRouter();
 

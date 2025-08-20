@@ -3,6 +3,7 @@ package org.example.backend.dtos;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -10,5 +11,5 @@ import java.util.List;
 @Setter
 public class SaleItemWithImageInfo {
     private SaleItemDetailForCreateOrUpdateDto saleItem;
-    private List<SaleItemImageRequest> imageInfos;
+    private List<SaleItemImageRequest> imageInfos = new ArrayList<>();
 }

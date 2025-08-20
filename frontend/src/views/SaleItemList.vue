@@ -282,7 +282,8 @@ const alertStore = useAlertStore()
 const products = ref([]);
 const brands = ref([]);
 const selectedBrand = ref("all");
-// fetch saleitem , brands
+
+// ONMOUNTED FETCH saleitem , brands
 onMounted(async () => {
   try {
     const basicList = await fetchSaleItems();
@@ -304,7 +305,7 @@ onMounted(async () => {
   }
 });
 
-//router handler
+//ROUTER handler
 const router = useRouter();
 const route = useRoute();
 
@@ -316,13 +317,13 @@ function goToGallery() {
   router.push("/sale-items");
 }
 
-// alert handler
+// ALERT handler
 const added = computed(() => alertStore.getModuleAlert('saleItem') === "created");
 const deleted = computed(() => alertStore.getModuleAlert('saleItem') === "deleted");
 
 const itemNotExist = ref(false);
 
-// delete handler
+// DELETE handler
 const productToDeleteId = ref(null);
 const showConfirmModal = ref(false);
 
@@ -355,7 +356,7 @@ const updateItems = async () => {
   products.value = await fetchSaleItems(); 
 };
 
-// filter , sort handler
+// FILTER , SORT handler
 const sortedProducts = computed(() =>
   [...products.value].sort(
     (a, b) => new Date(a.createdTime) - new Date(b.createdTime)

@@ -59,15 +59,24 @@ const alertStore = useAlertStore()
 const route = useRoute();
 const router = useRouter();
 
+// go sale item list
+const goSaleItemList = () => {
+  clearTimeout(timeoutRef); clearInterval(countdownInterval);
+  router.push("/sale-items");
+};
+
 // error id not found modal
 const showErrorModal = ref(false);
 const secondsLeft = ref(3);
 let timeoutRef = null;
 let countdownInterval = null;
 
-// saleItem data
+// SALEITEMS data
 const product = ref(null);
-// form state
+// BRANDS
+const brands = ref([]);
+
+// FORM to send at saleitemform
 const form = reactive({
   brandId: "",
   brandName: "",
@@ -82,17 +91,14 @@ const form = reactive({
   images: [],
 });
 
-// all brands
-const brands = ref([]);
-
-// fetch saleItems and assign origin data
+// ONMOUNTED
 onMounted(async () => {
   try {
     // 1. fetch sale item
     const data = await fetchSaleItemById(route.params.id);
     product.value = data;
 
-    Object.assign(form, {
+Object.assign(form, {
   brandName: data.brandName,
   model: data.model,
   price: data.price,
@@ -105,10 +111,11 @@ onMounted(async () => {
   images: data.images || []
 });
 
+  // fetch brand list
   const bList = await fetchBrands(); 
     brands.value = bList.sort((a, b) => a.name.localeCompare(b.name));
 
-    // now that brands are available, map brandName -> brandId
+    // map brandName -> brandId
     const matchedBrand = brands.value.find(b => b.name === data.brandName);
     form.brandId = matchedBrand ? matchedBrand.id : null;
 
@@ -122,11 +129,11 @@ onMounted(async () => {
   }
 });
 
-// save SaleItems
+// SAVE SALEITEM
+// PAYLOAD get back from saleItemForm
 const saveProduct = async (payload) => {
   const formData = new FormData();
 
-  // --- saleItem fields ---
   for (const key in payload.saleItem) {
     if (!Object.prototype.hasOwnProperty.call(payload.saleItem, key)) continue;
     if (key === "brand") continue; // skip nested brand object, handle separately
@@ -155,8 +162,9 @@ const saveProduct = async (payload) => {
     console.warn("⚠️ No brand id found to send");
   }
 
-  // --- imageInfos handling (NEW / MOVE / DELETE) ---
   let fileCounter = 0;
+  console.log(payload.imageInfos);
+  
   payload.imageInfos.forEach((info, index) => {
     formData.append(`imageInfos[${index}].order`, info.order);
     formData.append(`imageInfos[${index}].fileName`, info.fileName);
@@ -174,7 +182,9 @@ const saveProduct = async (payload) => {
     // 👉 For MOVE/DELETE no file is appended
   });
 
-  // --- send request ---
+  console.log(Object.fromEntries(formData.entries()));
+  
+  // send req
   await editSaleItem(route.params.id, formData);
 
   alertStore.setModuleAlert("saleItem", "updated");
@@ -182,7 +192,7 @@ const saveProduct = async (payload) => {
 };
 
 
-// Watch for error modal to start countdown
+// WATCH for error modal to start countdown
 watch(showErrorModal, (v) => {
   if (v) {
     countdownInterval = setInterval(() => {
@@ -193,11 +203,6 @@ watch(showErrorModal, (v) => {
   }
 });
 
-// go sale item list
-const goSaleItemList = () => {
-  clearTimeout(timeoutRef); clearInterval(countdownInterval);
-  router.push("/sale-items");
-};
 </script>
 
 <style scoped>

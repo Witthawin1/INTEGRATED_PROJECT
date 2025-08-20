@@ -444,33 +444,86 @@ import { fetchBrands } from "../libs/fetchBrand.js";
 import { fetchFile } from "@/libs/fetchFile.js";
 import { useRoute } from "vue-router";
 
+// STORE
 const stateStore = useStateStore();
 const { getImageUrl } = stateStore;
 
-const route = useRoute();
-const router = useRouter();
-
-// input
-const inputRefs = ref([]);
-const submitting = ref(false);
-// origin data for compared (is edited)
-const originData = ref({});
-
+// PROPS
 const props = defineProps({
   formtype: String,
   form: Object, 
 });
 
+// FORM
 const form = ref({ ...props.form });
-const brands = ref([]);
 
-// New refs for image handling
-// เพิ่ม isDeleted ใน fileList เพื่อติดตามไฟล์ที่ถูกลบ
-const fileList = ref([]); // Stores { id: string, file: File | null, previewUrl: string, name: string, isNew: boolean, isDeleted: boolean, order: number (for existing) }
-const mainImagePreview = ref(
-  getImageUrl.value ||
-    "https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture"
-); // Default placeholder
+// ROUTER
+const route = useRoute();
+const router = useRouter();
+
+// BRANDS
+const brands = ref([]);
+// FILELIST
+// Stores { id: string, file: File | null, previewUrl: string, name: string, isNew: boolean, isDeleted: boolean, order: number (for existing) }
+const fileList = ref([]); 
+
+onMounted(async () => {
+  try {
+    brands.value = await fetchBrands();
+    brands.value.sort((a, b) => a.name.localeCompare(b.name));
+
+    if (props.formtype !== "edit") {
+      if (brands.value.length > 0 && !form.value.brandId) {
+        form.value.brandId = brands.value[0].id;
+      }
+
+      if (
+        form.value.quantity === undefined ||
+        form.value.quantity === null ||
+        isNaN(Number(form.value.quantity))
+      ) {
+        form.value.quantity = 1;
+      }
+
+      if (
+        form.value.price === undefined ||
+        form.value.price === null ||
+        isNaN(Number(form.value.price))
+      ) {
+        form.value.price = 0;
+      }
+    }
+  } catch (err) {
+    console.error("Failed to load brands", err);
+  }
+
+  if (props.formtype === "edit") {
+    // image management
+    const files = await fetchFile(route.params.id);
+
+    if (files && files.length > 0) {
+      // Create a new fileList array with full objects, not just URLs
+      fileList.value = files.map((file, index) => {
+        return {
+          id: `existing-${index}`,
+          file: file,
+          previewUrl: URL.createObjectURL(file),
+          name: file.name, // The filename is now available and correctly stored
+          isNew: false,
+          isDeleted: false,
+        };
+      });
+
+      // Set the main image preview to the first file's previewUrl
+      mainImagePreview.value = fileList.value[0].previewUrl;
+    } else {
+      // If no files are returned, initialize with an empty array
+      fileList.value = [];
+      mainImagePreview.value =
+        "https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture";
+    }
+  }
+});
 
 const errors = reactive({
   brandName: "",
@@ -485,19 +538,23 @@ const errors = reactive({
   images: "", // New error field for images
 });
 
+// INPUTREFS
+const inputRefs = ref([]);
+const submitting = ref(false);
+// HANDLE ENTER
 const handleEnter = (index) => {
   const nextInput = inputRefs.value[index + 1];
   if (nextInput) nextInput.focus();
 };
 
+// SET_MAIN_IMAGE
+const mainImagePreview = ref(
+  getImageUrl.value ||
+    "https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture"
+); 
+
 const setMainImage = (url) => {
   mainImagePreview.value = url;
-};
-
-const updateOrders = () => {
-  fileList.value.forEach((item, index) => {
-    item.order = index + 1;
-  });
 };
 
 const handleFileChange = (event) => {
@@ -579,16 +636,19 @@ const removeFile = (idToRemove) => {
           "https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture";
       }
     }
-
     // Recalculate order
     updateOrders();
   }
-
-  // if (props.formtype) {
-  //   validateImages();
-  // }
 };
 
+// UPDATE FILE ORDER
+const updateOrders = () => {
+  fileList.value.forEach((item, index) => {
+    item.order = index + 1;
+  });
+};
+
+// MOVEFILE
 const moveFile = (fromIndex, toIndex) => {
   if (
     fromIndex < 0 ||
@@ -606,6 +666,7 @@ const moveFile = (fromIndex, toIndex) => {
   }
 };
 
+// move up
 const moveFileUp = (id) => {
   const index = fileList.value.findIndex((item) => item.id === id);
   if (index > 0) {
@@ -613,6 +674,7 @@ const moveFileUp = (id) => {
   }
 };
 
+// move down
 const moveFileDown = (id) => {
   const index = fileList.value.findIndex((item) => item.id === id);
   if (index < fileList.value.length - 1) {
@@ -620,64 +682,30 @@ const moveFileDown = (id) => {
   }
 };
 
-onMounted(async () => {
-  try {
-    brands.value = await fetchBrands();
-    brands.value.sort((a, b) => a.name.localeCompare(b.name));
 
-    if (props.formtype !== "edit") {
-      if (brands.value.length > 0 && !form.value.brandId) {
-        form.value.brandId = brands.value[0].id;
-      }
+// VALIDATE
+// FORM VALIDATE
+const validateForm = () => {
+  let isValid = true;
+  [
+    "brandName",
+    "model",
+    "description",
+    "price",
+    "ramGb",
+    "screenSizeInch",
+    "storageGb",
+    "quantity",
+    "color",
+  ].forEach((key) => {
+    validateField(key);
+    if (errors[key]) isValid = false;
+  });
+  
+  return isValid;
+};
 
-      if (
-        form.value.quantity === undefined ||
-        form.value.quantity === null ||
-        isNaN(Number(form.value.quantity))
-      ) {
-        form.value.quantity = 1;
-      }
-
-      if (
-        form.value.price === undefined ||
-        form.value.price === null ||
-        isNaN(Number(form.value.price))
-      ) {
-        form.value.price = 0;
-      }
-    }
-  } catch (err) {
-    console.error("Failed to load brands", err);
-  }
-
-  if (props.formtype === "edit") {
-    // image management
-    const files = await fetchFile(route.params.id);
-
-    if (files && files.length > 0) {
-      // Create a new fileList array with full objects, not just URLs
-      fileList.value = files.map((file, index) => {
-        return {
-          id: `existing-${index}`,
-          file: file,
-          previewUrl: URL.createObjectURL(file),
-          name: file.name, // The filename is now available and correctly stored
-          isNew: false,
-          isDeleted: false,
-        };
-      });
-
-      // Set the main image preview to the first file's previewUrl
-      mainImagePreview.value = fileList.value[0].previewUrl;
-    } else {
-      // If no files are returned, initialize with an empty array
-      fileList.value = [];
-      mainImagePreview.value =
-        "https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture";
-    }
-  }
-});
-
+// CHECK EACH FIELD IS VALID ?
 const validateField = (key) => {
   const value = form.value[key];
   switch (key) {
@@ -753,40 +781,7 @@ const validateField = (key) => {
   }
 };
 
-// const validateImages = () => {
-//   if (props.formtype !== "edit" && fileList.value.length === 0) {
-//     errors.images = "Please upload at least one image for a new product.";
-//     return false;
-//   }
-//   errors.images = "";
-//   return true;
-// };
-
-const validateForm = () => {
-  let isValid = true;
-  [
-    "brandName",
-    "model",
-    "description",
-    "price",
-    "ramGb",
-    "screenSizeInch",
-    "storageGb",
-    "quantity",
-    "color",
-  ].forEach((key) => {
-    validateField(key);
-    if (errors[key]) isValid = false;
-  });
-
-  // if (props.formtype !== "edit") {
-  //   if (!validateImages()) isValid = false;
-  // }
-  console.log(isValid);
-  
-  return isValid;
-};
-
+// TRIM VALUE
 const trim = (key) => {
   if (typeof form.value[key] === "string") {
     form.value[key] = form.value[key].trim();
@@ -794,6 +789,7 @@ const trim = (key) => {
   validateField(key);
 };
 
+// PAYLOAD
 const payload = computed(() => {
   const dtoPayload = {
     model: form.value.model.trim(),
@@ -868,6 +864,9 @@ const isFormValid = computed(() => {
     return baseValidation;
 });
 
+// ORIGIN_DATA
+const originData = ref({});
+// FORM MODIFIED ?
 const isFormModified = computed(() => {
   const currentFormData = JSON.parse(JSON.stringify(form.value));
   const originalFormData = JSON.parse(JSON.stringify(originData.value));
@@ -909,8 +908,9 @@ const isFormModified = computed(() => {
   return formFieldsModified || imagesModified;
 });
 
+// EMIT 
 const emits = defineEmits(["payload"]);
-
+// SUBMIT_FORM
 const handleSubmit = () => {
   if (validateForm()) {
     console.log("emit");
@@ -920,5 +920,3 @@ const handleSubmit = () => {
   }
 };
 </script>
-
-<style scoped></style>
