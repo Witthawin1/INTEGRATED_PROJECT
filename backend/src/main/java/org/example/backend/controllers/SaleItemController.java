@@ -154,8 +154,15 @@ public class SaleItemController {
 
         dto.getImageInfos().stream()
                 .filter(imgReq -> "DELETE".equalsIgnoreCase(imgReq.getStatus()))
-                .sorted((a, b) -> b.getOrder() - a.getOrder()) // highest → lowest
+                .sorted((a, b) -> b.getOrder() - a.getOrder())
                 .forEach(imgReq -> fileSystemStorageService.deleteFileByOrder(saved.getId(), imgReq.getOrder()));
+
+        boolean hasMove = dto.getImageInfos().stream()
+                .anyMatch(r -> r.getStatus() != null && r.getStatus().trim().equalsIgnoreCase("MOVE"));
+
+        if (hasMove) {
+            fileSystemStorageService.renameFileOrder(saved.getId(), dto.getImageInfos());
+        }
 
         for (SaleItemImageRequest imgReq : dto.getImageInfos()) {
             String status = imgReq.getStatus();
@@ -169,9 +176,7 @@ public class SaleItemController {
                     }
                     break;
                 case "MOVE":
-                    if (imgReq.getFileName() != null) {
-                        fileSystemStorageService.renameFileOrder(saved.getId(), imgReq.getFileName(), imgReq.getOrder());
-                    }
+//                    fileSystemStorageService.renameFileOrder(saved.getId(), dto.getImageInfos());
                     break;
                 case "ONLINE":
                     break;

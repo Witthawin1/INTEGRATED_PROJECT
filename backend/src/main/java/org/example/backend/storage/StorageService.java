@@ -1,5 +1,6 @@
 package org.example.backend.storage;
 
+import org.example.backend.dtos.SaleItemImageRequest;
 import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -17,5 +18,5 @@ public interface StorageService {
     void deleteAll();
     void deleteByItemId(Integer id);
     void deleteFileByOrder(Integer id, Integer order);
-    void renameFileOrder(Integer id, String currentFileName, Integer newOrder);
+    void renameFileOrder(Integer id, List<SaleItemImageRequest> newOrderList);
 }

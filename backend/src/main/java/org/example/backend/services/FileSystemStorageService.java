@@ -12,6 +12,7 @@ import java.util.stream.Stream;
 
 import jakarta.annotation.PostConstruct;
 import org.example.backend.dtos.SaleItemImageDTO;
+import org.example.backend.dtos.SaleItemImageRequest;
 import org.example.backend.exceptions.StorageException;
 import org.example.backend.exceptions.StorageFileNotFoundException;
 import org.example.backend.storage.StorageProperties;
@@ -288,59 +289,65 @@ public class FileSystemStorageService implements StorageService {
         }
     }
 
-//    @Override
-//    public void renameFileOrder(Integer id, String currentFileName, Integer newOrder) {
-//        Path source = rootLocation.resolve(currentFileName);
-//        if (!Files.exists(source)) {
-//            throw new StorageException("File not found: " + currentFileName);
-//        }
-//
-//        String[] parts = currentFileName.split("\\.", 3);
-//        if (parts.length < 3) {
-//            throw new StorageException("Invalid filename format: " + currentFileName);
-//        }
-//        String newFileName = id + "." + newOrder + "." + parts[2];
-//        Path target = rootLocation.resolve(newFileName);
-//
-//        try {
-//            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
-//        } catch (IOException e) {
-//            throw new StorageException("Failed to rename file: " + currentFileName, e);
-//        }
-//    }
-@Override
-public void renameFileOrder(Integer id, String currentFileName, Integer newOrder) {
-    try (Stream<Path> files = Files.list(rootLocation)) {
-        Path source = files
-                .filter(f -> f.getFileName().toString().startsWith(currentFileName + "."))
-                .findFirst()
-                .orElseThrow(() -> new StorageException("File not found: " + currentFileName));
-
-        String[] parts = source.getFileName().toString().split("\\.", 3);
-        String extPart = parts[2];
-        Path target = rootLocation.resolve(id + "." + newOrder + "." + extPart);
-
-        if (Files.exists(target)) {
-            // --- Swap logic ---
-            String[] targetParts = target.getFileName().toString().split("\\.", 3);
-            String targetExt = targetParts[2];
-
-            Path temp = rootLocation.resolve("temp_" + UUID.randomUUID() + "." + targetExt);
-
-            // Move target → temp
-            Files.move(target, temp, StandardCopyOption.REPLACE_EXISTING);
-            // Move source → target
-            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
-            // Move temp → old order of source
-            Path newOld = rootLocation.resolve(id + "." + parts[1] + "." + targetExt);
-            Files.move(temp, newOld, StandardCopyOption.REPLACE_EXISTING);
-        } else {
-            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
+    @Override
+    public void renameFileOrder(Integer id, List<SaleItemImageRequest> imageInfos) {
+        Map<Integer, Integer> desired = new LinkedHashMap<>();
+        for (SaleItemImageRequest req : imageInfos) {
+            String status = req.getStatus() == null ? "" : req.getStatus().trim();
+            if (!"MOVE".equalsIgnoreCase(status)) continue;
+            String[] fnParts = req.getFileName().split("\\.");
+            if (fnParts.length < 2) {
+                throw new StorageException("Invalid payload fileName: " + req.getFileName());
+            }
+            int sourceOrder = Integer.parseInt(fnParts[1]);
+            int targetOrder = req.getOrder();
+            desired.put(targetOrder, sourceOrder);
         }
+        if (desired.isEmpty()) return;
+        Map<Integer, Path> byOrder = new HashMap<>();
+        try (java.util.stream.Stream<Path> stream = Files.list(rootLocation)) {
+            stream.forEach(p -> {
+                String name = p.getFileName().toString();
+                if (!name.startsWith(id + ".")) return;
+                String[] parts = name.split("\\.", 3);
+                if (parts.length < 3) return;
+                try {
+                    int ord = Integer.parseInt(parts[1]);
+                    byOrder.put(ord, p);
+                } catch (NumberFormatException ignored) {}
+            });
+        } catch (IOException e) {
+            throw new StorageException("Failed to list storage", e);
+        }
+        Map<Path, Path> tempToFinal = new LinkedHashMap<>();
 
-    } catch (IOException e) {
-        throw new StorageException("Failed to rename file: " + currentFileName, e);
+        try {
+            for (Map.Entry<Integer, Integer> e : desired.entrySet()) {
+                int targetOrder = e.getKey();
+                int sourceOrder = e.getValue();
+
+                if (sourceOrder == targetOrder) continue;
+
+                Path src = byOrder.get(sourceOrder);
+                if (src == null) {
+                    throw new StorageException(
+                            "File not found for id=" + id + " and order=" + sourceOrder);
+                }
+                String[] parts = src.getFileName().toString().split("\\.", 3);
+                String suffix = parts[2];
+
+                Path temp = rootLocation.resolve("tmp-" + UUID.randomUUID() + "." + suffix);
+                Files.move(src, temp, StandardCopyOption.REPLACE_EXISTING);
+
+                Path finalTarget = rootLocation.resolve(id + "." + targetOrder + "." + suffix);
+                tempToFinal.put(temp, finalTarget);
+            }
+            for (Map.Entry<Path, Path> e : tempToFinal.entrySet()) {
+                Files.move(e.getKey(), e.getValue(), StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException io) {
+            throw new StorageException("Failed to reorder files for sale item " + id, io);
+        }
     }
-}
 
 }

@@ -10,7 +10,7 @@ async function fetchSaleItems() {
 
 async function fetchSaleItemById(id) {
   try {
-    const res = await fetch(`${import.meta.env.VITE_APP_URL}/sale-items/${id}`);
+    const res = await fetch(`${import.meta.env.VITE_APP_URL_2}/sale-items/${id}`);
     const data = await res.json();
 
     if (!res.ok) {

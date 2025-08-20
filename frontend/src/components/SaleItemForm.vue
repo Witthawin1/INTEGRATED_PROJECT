@@ -16,7 +16,7 @@
           <div class="flex gap-2 overflow-x-auto pb-2">
             <div
               v-for="item in fileList"
-              :key="item.id"
+              :key="item.order"
               class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg overflow-hidden border-2 cursor-pointer transition-all duration-200"
               :class="{
                 'border-blue-500 ring-2 ring-blue-300':
@@ -89,11 +89,11 @@
         <div class="mt-4 space-y-2">
           <div
             v-for="(item, index) in fileList"
-            :key="item.id"
+            :key="item.order"
             :class="`itbms-picture-file${index + 1}`"
             class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm border border-gray-200"
           >
-            <span class="text-gray-700 truncate mr-2">{{ item.name }}</span>
+            <span class="text-gray-700 truncate mr-2">{{ item.fileName }}</span>
             <div class="flex items-center gap-2">
               <button
                 type="button"
@@ -436,6 +436,7 @@ import { useStateStore } from "../stores/stateStore.js";
 import { fetchBrands } from "../libs/fetchBrand.js";
 import { fetchFile } from "@/libs/fetchFile.js";
 import { useRoute } from "vue-router";
+import status from "daisyui/components/status/index.js";
 
 // STORE
 const stateStore = useStateStore();
@@ -449,23 +450,43 @@ const props = defineProps({
 
 // FORM
 const form = ref({ ...props.form });
+// FILELIST
+// Stores { id: string, file: File | null, previewUrl: string, name: string, isNew: boolean, isDeleted: boolean, order: number (for existing) }
+const fileList = ref([]);
+
 // Watch form changes to enable/disable button
 watch(
   () => props.form,
   (newForm) => {
-    form.value = { ...newForm , fileList: [...fileList.value]};
-    originData.value = { ...newForm, fileList: [...fileList.value] };
+    console.log(newForm);
+    form.value = { ...newForm, saleItemImages: [...fileList.value] };
+    console.log(form.value);
+    
+    // originData.value = { ...newForm, saleItemImages : [...fileList.value] };
   }
 );
+
+watch(
+  fileList,
+  (newFileList) => {
+    // เมื่อ fileList เปลี่ยน ให้อัปเดตเฉพาะส่วน saleItemImages ใน form
+    form.value.saleItemImages = [...newFileList];
+    console.log("Form updated with new images:", form.value);
+  },
+  {
+    deep: true, // ใช้ deep: true เพื่อให้ watch ทำงานเมื่อมีการเพิ่ม/ลบ item ใน array
+  }
+);
+
+// ORIGIN_DATA
+const originData = ref({});
+
 // ROUTER
 const route = useRoute();
 const router = useRouter();
 
 // BRANDS
 const brands = ref([]);
-// FILELIST
-// Stores { id: string, file: File | null, previewUrl: string, name: string, isNew: boolean, isDeleted: boolean, order: number (for existing) }
-const fileList = ref([]);
 
 onMounted(async () => {
   try {
@@ -500,23 +521,26 @@ onMounted(async () => {
   if (props.formtype === "edit") {
     // image management
     const files = await fetchFile(route.params.id);
-
+    console.log(files);
+    
     if (files && files.length > 0) {
       // Create a new fileList array with full objects, not just URLs
       fileList.value = files.map((file, index) => {
         return {
-          id: `existing-${file.name}`,
-          file: file,
-          previewUrl: URL.createObjectURL(file),
-          name: file.name, // The filename is now available and correctly stored
+          order: file.order,
+          fileName: file.name,
+          status: file.status,
+          imageFile: file,
           isNew: false,
           isDeleted: false,
+          previewUrl: URL.createObjectURL(file),
         };
       });
 
-      // Set the main image preview to the first file's previewUrl
+      // main image
       mainImagePreview.value = fileList.value[0].previewUrl;
-      originData.value = { ...form.value, fileList: [...fileList.value] };
+      originData.value = { ...form.value, saleItemImages: fileList.value };
+      console.log(originData.value);
     } else {
       // If no files are returned, initialize with an empty array
       fileList.value = [];
@@ -524,21 +548,8 @@ onMounted(async () => {
         "https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture";
     }
   } else {
-    originData.value = { ...form.value };
+    originData.value = { ...form.value, saleItemImages: fileList.value };
   }
-});
-
-const errors = reactive({
-  brandName: "",
-  model: "",
-  description: "",
-  price: "",
-  ramGb: "",
-  screenSizeInch: "",
-  storageGb: "",
-  quantity: "",
-  color: "",
-  images: "", // New error field for images
 });
 
 // INPUTREFS
@@ -564,55 +575,34 @@ const handleFileChange = (event) => {
   const files = Array.from(event.target.files);
   const maxFileSize = 2 * 1024 * 1024;
   let filesToAdd = [];
-  let sizeExceeded = false;
 
   files.forEach((file) => {
-    if (file.size > maxFileSize) {
-      sizeExceeded = true;
-    } else if (filesToAdd.length < 4 - fileList.value.length) {
+    if (file.size <= maxFileSize && filesToAdd.length < 4 - fileList.value.length) {
       filesToAdd.push(file);
     }
   });
 
-  if (sizeExceeded) {
-    errors.images = "The picture file size cannot be larger than 2MB.";
-  } else if (fileList.value.length + filesToAdd.length === 0) {
-    errors.images = "Please select at least one image.";
-  } else if (files.length > filesToAdd.length) {
-    errors.images = `Maximum 4 pictures are allowed. Only the first ${filesToAdd.length} pictures will be uploaded.`;
-  } else {
-    errors.images = "";
-  }
-
-  if (filesToAdd.length === 0) {
-    return;
-  }
-
   filesToAdd.forEach((file) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const uniqueId = `new-${Date.now()}-${Math.random()
-        .toString(36)
-        .substr(2, 9)}`;
-      fileList.value.push({
-        id: uniqueId,
-        file: file,
-        previewUrl: e.target.result,
-        name: file.name,
-        isNew: true,
-        isDeleted: false,
-        originalOrder: null,
-      });
-      if (
-        mainImagePreview.value === getImageUrl.value ||
-        mainImagePreview.value.startsWith("https://placehold.co/")
-      ) {
-        mainImagePreview.value = e.target.result;
-      }
-    };
-    reader.readAsDataURL(file);
+    const id = crypto.randomUUID(); // สร้าง id แบบ unique
+    fileList.value.push({
+      id,
+      order: fileList.value.length + 1,
+      fileName: file.name,
+      imageFile: file,
+      isNew: true,
+      isDeleted: false,
+      previewUrl: URL.createObjectURL(file),
+    });
+
+    if (
+      mainImagePreview.value.startsWith("https://placehold.co/") ||
+      !mainImagePreview.value
+    ) {
+      mainImagePreview.value = URL.createObjectURL(file);
+    }
   });
 };
+
 
 const removeFile = (idToRemove) => {
   const indexToRemove = fileList.value.findIndex(
@@ -669,24 +659,38 @@ const moveFile = (fromIndex, toIndex) => {
   }
 };
 
-// move up
 const moveFileUp = (id) => {
   const index = fileList.value.findIndex((item) => item.id === id);
   if (index > 0) {
     moveFile(index, index - 1);
+    updateOrders();
   }
 };
 
-// move down
 const moveFileDown = (id) => {
   const index = fileList.value.findIndex((item) => item.id === id);
-  if (index < fileList.value.length - 1) {
+  if (index !== -1 && index < fileList.value.length - 1) {
     moveFile(index, index + 1);
+    updateOrders();
   }
 };
+
 
 // VALIDATE
 // FORM VALIDATE
+const errors = reactive({
+  brandName: "",
+  model: "",
+  description: "",
+  price: "",
+  ramGb: "",
+  screenSizeInch: "",
+  storageGb: "",
+  quantity: "",
+  color: "",
+  images: "",
+});
+
 const validateForm = () => {
   let isValid = true;
   [
@@ -790,6 +794,20 @@ const trim = (key) => {
   validateField(key);
 };
 
+watch(
+  [originData, fileList], 
+  
+  ([newOriginData, newFileList]) => {
+    console.log("Correctly watching changes!");
+
+    console.log(newOriginData);
+    console.log(newFileList);
+  },
+  
+  // V-- Options (อาร์กิวเมนต์ตัวที่ 3) --V
+  { deep: true }
+);
+
 // PAYLOAD
 const payload = computed(() => {
   const dtoPayload = {
@@ -809,8 +827,6 @@ const payload = computed(() => {
     },
   };
 
-  const originalImages = props.form.images || [];
-
   const imageInfos = fileList.value
     .filter((item) => !item.isDeleted) // exclude deleted from normal flow
     .map((item, index) => {
@@ -818,13 +834,22 @@ const payload = computed(() => {
       if (item.isNew) {
         status = "NEW";
       } else {
-        if (moveFileUp() || moveFileDown()) {
+        const originalImage = originData.value.saleItemImages.find(
+          (img) => img.fileName === item.fileName
+        );
+        console.log(originalImage);
+        console.log(item.order);
+        
+        // if (originalImage && originalImage.order !== item.order) {
+        //   status = "MOVE";
+        // }
+        if (moveFileUp , moveFileDown) {
           status = "MOVE";
         }
       }
       return {
         order: index + 1,
-        fileName: item.name,
+        fileName: item.fileName,
         status,
         id: item.id,
       };
@@ -843,7 +868,7 @@ const payload = computed(() => {
   // only new files get uploaded
   const filesToUpload = fileList.value
     .filter((item) => item.isNew && !item.isDeleted)
-    .map((item) => item.file);
+    .map((item) => item.imageFile);
 
   return {
     saleItem: dtoPayload,
@@ -863,19 +888,15 @@ const isFormValid = computed(() => {
   return baseValidation;
 });
 
-// ORIGIN_DATA
-const originData = ref({});
 // FORM MODIFIED ?
 const isFormModified = computed(() => {
   console.log(form.value);
   console.log(originData.value);
-  let formFieldsModified = JSON.stringify(form.value) !== JSON.stringify(originData.value);
-
+  let formFieldsModified =
+    JSON.stringify(form.value) !== JSON.stringify(originData.value);
 
   console.log(form.value);
   console.log(originData.value);
-  
-  
 
   let imagesModified = false;
   const currentImageInfo = fileList.value.map((item) => ({
@@ -909,8 +930,6 @@ const isFormModified = computed(() => {
 
   console.log(formFieldsModified);
   console.log(imagesModified);
-  
-  
 
   return formFieldsModified || imagesModified;
 });
