@@ -444,19 +444,21 @@ import { fetchBrands } from "../libs/fetchBrand.js";
 import { fetchFile } from "@/libs/fetchFile.js";
 import { useRoute } from "vue-router";
 
-const route = useRoute();
-
 const stateStore = useStateStore();
 const { getImageUrl } = stateStore;
 
-const inputRefs = ref([]);
+const route = useRoute();
 const router = useRouter();
+
+// input
+const inputRefs = ref([]);
 const submitting = ref(false);
+// origin data for compared (is edited)
 const originData = ref({});
 
 const props = defineProps({
   formtype: String,
-  form: Object, // form object passed from parent (SaleItemAdd or SaleItemEdit)
+  form: Object, 
 });
 
 const form = ref({ ...props.form });

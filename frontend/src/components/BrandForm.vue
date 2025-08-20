@@ -102,6 +102,13 @@
 import { ref, reactive, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
  
+// props 
+const props = defineProps({
+  formtype: String,
+  form: Object,
+  originData: Object,
+});
+
 // emit payLoad to parent element
 const emits = defineEmits(["payload"]);
 
@@ -111,12 +118,6 @@ const router = useRouter();
 //for handle enter
 const inputRefs = ref([]);
 const submitting = ref(false);
- 
-const props = defineProps({
-  formtype: String,
-  form: Object,
-  originData: Object,
-});
  
 const form = reactive({
   name: "",

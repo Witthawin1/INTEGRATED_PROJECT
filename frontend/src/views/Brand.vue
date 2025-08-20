@@ -121,6 +121,8 @@ const brands = ref([]);
 
 // router
 const route = useRoute();
+
+// alert handler
 const added = computed(() => alertStore.getModuleAlert('brand') === "created");
 const deleted = computed(() => alertStore.getModuleAlert('brand') === "deleted");
 const updated = computed(() => alertStore.getModuleAlert('brand') === "updated");
@@ -134,26 +136,12 @@ onMounted(async () => {
   }
 });
 
-//delete brand confirm modal
-const showConfirmModal = ref(false);
-
-//have item in brand modal
-const showHaveItemInBrandModal = ref(false);
-
-// brand id want to delete
-const brandIdToDelete = ref(null);
 // brand want to delete
 const chooseBrand = ref(null);
+// brand id want to delete
+const brandIdToDelete = ref(null);
 
-// display brand not exist modal
-const brandNotExist = ref(false);
-
-// fetch after delete or brand not found
-const updateBrand = async () => {
-  brandNotExist.value = false;
-  brands.value = await fetchBrands();
-};
-
+//DELETE HANDLER
 // display delete modal
 const displayModal = async (brandId) => {
   try {
@@ -178,6 +166,15 @@ const displayModal = async (brandId) => {
   }
 };
 
+//if brand have item
+const showHaveItemInBrandModal = ref(false);
+
+// concurrency
+const brandNotExist = ref(false);
+
+//delete brand confirm modal
+const showConfirmModal = ref(false);
+
 // confirm delete
 const confirmDeleteProduct = async () => {
   try {
@@ -196,4 +193,11 @@ const confirmDeleteProduct = async () => {
     deleted.value = false;
   }
 };
+
+// fetch after delete or brand not found
+const updateBrand = async () => {
+  brandNotExist.value = false;
+  brands.value = await fetchBrands();
+};
+
 </script>

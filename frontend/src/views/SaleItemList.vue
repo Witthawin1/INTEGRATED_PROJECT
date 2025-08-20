@@ -282,40 +282,7 @@ const alertStore = useAlertStore()
 const products = ref([]);
 const brands = ref([]);
 const selectedBrand = ref("all");
-const router = useRouter();
-const itemNotExist = ref(false);
-const showConfirmModal = ref(false);
-const productToDeleteId = ref(null);
-
-//router
-const route = useRoute();
-const added = computed(() => alertStore.getModuleAlert('saleItem') === "created");
-const deleted = computed(() => alertStore.getModuleAlert('saleItem') === "deleted");
-
-const updateItems = async () => {
-  itemNotExist.value = false;
-  products.value = await fetchSaleItems(); 
-};
-
-const confirmDeleteItem = async () => {
-  try {
-    const detail = await fetchSaleItemById(productToDeleteId.value);
-
-    if (detail.error) {
-      itemNotExist.value = true;
-      return;
-    }
-    await deleteSaleItem(productToDeleteId.value);
-    alertStore.setModuleAlert('saleItem','deleted')
-    await updateItems();
-    showConfirmModal.value = false;
-  } catch (error) {
-    itemNotExist.value = true;
-    showConfirmModal.value = false;
-    deleted.value = false;
-  }
-};
-
+// fetch saleitem , brands
 onMounted(async () => {
   try {
     const basicList = await fetchSaleItems();
@@ -337,19 +304,58 @@ onMounted(async () => {
   }
 });
 
+//router handler
+const router = useRouter();
+const route = useRoute();
+
 const editSaleItem = (id) => {
   router.push({ name: "EditSaleItemDetail", params: { id: id } });
 };
+
+function goToGallery() {
+  router.push("/sale-items");
+}
+
+// alert handler
+const added = computed(() => alertStore.getModuleAlert('saleItem') === "created");
+const deleted = computed(() => alertStore.getModuleAlert('saleItem') === "deleted");
+
+const itemNotExist = ref(false);
+
+// delete handler
+const productToDeleteId = ref(null);
+const showConfirmModal = ref(false);
 
 function deleteSaleItemHandler(id) {
   productToDeleteId.value = id;
   showConfirmModal.value = true;
 }
 
-function goToGallery() {
-  router.push("/sale-items");
-}
+const confirmDeleteItem = async () => {
+  try {
+    const detail = await fetchSaleItemById(productToDeleteId.value);
 
+    if (detail.error) {
+      itemNotExist.value = true;
+      return;
+    }
+    await deleteSaleItem(productToDeleteId.value);
+    alertStore.setModuleAlert('saleItem','deleted')
+    await updateItems();
+    showConfirmModal.value = false;
+  } catch (error) {
+    itemNotExist.value = true;
+    showConfirmModal.value = false;
+    deleted.value = false;
+  }
+};
+   // update after delete item
+const updateItems = async () => {
+  itemNotExist.value = false;
+  products.value = await fetchSaleItems(); 
+};
+
+// filter , sort handler
 const sortedProducts = computed(() =>
   [...products.value].sort(
     (a, b) => new Date(a.createdTime) - new Date(b.createdTime)

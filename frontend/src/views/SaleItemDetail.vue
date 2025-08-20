@@ -164,13 +164,10 @@ import { useStateStore } from "../stores/stateStore.js";
 import Alert from "../components/Alert.vue";
 import { useAlertStore } from "../stores/alertStore";
 
+//imageStore
+const stateStore = useStateStore();
+const { getImageUrl } = stateStore;
 const alertStore = useAlertStore()
-// router
-const route = useRoute();
-const router = useRouter();
-
-// product info
-const product = ref(null);
 
 //error modal
 const showErrorModal = ref(false);
@@ -180,15 +177,14 @@ const timeoutRef = ref(null);
 const secondsLeft = ref(3);
 const countdownInterval = ref(null);
 
-//imageStore
-const stateStore = useStateStore();
-const { getImageUrl } = stateStore;
-
 // confirm to delete
 const showConfirmModal = ref(false);
 
+//alert handler
 const updated = computed(() => alertStore.getModuleAlert('saleItem') === "updated");
 
+// product info
+const product = ref(null);
 onMounted(async () => {
   try {
     product.value = await fetchSaleItemById(route.params.id);
@@ -200,19 +196,7 @@ onMounted(async () => {
   }
 });
 
-// go back
-const goBack = () => {
-  if (timeoutRef.value) clearTimeout(timeoutRef.value);
-  if (countdownInterval.value) clearInterval(countdownInterval.value);
-  router.push("/sale-items");
-};
-
-// go edit page
-const editSaleItem = () => {
-  router.push({ name: "EditSaleItemDetail" });
-};
-
-// start count timer redirect
+// if item not found
 watch(showErrorModal, (newVal) => {
   if (newVal && !countdownInterval.value) {
     countdownInterval.value = setInterval(() => {
@@ -222,6 +206,11 @@ watch(showErrorModal, (newVal) => {
     }, 1000);
   }
 });
+
+// show delete confirm modal
+const deleteSaleItemHandler = () => {
+  showConfirmModal.value = true;
+};
 
 // confirm delete
 const confirmDeleteSaleItem = async () => {
@@ -256,10 +245,22 @@ const confirmDeleteSaleItem = async () => {
   }
 };
 
-// show delete confirm modal
-const deleteSaleItemHandler = () => {
-  showConfirmModal.value = true;
+// router
+const route = useRoute();
+const router = useRouter();
+
+// go back
+const goBack = () => {
+  if (timeoutRef.value) clearTimeout(timeoutRef.value);
+  if (countdownInterval.value) clearInterval(countdownInterval.value);
+  router.push("/sale-items");
 };
+
+// go edit page
+const editSaleItem = () => {
+  router.push({ name: "EditSaleItemDetail" });
+};
+
 </script>
 
 <style scoped>

@@ -17,7 +17,7 @@
 <script setup>
     const props = defineProps({
         message:String,
-        state:''
+        state:'' // success , error , update
     })
 </script>
 

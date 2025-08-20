@@ -59,17 +59,14 @@ const alertStore = useAlertStore()
 const route = useRoute();
 const router = useRouter();
 
-// saleItem data
-const product = ref(null);
-// all brands
-const brands = ref([]);
-
 // error id not found modal
 const showErrorModal = ref(false);
 const secondsLeft = ref(3);
 let timeoutRef = null;
 let countdownInterval = null;
 
+// saleItem data
+const product = ref(null);
 // form state
 const form = reactive({
   brandId: "",
@@ -84,6 +81,9 @@ const form = reactive({
   quantity: null,
   images: [],
 });
+
+// all brands
+const brands = ref([]);
 
 // fetch saleItems and assign origin data
 onMounted(async () => {

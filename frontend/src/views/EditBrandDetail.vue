@@ -74,14 +74,21 @@ const { getImageUrl } = stateStore;
 const route = useRoute();
 const router = useRouter();
 
-// focus brand
-const brand = ref(null);
+// go brand list
+const goBrandList = () => {
+  clearTimeout(timeoutRef); clearInterval(countdownInterval);
+  router.push("/brands/list");
+};
 
 // error modal brand not found
 const showErrorModal = ref(false);
 const secondsLeft = ref(3);
 let timeoutRef = null;
 let countdownInterval = null;
+
+
+// focus brand
+const brand = ref(null);
 
 // form state
 const form = reactive({
@@ -143,11 +150,6 @@ watch(showErrorModal, (v) => {
   }
 });
 
-// go brand list
-const goBrandList = () => {
-  clearTimeout(timeoutRef); clearInterval(countdownInterval);
-  router.push("/brands/list");
-};
 </script>
 
 <style scoped>
