@@ -818,8 +818,7 @@ const payload = computed(() => {
       if (item.isNew) {
         status = "NEW";
       } else {
-        const original = originalImages.find((img) => img.id === item.id);
-        if (original && original.order !== index + 1) {
+        if (moveFileUp() || moveFileDown()) {
           status = "MOVE";
         }
       }

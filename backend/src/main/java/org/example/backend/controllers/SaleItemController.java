@@ -152,11 +152,16 @@ public class SaleItemController {
         saleItemBase.setBrand(brandBaseService.getById(dto.getSaleItem().getBrand().getId()));
         SaleItemBase saved = saleItemService.updateSaleItem(saleItemBase);
 
+        dto.getImageInfos().stream()
+                .filter(imgReq -> "DELETE".equalsIgnoreCase(imgReq.getStatus()))
+                .sorted((a, b) -> b.getOrder() - a.getOrder()) // highest → lowest
+                .forEach(imgReq -> fileSystemStorageService.deleteFileByOrder(saved.getId(), imgReq.getOrder()));
+
         for (SaleItemImageRequest imgReq : dto.getImageInfos()) {
             String status = imgReq.getStatus();
             switch (status.toUpperCase()) {
                 case "DELETE":
-                    fileSystemStorageService.deleteFileByOrder(saved.getId(), imgReq.getOrder());
+//                    fileSystemStorageService.deleteFileByOrder(saved.getId(), imgReq.getOrder());
                     break;
                 case "NEW":
                     if (imgReq.getImageFile() != null && !imgReq.getImageFile().isEmpty()) {

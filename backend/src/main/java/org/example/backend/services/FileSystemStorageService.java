@@ -288,25 +288,59 @@ public class FileSystemStorageService implements StorageService {
         }
     }
 
-    @Override
-    public void renameFileOrder(Integer id, String currentFileName, Integer newOrder) {
-        Path source = rootLocation.resolve(currentFileName);
-        if (!Files.exists(source)) {
-            throw new StorageException("File not found: " + currentFileName);
-        }
+//    @Override
+//    public void renameFileOrder(Integer id, String currentFileName, Integer newOrder) {
+//        Path source = rootLocation.resolve(currentFileName);
+//        if (!Files.exists(source)) {
+//            throw new StorageException("File not found: " + currentFileName);
+//        }
+//
+//        String[] parts = currentFileName.split("\\.", 3);
+//        if (parts.length < 3) {
+//            throw new StorageException("Invalid filename format: " + currentFileName);
+//        }
+//        String newFileName = id + "." + newOrder + "." + parts[2];
+//        Path target = rootLocation.resolve(newFileName);
+//
+//        try {
+//            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
+//        } catch (IOException e) {
+//            throw new StorageException("Failed to rename file: " + currentFileName, e);
+//        }
+//    }
+@Override
+public void renameFileOrder(Integer id, String currentFileName, Integer newOrder) {
+    try (Stream<Path> files = Files.list(rootLocation)) {
+        Path source = files
+                .filter(f -> f.getFileName().toString().startsWith(currentFileName + "."))
+                .findFirst()
+                .orElseThrow(() -> new StorageException("File not found: " + currentFileName));
 
-        String[] parts = currentFileName.split("\\.", 3);
-        if (parts.length < 3) {
-            throw new StorageException("Invalid filename format: " + currentFileName);
-        }
-        String newFileName = id + "." + newOrder + "." + parts[2];
-        Path target = rootLocation.resolve(newFileName);
+        String[] parts = source.getFileName().toString().split("\\.", 3);
+        String extPart = parts[2];
+        Path target = rootLocation.resolve(id + "." + newOrder + "." + extPart);
 
-        try {
+        if (Files.exists(target)) {
+            // --- Swap logic ---
+            String[] targetParts = target.getFileName().toString().split("\\.", 3);
+            String targetExt = targetParts[2];
+
+            Path temp = rootLocation.resolve("temp_" + UUID.randomUUID() + "." + targetExt);
+
+            // Move target → temp
+            Files.move(target, temp, StandardCopyOption.REPLACE_EXISTING);
+            // Move source → target
             Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException e) {
-            throw new StorageException("Failed to rename file: " + currentFileName, e);
+            // Move temp → old order of source
+            Path newOld = rootLocation.resolve(id + "." + parts[1] + "." + targetExt);
+            Files.move(temp, newOld, StandardCopyOption.REPLACE_EXISTING);
+        } else {
+            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
         }
+
+    } catch (IOException e) {
+        throw new StorageException("Failed to rename file: " + currentFileName, e);
     }
+}
 
 }
