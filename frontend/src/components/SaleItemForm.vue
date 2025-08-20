@@ -166,14 +166,7 @@
       </div>
 
       <div class="md:w-1/2 w-full text-base itbms-row">
-        <div class="bg-blue-50 rounded-xl p-6 mb-6">
-          <h2 class="text-xl font-semibold text-gray-800 mb-1">
-            Product Information
-          </h2>
-          <p class="text-gray-500 text-sm">
-            Fill in the details below to add a new product
-          </p>
-        </div>
+        <slot name="header"></slot>
 
         <div class="space-y-5">
           <div>
@@ -437,7 +430,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, watch, computed } from "vue";
+import { ref, reactive, onMounted, watch, computed, watchEffect } from "vue";
 import { useRouter } from "vue-router";
 import { useStateStore } from "../stores/stateStore.js";
 import { fetchBrands } from "../libs/fetchBrand.js";
@@ -451,12 +444,19 @@ const { getImageUrl } = stateStore;
 // PROPS
 const props = defineProps({
   formtype: String,
-  form: Object, 
+  form: Object,
 });
 
 // FORM
 const form = ref({ ...props.form });
-
+// Watch form changes to enable/disable button
+watch(
+  () => props.form,
+  (newForm) => {
+    form.value = { ...newForm , fileList: [...fileList.value]};
+    originData.value = { ...newForm, fileList: [...fileList.value] };
+  }
+);
 // ROUTER
 const route = useRoute();
 const router = useRouter();
@@ -465,7 +465,7 @@ const router = useRouter();
 const brands = ref([]);
 // FILELIST
 // Stores { id: string, file: File | null, previewUrl: string, name: string, isNew: boolean, isDeleted: boolean, order: number (for existing) }
-const fileList = ref([]); 
+const fileList = ref([]);
 
 onMounted(async () => {
   try {
@@ -505,7 +505,7 @@ onMounted(async () => {
       // Create a new fileList array with full objects, not just URLs
       fileList.value = files.map((file, index) => {
         return {
-          id: `existing-${index}`,
+          id: `existing-${file.name}`,
           file: file,
           previewUrl: URL.createObjectURL(file),
           name: file.name, // The filename is now available and correctly stored
@@ -516,12 +516,15 @@ onMounted(async () => {
 
       // Set the main image preview to the first file's previewUrl
       mainImagePreview.value = fileList.value[0].previewUrl;
+      originData.value = { ...form.value, fileList: [...fileList.value] };
     } else {
       // If no files are returned, initialize with an empty array
       fileList.value = [];
       mainImagePreview.value =
         "https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture";
     }
+  } else {
+    originData.value = { ...form.value };
   }
 });
 
@@ -551,7 +554,7 @@ const handleEnter = (index) => {
 const mainImagePreview = ref(
   getImageUrl.value ||
     "https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture"
-); 
+);
 
 const setMainImage = (url) => {
   mainImagePreview.value = url;
@@ -559,7 +562,7 @@ const setMainImage = (url) => {
 
 const handleFileChange = (event) => {
   const files = Array.from(event.target.files);
-  const maxFileSize = 2 * 1024 * 1024; 
+  const maxFileSize = 2 * 1024 * 1024;
   let filesToAdd = [];
   let sizeExceeded = false;
 
@@ -682,7 +685,6 @@ const moveFileDown = (id) => {
   }
 };
 
-
 // VALIDATE
 // FORM VALIDATE
 const validateForm = () => {
@@ -701,7 +703,6 @@ const validateForm = () => {
     validateField(key);
     if (errors[key]) isValid = false;
   });
-  
   return isValid;
 };
 
@@ -811,7 +812,6 @@ const payload = computed(() => {
   const originalImages = props.form.images || [];
 
   const imageInfos = fileList.value
-  
     .filter((item) => !item.isDeleted) // exclude deleted from normal flow
     .map((item, index) => {
       let status = "ONLINE";
@@ -859,21 +859,24 @@ const isFormValid = computed(() => {
     form.value.model?.trim().length > 0 &&
     form.value.description?.trim().length > 0 &&
     form.value.price >= 0 &&
-    form.value.quantity >= 0 
-   
-    return baseValidation;
+    form.value.quantity >= 0;
+
+  return baseValidation;
 });
 
 // ORIGIN_DATA
 const originData = ref({});
 // FORM MODIFIED ?
 const isFormModified = computed(() => {
-  const currentFormData = JSON.parse(JSON.stringify(form.value));
-  const originalFormData = JSON.parse(JSON.stringify(originData.value));
-  delete currentFormData.images;
-  delete originalFormData.images;
-  let formFieldsModified =
-    JSON.stringify(currentFormData) !== JSON.stringify(originalFormData);
+  console.log(form.value);
+  console.log(originData.value);
+  let formFieldsModified = JSON.stringify(form.value) !== JSON.stringify(originData.value);
+
+
+  console.log(form.value);
+  console.log(originData.value);
+  
+  
 
   let imagesModified = false;
   const currentImageInfo = fileList.value.map((item) => ({
@@ -905,18 +908,25 @@ const isFormModified = computed(() => {
     }
   }
 
+  console.log(formFieldsModified);
+  console.log(imagesModified);
+  
+  
+
   return formFieldsModified || imagesModified;
 });
 
-// EMIT 
+// EMIT
 const emits = defineEmits(["payload"]);
 // SUBMIT_FORM
 const handleSubmit = () => {
   if (validateForm()) {
     console.log("emit");
     console.log(payload.value);
-    
+
     emits("payload", payload.value);
   }
 };
 </script>
+
+<style scoped></style>

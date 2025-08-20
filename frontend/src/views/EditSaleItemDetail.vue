@@ -16,8 +16,9 @@
         </nav>
 
         <div class="flex flex-col lg:flex-row gap-12">
-          <SaleItemForm @payload="saveProduct" :formtype="'edit'" :form="form">
-          </SaleItemForm>
+          <!-- <SaleItemForm @payload="saveProduct" :formtype="'edit'" :form="form">
+          </SaleItemForm> -->
+          <SaleItemEditForm @payload="saveProduct"></SaleItemEditForm>
         </div>
       </div>
 
@@ -52,6 +53,7 @@ import Header from "../components/Header.vue";
 import Footer from "../components/Footer.vue";
 import { useStateStore } from "../stores/stateStore.js";
 import SaleItemForm from '../components/SaleItemForm.vue'
+import SaleItemEditForm from "@/components/SaleItemEditForm.vue";
 import { useAlertStore } from "../stores/alertStore";
 
 const alertStore = useAlertStore()

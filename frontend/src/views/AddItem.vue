@@ -15,7 +15,8 @@
         <h1 class="text-3xl font-bold text-gray-800 mb-8 border-b border-gray-200 pb-4">
           Add New Product
         </h1>
-        <SaleItemForm @payload="saveProduct" :form="form"></SaleItemForm>
+        <!-- <SaleItemForm @payload="saveProduct" :form="form"></SaleItemForm> -->
+         <SaleItemAddForm @payload="saveProduct"></SaleItemAddForm>
       </div>
     </main>
     <Footer />
@@ -30,6 +31,7 @@ import Footer from "../components/Footer.vue";
 import { postSaleItem } from "../libs/fetchSaleItem.js";
 import { fetchBrands } from "../libs/fetchBrand.js";
 import SaleItemForm from "../components/SaleItemForm.vue";
+import SaleItemAddForm from "@/components/SaleItemAddForm.vue";
 import { useAlertStore } from "../stores/alertStore";
 
 const alertStore = useAlertStore();
