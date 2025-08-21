@@ -20,7 +20,7 @@
               class="w-24 h-24 flex-shrink-0 bg-gray-200 rounded-lg overflow-hidden border-2 cursor-pointer transition-all duration-200"
               :class="{
                 'border-blue-500 ring-2 ring-blue-300':
-                  mainImagePreview === item.previewUrl || item,
+                  mainImagePreview === item.previewUrl,
               }"
               @click="setMainImage(item.previewUrl || item)"
             >
@@ -93,11 +93,13 @@
             :class="`itbms-picture-file${index + 1}`"
             class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm border border-gray-200"
           >
-            <span class="text-gray-700 truncate mr-2">{{ item.fileName }}</span>
+            <span
+            :class="{ 'text-red-700 line-through': item.isDeleted }"
+            class="text-gray-700 truncate mr-2">{{ item.fileName }}</span>
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                @click="moveFileUp(item.id)"
+                @click="moveFileUp(item.fileName)"
                 :class="`itbms-picture-file${index + 1}-up`"
                 :disabled="index === 0"
                 class="p-1 rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -119,7 +121,7 @@
               </button>
               <button
                 type="button"
-                @click="moveFileDown(item.id)"
+                @click="moveFileDown(item.fileName)"
                 :class="`itbms-picture-file${index + 1}-down`"
                 :disabled="index === fileList.length - 1"
                 class="p-1 rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -141,7 +143,7 @@
               </button>
               <button
                 type="button"
-                @click="removeFile(item.id)"
+                @click="removeFile(item.fileName)"
                 :class="`itbms-picture-file${index + 1}-clear`"
                 class="p-1 rounded-full text-red-500 hover:bg-red-100"
               >
@@ -461,8 +463,8 @@ watch(
     console.log(newForm);
     form.value = { ...newForm, saleItemImages: [...fileList.value] };
     console.log(form.value);
-    
-    // originData.value = { ...newForm, saleItemImages : [...fileList.value] };
+
+   // originData.value = { ...newForm, saleItemImages : [...fileList.value] };
   }
 );
 
@@ -522,7 +524,7 @@ onMounted(async () => {
     // image management
     const files = await fetchFile(route.params.id);
     console.log(files);
-    
+
     if (files && files.length > 0) {
       // Create a new fileList array with full objects, not just URLs
       fileList.value = files.map((file, index) => {
@@ -539,7 +541,9 @@ onMounted(async () => {
 
       // main image
       mainImagePreview.value = fileList.value[0].previewUrl;
-      originData.value = { ...form.value, saleItemImages: fileList.value };
+if (Object.keys(originData.value).length === 0) {
+    originData.value = { ...form.value, saleItemImages: fileList.value };
+}
       console.log(originData.value);
     } else {
       // If no files are returned, initialize with an empty array
@@ -548,7 +552,9 @@ onMounted(async () => {
         "https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture";
     }
   } else {
+if (Object.keys(originData.value).length === 0) {
     originData.value = { ...form.value, saleItemImages: fileList.value };
+}
   }
 });
 
@@ -577,7 +583,10 @@ const handleFileChange = (event) => {
   let filesToAdd = [];
 
   files.forEach((file) => {
-    if (file.size <= maxFileSize && filesToAdd.length < 4 - fileList.value.length) {
+    if (
+      file.size <= maxFileSize &&
+      filesToAdd.length < 4 - fileList.value.length
+    ) {
       filesToAdd.push(file);
     }
   });
@@ -603,10 +612,9 @@ const handleFileChange = (event) => {
   });
 };
 
-
-const removeFile = (idToRemove) => {
+const removeFile = (fileName) => {
   const indexToRemove = fileList.value.findIndex(
-    (item) => item.id === idToRemove
+    (item) => item.fileName === fileName
   );
   if (indexToRemove !== -1) {
     const removedItem = fileList.value[indexToRemove];
@@ -659,22 +667,28 @@ const moveFile = (fromIndex, toIndex) => {
   }
 };
 
-const moveFileUp = (id) => {
-  const index = fileList.value.findIndex((item) => item.id === id);
+const moveFileUp = (fileName) => {
+  console.log(fileName);
+  const index = fileList.value.findIndex((item) => item.fileName === fileName);
   if (index > 0) {
+    console.log(index);
+    
     moveFile(index, index - 1);
     updateOrders();
   }
 };
 
-const moveFileDown = (id) => {
-  const index = fileList.value.findIndex((item) => item.id === id);
+const moveFileDown = (fileName) => {
+  console.log(fileName);
+  
+  const index = fileList.value.findIndex((item) => item.fileName === fileName);
+  console.log(index);
+  
   if (index !== -1 && index < fileList.value.length - 1) {
     moveFile(index, index + 1);
     updateOrders();
   }
 };
-
 
 // VALIDATE
 // FORM VALIDATE
@@ -795,15 +809,15 @@ const trim = (key) => {
 };
 
 watch(
-  [originData, fileList], 
-  
+  [originData, fileList],
+
   ([newOriginData, newFileList]) => {
     console.log("Correctly watching changes!");
 
     console.log(newOriginData);
     console.log(newFileList);
   },
-  
+
   // V-- Options (อาร์กิวเมนต์ตัวที่ 3) --V
   { deep: true }
 );
@@ -839,13 +853,13 @@ const payload = computed(() => {
         );
         console.log(originalImage);
         console.log(item.order);
-        
-        // if (originalImage && originalImage.order !== item.order) {
-        //   status = "MOVE";
-        // }
-        if (moveFileUp , moveFileDown) {
+
+        if (originalImage.order !== item.order) {
           status = "MOVE";
         }
+        // if ((moveFileUp, moveFileDown)) {
+        //   status = "MOVE";
+        // }
       }
       return {
         order: index + 1,
