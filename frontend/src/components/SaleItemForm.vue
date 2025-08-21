@@ -542,7 +542,7 @@ onMounted(async () => {
       // main image
       mainImagePreview.value = fileList.value[0].previewUrl;
 if (Object.keys(originData.value).length === 0) {
-    originData.value = { ...form.value, saleItemImages: fileList.value };
+    originData.value = { ...form.value, saleItemImages: JSON.parse(JSON.stringify(fileList.value)) };
 }
       console.log(originData.value);
     } else {
@@ -553,7 +553,8 @@ if (Object.keys(originData.value).length === 0) {
     }
   } else {
 if (Object.keys(originData.value).length === 0) {
-    originData.value = { ...form.value, saleItemImages: fileList.value };
+    originData.value = { ...form.value, saleItemImages: JSON.parse(JSON.stringify(fileList.value)) };
+    // IMPORTANT*****************************************************************
 }
   }
 });
@@ -853,7 +854,8 @@ const payload = computed(() => {
         );
         console.log(originalImage);
         console.log(item.order);
-
+        console.log(originData.value);
+        
         if (originalImage.order !== item.order) {
           status = "MOVE";
         }
