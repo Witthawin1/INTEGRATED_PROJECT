@@ -2,11 +2,9 @@
   <div class="min-h-screen flex flex-col bg-gradient-to-br from-indigo-100 via-white to-purple-100">
     <Header />
     <main class="flex-grow">
-      <!-- Alerts -->
       <Alert v-if="updated" :message="'The sale item has been updated.'" :state="'updated'">
       </Alert>
 
-      <!-- Product Detail -->
       <div v-if="product" class="bg-white text-black px-6 py-10 mx-auto max-w-6xl rounded-3xl shadow-xl mt-6 space-y-6">
         <nav class="text-xl text-gray-700 px-1 pt-6 max-w-6xl mx-auto">
           <router-link to="/sale-items" class="itbms-home-button font-medium text-blue-600 hover:underline">
@@ -20,17 +18,20 @@
         </nav>
 
         <div class="flex flex-col md:flex-row gap-10">
-          <!-- Product Images -->
           <div class="md:w-1/2 w-full">
-            <img :src="getImageUrl" :alt="`${product.brandName} ${product.model}`"
+            <img :src="mainImage" :alt="`${product.brandName} ${product.model}`"
               class="w-full rounded-2xl shadow-md object-cover aspect-square" />
+            
             <div class="flex gap-3 mt-4 overflow-x-auto">
-              <img v-for="(img, index) in product.images" :key="index" :src="img" :alt="`Image ${index + 1}`"
-                class="w-20 h-20 object-cover rounded-lg border hover:ring-2 hover:ring-blue-400 transition-all duration-200 cursor-pointer" />
+              <div v-for="(file, index) in files" :key="index"
+                class="w-20 h-20 flex-shrink-0 bg-gray-200 rounded-lg overflow-hidden border-2 cursor-pointer transition-all duration-200"
+                :class="{ 'border-blue-500 ring-2 ring-blue-300': mainImage === getImageUrlLocal(file) }"
+                @click="setMainImage(file)">
+                <img :src="getImageUrlLocal(file)" class="w-full h-full object-cover" :alt="`Image ${index + 1}`" />
+              </div>
             </div>
           </div>
 
-          <!-- Product Info -->
           <div class="md:w-1/2 w-full space-y-4 text-base itbms-row">
             <h1 class="text-2xl font-semibold mb-2">
               {{ product.brandName }} {{ product.model }}
@@ -87,15 +88,12 @@
               </p>
             </div>
 
-            <!-- Edit / Delete Buttons -->
             <div class="flex gap-4 mt-6">
-              <!-- Edit Button -->
               <button @click="editSaleItem"
                 class="itbms-edit-button px-4 py-2 rounded-md border border-gray-300 bg-white text-gray-800 hover:bg-gray-100 transition font-medium">
                 Edit
               </button>
 
-              <!-- Delete Button -->
               <button @click="deleteSaleItemHandler"
                 class="itbms-delete-button px-4 py-2 rounded-md border border-red-300 bg-white text-red-600 hover:bg-red-50 transition font-medium">
                 Delete
@@ -105,12 +103,10 @@
         </div>
       </div>
 
-      <!-- product is not found -->
       <div v-else class="text-center text-red-500 py-16 text-lg">
         Product not found.
       </div>
 
-      <!-- Error Modal -->
       <transition name="fade">
         <div v-if="showErrorModal" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center">
           <div class="bg-white p-6 rounded-xl shadow-lg max-w-md text-center">
@@ -158,6 +154,7 @@
 import { ref, onMounted, watch, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { fetchSaleItemById, deleteSaleItem } from "../libs/fetchSaleItem.js";
+import { fetchFile } from "../libs/fetchFile.js"; // 🎉 แก้ไข: เพิ่มบรรทัดนี้
 import Header from "../components/Header.vue";
 import Footer from "../components/Footer.vue";
 import { useStateStore } from "../stores/stateStore.js";
@@ -166,7 +163,7 @@ import { useAlertStore } from "../stores/alertStore";
 
 // STORE
 const stateStore = useStateStore();
-const { getImageUrl } = stateStore;
+// const { getImageUrl } = stateStore; // ❌ แก้ไข: ลบหรือคอมเมนต์บรรทัดนี้ทิ้ง
 const alertStore = useAlertStore()
 
 // ERROR modal
@@ -185,10 +182,23 @@ const updated = computed(() => alertStore.getModuleAlert('saleItem') === "update
 
 // product info
 const product = ref(null);
+
+// new states for image display
+const files = ref([]);
+const mainImage = ref(null);
+
 // ONMOUNTED
 onMounted(async () => {
   try {
-    product.value = await fetchSaleItemById(route.params.id);
+    const fetchedProduct = await fetchSaleItemById(route.params.id);
+    product.value = fetchedProduct;
+
+
+    const fetchedFiles = await fetchFile(route.params.id);
+    if (fetchedFiles && fetchedFiles.length > 0) {
+      files.value = fetchedFiles;
+      mainImage.value = URL.createObjectURL(files.value[0]);
+    }
   } catch (error) {
     showErrorModal.value = true;
     timeoutRef.value = setTimeout(() => {
@@ -212,6 +222,21 @@ watch(showErrorModal, (newVal) => {
 // show delete confirm modal
 const deleteSaleItemHandler = () => {
   showConfirmModal.value = true;
+};
+
+// Method to get a temporary URL from a File object
+const getImageUrlLocal = (file) => {
+  if (file instanceof File) {
+    return URL.createObjectURL(file);
+  }
+  return null;
+};
+
+// Method to set the main image
+const setMainImage = (file) => {
+  if (file instanceof File) {
+    mainImage.value = URL.createObjectURL(file);
+  }
 };
 
 // confirm delete

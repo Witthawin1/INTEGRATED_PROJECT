@@ -11,10 +11,10 @@
       class="bg-gradient-to-br from-purple-50 to-white text-gray-900 rounded-2xl p-5 hover:-translate-y-1 transition-transform duration-300 ease-in-out w-full max-w-xs mx-auto min-h-[360px] flex flex-col justify-between shadow-xl border border-purple-100"
     >
       <!-- Image -->
-      <div
-        class="h-48 bg-zinc-100 rounded-xl mb-4 bg-center bg-cover border border-purple-100 shadow-inner"
-        :style="{ backgroundImage: `url(${imageUrl})` }"
-      ></div>
+       <div class="h-48 bg-zinc-100 rounded-xl mb-4 bg-center bg-cover border border-purple-100 shadow-inner">
+        <img v-if="firstImageUrl" :src="firstImageUrl" alt="Product image"
+          class="w-full h-full object-cover rounded-xl" />
+      </div>
 
       <!-- Product Info -->
       <div class="text-sm leading-snug space-y-1">
@@ -69,6 +69,8 @@
 
 <script setup>
 import {useStateStore} from '../stores/stateStore.js'
+import { ref, watch, onUnmounted } from 'vue';
+import { fetchFile } from '../libs/fetchFile.js';
 
 const stateStore = useStateStore()
 const {setImageUrl} = stateStore
@@ -78,9 +80,35 @@ const props = defineProps({
     type: Object,
     required: true,
   },
-  imageUrl: {
-    type: String,
-  },
+});
+
+const firstImageUrl = ref('');
+let createdUrl = null;
+
+watch(() => props.product.id, async (newId) => {
+  if (createdUrl) {
+    URL.revokeObjectURL(createdUrl);
+  }
+  if (newId) {
+    try {
+      const fetchedFiles = await fetchFile(newId);
+      if (fetchedFiles && fetchedFiles.length > 0) {
+        createdUrl = URL.createObjectURL(fetchedFiles[0]);
+        firstImageUrl.value = createdUrl;
+      } else {
+        firstImageUrl.value = '';
+      }
+    } catch (error) {
+      console.error("Error fetching file for ProductCard:", error);
+      firstImageUrl.value = '';
+    }
+  }
+}, { immediate: true });
+
+onUnmounted(() => {
+  if (createdUrl) {
+    URL.revokeObjectURL(createdUrl);
+  }
 });
 
 const setImage = (imageUrl) => {
