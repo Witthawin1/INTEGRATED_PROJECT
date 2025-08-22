@@ -42,6 +42,7 @@
         </button>
 
         <!-- Login Button -->
+         <router-link to="/register">
         <button
           class="bg-black text-white px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:opacity-90 transition w-full sm:w-auto justify-center"
           style="font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 14px;"
@@ -51,6 +52,7 @@
           </svg>
           เข้าสู่ระบบ
         </button>
+        </router-link>
 
       </div>
     </div>
