@@ -94,8 +94,10 @@
             class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm border border-gray-200"
           >
             <span
-            :class="{ 'text-red-700 line-through': item.isDeleted }"
-            class="text-gray-700 truncate mr-2">{{ item.fileName }}</span>
+              :class="{ 'text-red-700 line-through': item.isDeleted }"
+              class="text-gray-700 truncate mr-2"
+              >{{ item.fileName }}</span
+            >
             <div class="flex items-center gap-2">
               <button
                 type="button"
@@ -464,7 +466,7 @@ watch(
     form.value = { ...newForm, saleItemImages: [...fileList.value] };
     console.log(form.value);
 
-   // originData.value = { ...newForm, saleItemImages : [...fileList.value] };
+    // originData.value = { ...newForm, saleItemImages : [...fileList.value] };
   }
 );
 
@@ -541,9 +543,12 @@ onMounted(async () => {
 
       // main image
       mainImagePreview.value = fileList.value[0].previewUrl;
-if (Object.keys(originData.value).length === 0) {
-    originData.value = { ...form.value, saleItemImages: JSON.parse(JSON.stringify(fileList.value)) };
-}
+      if (Object.keys(originData.value).length === 0) {
+        originData.value = {
+          ...form.value,
+          saleItemImages: JSON.parse(JSON.stringify(fileList.value)),
+        };
+      }
       console.log(originData.value);
     } else {
       // If no files are returned, initialize with an empty array
@@ -552,10 +557,13 @@ if (Object.keys(originData.value).length === 0) {
         "https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture";
     }
   } else {
-if (Object.keys(originData.value).length === 0) {
-    originData.value = { ...form.value, saleItemImages: JSON.parse(JSON.stringify(fileList.value)) };
-    // IMPORTANT*****************************************************************
-}
+    if (Object.keys(originData.value).length === 0) {
+      originData.value = {
+        ...form.value,
+        saleItemImages: JSON.parse(JSON.stringify(fileList.value)),
+      };
+      // IMPORTANT*****************************************************************
+    }
   }
 });
 
@@ -673,7 +681,7 @@ const moveFileUp = (fileName) => {
   const index = fileList.value.findIndex((item) => item.fileName === fileName);
   if (index > 0) {
     console.log(index);
-    
+
     moveFile(index, index - 1);
     updateOrders();
   }
@@ -681,10 +689,10 @@ const moveFileUp = (fileName) => {
 
 const moveFileDown = (fileName) => {
   console.log(fileName);
-  
+
   const index = fileList.value.findIndex((item) => item.fileName === fileName);
   console.log(index);
-  
+
   if (index !== -1 && index < fileList.value.length - 1) {
     moveFile(index, index + 1);
     updateOrders();
@@ -855,7 +863,7 @@ const payload = computed(() => {
         console.log(originalImage);
         console.log(item.order);
         console.log(originData.value);
-        
+
         if (originalImage.order !== item.order) {
           status = "MOVE";
         }
