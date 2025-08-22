@@ -36,6 +36,39 @@ create table SALE_ITEM_BASE (
     foreign key (brand_id) references BRAND_BASE(id)
 );
 
+create table users (
+	id int auto_increment primary key,
+    nickname varchar(20) not null,
+    email varchar(40) unique not null,
+    password varchar(25) not null,
+    fullname varchar(40) not null,
+    status ENUM('ACTIVE', 'INACTIVE') NOT NULL DEFAULT 'INACTIVE'
+);
+
+create table buyer (
+	id int auto_increment primary key,
+	user_id int unique not null,
+	foreign key (user_id) references users(id)
+);
+
+create table seller (
+	id int auto_increment primary key,
+	user_id int unique not null,
+    mobile_number varchar(15) not null,
+    bank_account_number varchar(15) not null,
+    bank_name varchar(20) not null,
+    national_id varchar(20) not null,
+	foreign key (user_id) references users(id)
+);
+
+CREATE TABLE verification_token (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    token VARCHAR(255) NOT NULL,
+    user_id INT NOT NULL UNIQUE,
+    expiry_date DATETIME NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 INSERT INTO BRAND_BASE (id, name, countryOfOrigin, webSiteUrl, isActive) VALUES
 (1, 'Samsung', 'South Korea', 'https://www.samsung.com', 1),
 (2, 'Apple', 'United States', 'https://www.apple.com', 1),
