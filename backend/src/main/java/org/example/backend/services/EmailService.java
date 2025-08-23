@@ -7,16 +7,16 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 @Service
-@RequiredArgsConstructor
 public class EmailService {
 
-    @Autowired
     private final JavaMailSender mailSender;
 
-    public void sendVerificationEmail(String toEmail, String token) {
-        String subject = "Email Verification";
+    public EmailService(JavaMailSender mailSender) {
+        this.mailSender = mailSender;
+    }
+
+    public void sendVerificationEmail(String toEmail, String subject , String message , String token) {
         String verificationUrl = "http://localhost:3000/verify-email?token=" + token;
-        String message = "Thank you for registering. Please click the link below to verify your email address:\n" + verificationUrl;
 
         SimpleMailMessage email = new SimpleMailMessage();
         email.setTo(toEmail);

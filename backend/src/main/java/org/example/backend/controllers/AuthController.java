@@ -2,7 +2,7 @@ package org.example.backend.controllers;
 
 
 import lombok.RequiredArgsConstructor;
-import org.example.backend.dtos.RegisterRequestDTO;
+import org.example.backend.dtos.RegistrationRequestDTO;
 import org.example.backend.repositories.UserRepository;
 import org.example.backend.services.AuthService;
 import org.springframework.http.ResponseEntity;
@@ -19,8 +19,9 @@ public class AuthController {
 //    private final JwtService jwtService;
 
     @PostMapping("/register")
-    public ResponseEntity<String> register(@RequestBody RegisterRequestDTO request) {
+    public ResponseEntity<String> register(@RequestBody RegistrationRequestDTO request) {
         try {
+            System.out.println(request.toString());
             authService.register(request);
             return ResponseEntity.ok("Registration successful. Please check your email for verification link.");
         } catch (IllegalStateException e) {

@@ -1,11 +1,16 @@
 package org.example.backend.services;
 
 import lombok.RequiredArgsConstructor;
-import org.example.backend.dtos.RegisterRequestDTO;
+import org.example.backend.dtos.RegistrationRequestDTO;
+import org.example.backend.entities.Buyer;
+import org.example.backend.entities.Seller;
 import org.example.backend.entities.User;
 import org.example.backend.entities.VerificationToken;
+import org.example.backend.repositories.BuyerRepository;
+import org.example.backend.repositories.SellerRepository;
 import org.example.backend.repositories.UserRepository;
 import org.example.backend.repositories.VerificationTokenRepository;
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,11 +22,14 @@ import java.util.UUID;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final BuyerRepository buyerRepository;
+    private final SellerRepository sellerRepository;
     private final VerificationTokenRepository tokenRepository;
     private final EmailService emailService;
+    private final ModelMapper modelMapper;
 
     @Transactional
-    public void register(RegisterRequestDTO request) {
+    public void register(RegistrationRequestDTO request) {
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new IllegalStateException("Email already in use.");
         }
@@ -31,15 +39,30 @@ public class AuthService {
         user.setEmail(request.getEmail());
         user.setFullname(request.getFullname());
         user.setPassword(request.getPassword());
+        System.out.println(user.toString());
+        System.out.println(user.getStatus());
         userRepository.save(user);
 
-        // สร้างและบันทึก Verification Token
+        if (request.getAccountType() == RegistrationRequestDTO.AccountType.BUYER){
+            Buyer buyer = new Buyer();
+            buyer.setUser(user);
+            buyerRepository.save(buyer);
+        }
+        if (request.getAccountType() == RegistrationRequestDTO.AccountType.SELLER){
+            Seller seller = new Seller();
+            seller.setUser(user);
+            seller.setMobileNumber(request.getMobileNumber());
+            seller.setBankAccountNumber(request.getBankAccountNumber());
+            seller.setBankName(request.getBankName());
+            seller.setNationalId(request.getNationalId());
+            sellerRepository.save(seller);
+        }
+        System.out.println("User created");
         String tokenString = UUID.randomUUID().toString();
         VerificationToken verificationToken = new VerificationToken(tokenString, user);
         tokenRepository.save(verificationToken);
 
-        // ส่งอีเมลยืนยัน
-        emailService.sendVerificationEmail(user.getEmail(), tokenString);
+        emailService.sendVerificationEmail(user.getEmail() ,"Verify Your Email" ,"mobile e-commerce want to verify your email", tokenString);
     }
 
     public String verifyUser(String token) {
@@ -52,7 +75,7 @@ public class AuthService {
         }
 
         User user = verificationToken.getUser();
-        user.setStatus("ACTIVE");
+        user.setStatus(User.AccountStatus.ACTIVE);
         userRepository.save(user);
 
         tokenRepository.delete(verificationToken);
