@@ -867,9 +867,6 @@ const payload = computed(() => {
         if (originalImage.order !== item.order) {
           status = "MOVE";
         }
-        // if ((moveFileUp, moveFileDown)) {
-        //   status = "MOVE";
-        // }
       }
       return {
         order: index + 1,
@@ -881,13 +878,18 @@ const payload = computed(() => {
 
   // deleted images
   const deletedImageInfos = fileList.value
-    .filter((item) => !item.isNew && item.isDeleted)
-    .map((item) => ({
+  .filter((item) => !item.isNew && item.isDeleted)
+  .map((item) => {
+    const originalImage = originData.value.saleItemImages.find(
+      (img) => img.id === item.id
+    );
+    return {
       id: item.id,
-      fileName: item.name,
-      order: item.order,
+      fileName: item.fileName || originalImage?.fileName || '',
+      order: originalImage?.imageViewOrder || item.order,
       status: "DELETE",
-    }));
+    };
+  });
 
   // only new files get uploaded
   const filesToUpload = fileList.value

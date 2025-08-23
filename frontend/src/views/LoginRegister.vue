@@ -11,10 +11,10 @@
       <div class="flex flex-row gap-4 justify-center text-xl font-bold">
         <button 
           class="flex flex-col items-center justify-center bg-yellow-400 text-white py-2 px-4 rounded-xl hover:bg-yellow-500 transition"
-          :class="{ 'border-2 border-black': role === 'vendor' }"
-          @click="selectRole('vendor')"
+          :class="{ 'border-2 border-black': role === 'seller' }"
+          @click="selectRole('seller')"
         >
-          <img src="../../assets/store.png" alt="Vendor" class="w-16 h-16 mb-2" />
+          <img src="../../assets/store.png" alt="seller" class="w-16 h-16 mb-2" />
           <span class="text-black">Sell product</span>
         </button>
         <button 
@@ -97,7 +97,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from "vue"
+import { ref } from "vue"
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -292,3 +292,7 @@ const alertWord = ref('')
 // }
 
 </script>
+
+<style>
+
+</style>
