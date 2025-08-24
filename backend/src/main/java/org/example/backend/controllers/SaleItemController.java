@@ -113,12 +113,12 @@ public class SaleItemController {
         saleItemBase.setBrand(brandBaseService.getById(dto.getBrand().getId()));
         SaleItemBase saved = saleItemService.createSaleItem(saleItemBase);
         if (files != null && !files.isEmpty()) {
-            fileSystemStorageService.store(files , saved.getId());
+            fileSystemStorageService.store(files , saved.getId() , "sale-items");
         }
         SaleItemDetailDTO responseDto = modelMapper.map(saved, SaleItemDetailDTO.class);
         responseDto.setBrandName(saved.getBrand().getName());
-        responseDto.setSaleItemImages(fileSystemStorageService.getSaleItemImages(saved.getId()));
-        System.out.println(fileSystemStorageService.getSaleItemImages(saved.getBrand().getId()));
+        responseDto.setSaleItemImages(fileSystemStorageService.getSaleItemImages(saved.getId() , "sale-items"));
+        System.out.println(fileSystemStorageService.getSaleItemImages(saved.getBrand().getId() , "sale-items"));
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
 
@@ -153,33 +153,45 @@ public class SaleItemController {
         saleItemBase.setBrand(brandBaseService.getById(dto.getSaleItem().getBrand().getId()));
         SaleItemBase saved = saleItemService.updateSaleItem(saleItemBase);
 
-        dto.getImageInfos().stream()
+        List<SaleItemImageRequest> requests = dto.getImageInfos();
+        List<String> filesToDelete = requests.stream()
                 .filter(imgReq -> "DELETE".equalsIgnoreCase(imgReq.getStatus()))
-                .sorted((a, b) -> b.getOrder() - a.getOrder())
-                .forEach(imgReq -> fileSystemStorageService.deleteFileByOrder(saved.getId(), imgReq.getOrder()));
+                .map(SaleItemImageRequest::getFileName)
+                .filter(fileName -> fileName != null && !fileName.isBlank())
+                .toList();
 
-        boolean hasMove = dto.getImageInfos().stream()
-                .anyMatch(r -> r.getStatus() != null && r.getStatus().trim().equalsIgnoreCase("MOVE"));
-
-        if (hasMove) {
-            fileSystemStorageService.renameFileOrder(saved.getId(), dto.getImageInfos());
+        if (!filesToDelete.isEmpty()) {
+            fileSystemStorageService.deleteFileByFileName(saved.getId(), filesToDelete);
         }
 
-        for (SaleItemImageRequest imgReq : dto.getImageInfos()) {
+
+        Set<Integer> deleteOrders = requests.stream()
+                .filter(r -> "DELETE".equalsIgnoreCase(r.getStatus()))
+                .map(SaleItemImageRequest::getOrder)
+                .collect(Collectors.toSet());
+
+        List<SaleItemImageRequest> moveRequests = requests.stream()
+                .filter(r -> "MOVE".equalsIgnoreCase(r.getStatus()) && !deleteOrders.contains(r.getOrder()))
+                .toList();
+
+        if (!moveRequests.isEmpty()) {
+            fileSystemStorageService.renameFileOrder(saved.getId(), moveRequests);
+        }
+
+        // --- 3) NEW / ONLINE ---
+        for (SaleItemImageRequest imgReq : requests) {
             String status = imgReq.getStatus();
             switch (status.toUpperCase()) {
-                case "DELETE":
-//                    fileSystemStorageService.deleteFileByOrder(saved.getId(), imgReq.getOrder());
-                    break;
+
                 case "NEW":
                     if (imgReq.getImageFile() != null && !imgReq.getImageFile().isEmpty()) {
                         fileSystemStorageService.storeSingle(imgReq.getImageFile(), saved.getId(), imgReq.getOrder());
                     }
                     break;
-                case "MOVE":
-//                    fileSystemStorageService.renameFileOrder(saved.getId(), dto.getImageInfos());
-                    break;
                 case "ONLINE":
+                    break;
+                case "MOVE":
+                case "DELETE":
                     break;
                 default:
                     throw new IllegalArgumentException("Unknown image status: " + status);

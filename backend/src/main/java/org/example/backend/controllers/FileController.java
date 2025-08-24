@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Objects;
 
 @RestController
@@ -25,32 +26,34 @@ public class FileController {
 
     @GetMapping("/v2/file/{filename}")
     @ResponseBody
-    public ResponseEntity<Resource> serveFile(@PathVariable String filename) {
+    public ResponseEntity<Resource> serveSaleItemFile(@PathVariable String filename) {
         Resource file = null;
         String contentType = "application/octet-stream";
 
         try {
-            // ค้นหาไฟล์ที่ตรงกับชื่อที่เข้ามาในโฟลเดอร์เก็บไฟล์
-            File directory = new File(storageService.getStorageLocation().toUri());
+            // ใช้ path sale-items แบบไม่ซ้อน
+            Path finalPath = storageService.getStorageLocation("sale-items");
+            File directory = finalPath.toFile();
+            System.out.println("File Controller Directory: " + directory.getAbsolutePath());
+
             if (directory.exists() && directory.isDirectory()) {
                 for (File candidateFile : Objects.requireNonNull(directory.listFiles())) {
                     // ตรวจสอบว่าชื่อไฟล์เริ่มต้นด้วยชื่อที่ส่งเข้ามา (ไม่รวมนามสกุล)
                     if (candidateFile.getName().startsWith(filename + ".")) {
-                        file = storageService.loadAsResource(candidateFile.getName());
-                        // เมื่อหาเจอแล้ว หยุดการวนลูป
+                        file = storageService.loadAsResource(candidateFile.getName(), "sale-items");
                         break;
                     }
                 }
             }
+
             if (file == null || !file.exists() || !file.isReadable()) {
-                // ถ้าหาไฟล์ไม่เจอ ให้ส่ง HTTP 404
                 return ResponseEntity.notFound().build();
             }
 
             // ตรวจจับประเภทไฟล์
             contentType = Files.probeContentType(file.getFile().toPath());
+
         } catch (Exception e) {
-            // ในกรณีที่มีปัญหา ให้ส่ง HTTP 500
             return ResponseEntity.status(500).build();
         }
 
@@ -59,6 +62,4 @@ public class FileController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, file.getFilename())
                 .body(file);
     }
-
-
 }

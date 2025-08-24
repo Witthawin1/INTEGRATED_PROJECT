@@ -9,6 +9,7 @@ import Brand from "../views/Brand.vue";
 import SaleItemList from "../views/SaleItemList.vue";
 import AddBrand from "../views/AddBrand.vue";
 import Modal from "@/components/Modal.vue";
+import LoginRegister from "@/views/LoginRegister.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -63,6 +64,11 @@ const router = createRouter({
       path: '/modal',
       name: 'Modal',
       component: Modal
+    },
+    {
+      path: '/register',
+      name: 'register',
+      component: LoginRegister
     }
   ],
 });

@@ -27,37 +27,48 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class FileSystemStorageService implements StorageService {
 
-    private final Path rootLocation;
+    private final Path baseLocation;
+    private final Set<String> allowedTypes = Set.of("sale-items", "users");
+
+    @Autowired
+    public FileSystemStorageService(StorageProperties properties) {
+        if (properties.getLocation().trim().isEmpty()) {
+            throw new StorageException("File upload location can not be Empty.");
+        }
+        this.baseLocation = Paths.get(properties.getLocation()).toAbsolutePath().normalize();
+    }
 
     @PostConstruct
     public void initStorage() {
         init();
     }
 
-    @Autowired
-    public FileSystemStorageService(StorageProperties properties) {
-
-        if(properties.getLocation().trim().length() == 0){
-            throw new StorageException("File upload location can not be Empty.");
+    private Path resolveLocation(String type) {
+        if (!allowedTypes.contains(type)) {
+            throw new IllegalArgumentException("Invalid location type: " + type);
         }
-
-        this.rootLocation = Paths.get(properties.getLocation());
+        Path newPath = baseLocation.resolve(type).normalize().toAbsolutePath();
+        try {
+            Files.createDirectories(newPath);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to create directory for location: " + type, e);
+        }
+        return newPath;
     }
 
     @Override
-    public void store(List<MultipartFile> files, Integer id) {
+    public void store(List<MultipartFile> files, Integer id, String type) {
+        Path storagePath = resolveLocation(type);
         if (id == null) {
             throw new IllegalArgumentException("File ID must not be null.");
         }
 
-        int existingFilesCount = getExistingFileCount(id);
+        int existingFilesCount = getExistingFileCount(id, storagePath);
 
-        // ตรวจสอบว่าจำนวนไฟล์ทั้งหมด (ไฟล์เดิม + ไฟล์ใหม่) ไม่เกิน 4
         if (existingFilesCount + files.size() > 4) {
             throw new StorageException("Cannot upload more than 4 pictures for ID: " + id);
         }
 
-        // ลูปเพื่อจัดการไฟล์ทีละไฟล์
         for (MultipartFile file : files) {
             if (file.isEmpty()) {
                 throw new StorageException("Failed to store empty file.");
@@ -65,13 +76,12 @@ public class FileSystemStorageService implements StorageService {
 
             String fileExtension = getFileExtension(file.getOriginalFilename());
 
-            // หาเลขลำดับไฟล์ที่ว่างถัดไป และเพิ่มจำนวนไฟล์ที่มีอยู่แล้ว
             int nextFileNumber = ++existingFilesCount;
             String newFilename = id + "." + nextFileNumber + fileExtension;
 
-            Path destinationFile = this.rootLocation.resolve(newFilename).normalize().toAbsolutePath();
+            Path destinationFile = storagePath.resolve(newFilename).normalize().toAbsolutePath();
 
-            if (!destinationFile.getParent().equals(this.rootLocation.toAbsolutePath())) {
+            if (!destinationFile.getParent().equals(storagePath)) {
                 throw new StorageException("Cannot store file outside current directory.");
             }
 
@@ -83,24 +93,21 @@ public class FileSystemStorageService implements StorageService {
         }
     }
 
-    // เพิ่มเมธอดนี้ในคลาส StorageService.java
-    public List<SaleItemImageDTO> getSaleItemImages(Integer id) {
+    public List<SaleItemImageDTO> getSaleItemImages(Integer id, String type) {
+        Path storagePath = resolveLocation(type);
         if (id == null) {
             throw new IllegalArgumentException("File ID must not be null.");
         }
 
         List<SaleItemImageDTO> images = new ArrayList<>();
-
-        try (Stream<Path> stream = Files.list(this.rootLocation)) {
+        try (Stream<Path> stream = Files.list(storagePath)) {
             stream.filter(path -> {
                         String fileName = path.getFileName().toString();
-                        // ใช้ Regular Expression เพื่อกรองชื่อไฟล์ที่ตรงกับรูปแบบ "id.number.ext"
                         return fileName.matches("^" + id + "\\.[1-4]\\..+");
                     })
                     .sorted(Comparator.comparing(path -> path.getFileName().toString()))
                     .forEach(path -> {
                         String fileName = path.getFileName().toString();
-                        // ดึงเลขลำดับจากชื่อไฟล์
                         int imageViewOrder = Integer.parseInt(fileName.split("\\.")[1]);
 
                         SaleItemImageDTO imageDto = new SaleItemImageDTO();
@@ -115,7 +122,6 @@ public class FileSystemStorageService implements StorageService {
         return images;
     }
 
-    // เมธอดช่วยในการหานามสกุลไฟล์
     private String getFileExtension(String fileName) {
         int lastDotIndex = fileName.lastIndexOf(".");
         if (lastDotIndex != -1) {
@@ -124,10 +130,9 @@ public class FileSystemStorageService implements StorageService {
         return "";
     }
 
-    // เมธอดช่วยนับจำนวนไฟล์ที่มีอยู่แล้วสำหรับ ID ที่กำหนด
-    private int getExistingFileCount(Integer id) {
+    private int getExistingFileCount(Integer id, Path storagePath) {
         try {
-            long count = Files.list(this.rootLocation)
+            long count = Files.list(storagePath)
                     .filter(path -> path.getFileName().toString().startsWith(id + "."))
                     .count();
             return (int) count;
@@ -139,71 +144,65 @@ public class FileSystemStorageService implements StorageService {
     @Override
     public Stream<Path> loadAll() {
         try {
-            return Files.walk(this.rootLocation, 1)
-                    .filter(path -> !path.equals(this.rootLocation))
-                    .map(this.rootLocation::relativize);
+            return Files.walk(baseLocation, 1)
+                    .filter(path -> !path.equals(baseLocation))
+                    .map(baseLocation::relativize);
         }
         catch (IOException e) {
             throw new StorageException("Failed to read stored files", e);
         }
-
     }
 
     @Override
     public Path load(String filename) {
-        return rootLocation.resolve(filename);
+        return baseLocation.resolve(filename);
     }
 
     @Override
-    public Resource loadAsResource(String filename) {
+    public Resource loadAsResource(String filename, String type) {
+        Path storagePath = resolveLocation(type);
         try {
-            Path file = load(filename);
+            Path file = storagePath.resolve(filename).normalize();
             Resource resource = new UrlResource(file.toUri());
             if (resource.exists() || resource.isReadable()) {
                 return resource;
             }
-            else {
-                throw new StorageFileNotFoundException(
-                        "Could not read file: " + filename);
-
-            }
-        }
-        catch (MalformedURLException e) {
+            throw new StorageFileNotFoundException("Could not read file: " + filename);
+        } catch (MalformedURLException e) {
             throw new StorageFileNotFoundException("Could not read file: " + filename, e);
         }
     }
 
     @Override
     public void deleteAll() {
-        FileSystemUtils.deleteRecursively(rootLocation.toFile());
+        FileSystemUtils.deleteRecursively(baseLocation.toFile());
     }
 
     @Override
     public void init() {
         try {
-            Files.createDirectories(rootLocation);
-        }
-        catch (IOException e) {
+            Files.createDirectories(baseLocation);
+        } catch (IOException e) {
             throw new StorageException("Could not initialize storage", e);
         }
     }
+
     @Override
     public void storeSingle(MultipartFile file, Integer id, Integer order) {
+        Path storagePath = resolveLocation("sale-items");
         if (file.isEmpty()) {
             throw new StorageException("Failed to store empty file for order " + order);
         }
         try {
-            Files.list(rootLocation)
+            Files.list(storagePath)
                     .filter(path -> path.getFileName().toString().startsWith(id + "." + order + "."))
                     .forEach(path -> {
-                        try {
-                            Files.deleteIfExists(path);
-                        } catch (IOException e) {
-                            throw new StorageException("Failed to delete file: " + path, e);
-                        }
+                        try { Files.deleteIfExists(path); }
+                        catch (IOException e) { throw new StorageException("Failed to delete file: " + path, e); }
                     });
+
             String filename = id + "." + order + "." + file.getOriginalFilename();
-            Path destinationFile = rootLocation.resolve(Paths.get(filename)).normalize().toAbsolutePath();
+            Path destinationFile = storagePath.resolve(Paths.get(filename)).normalize().toAbsolutePath();
 
             try (InputStream inputStream = file.getInputStream()) {
                 Files.copy(inputStream, destinationFile, StandardCopyOption.REPLACE_EXISTING);
@@ -215,7 +214,8 @@ public class FileSystemStorageService implements StorageService {
     }
 
     public List<SaleItemImageDTO> loadImagesBySaleItemId(Integer saleItemId) {
-        try (Stream<Path> stream = Files.list(rootLocation)) {
+        Path storagePath = resolveLocation("sale-items");
+        try (Stream<Path> stream = Files.list(storagePath)) {
             return stream
                     .filter(Files::isRegularFile)
                     .map(Path::getFileName)
@@ -236,20 +236,19 @@ public class FileSystemStorageService implements StorageService {
         }
     }
 
-    public Path getStorageLocation() {
-        return this.rootLocation;
+    public Path getStorageLocation(String type) {
+        return resolveLocation(type);
     }
+
     @Override
     public void deleteByItemId(Integer id) {
+        Path storagePath = resolveLocation("sale-items");
         try {
-            Files.list(rootLocation)
+            Files.list(storagePath)
                     .filter(path -> path.getFileName().toString().startsWith(id + "."))
                     .forEach(path -> {
-                        try {
-                            Files.deleteIfExists(path);
-                        } catch (IOException e) {
-                            throw new StorageException("Failed to delete file: " + path, e);
-                        }
+                        try { Files.deleteIfExists(path); }
+                        catch (IOException e) { throw new StorageException("Failed to delete file: " + path, e); }
                     });
         } catch (IOException e) {
             throw new StorageException("Failed to delete files for item ID: " + id, e);
@@ -258,14 +257,16 @@ public class FileSystemStorageService implements StorageService {
 
     @Override
     public void deleteFileByOrder(Integer id, Integer order) {
+        Path storagePath = resolveLocation("sale-items");
         try {
-            Files.list(rootLocation)
+            Files.list(storagePath)
                     .filter(path -> path.getFileName().toString().startsWith(id + "." + order  + "."))
                     .forEach(path -> {
                         try { Files.deleteIfExists(path); }
                         catch (IOException e) { throw new StorageException("Failed to delete file: " + path, e); }
                     });
-            Files.list(rootLocation)
+
+            Files.list(storagePath)
                     .filter(path -> {
                         String[] parts = path.getFileName().toString().split("\\.");
                         return parts.length >= 3
@@ -278,7 +279,7 @@ public class FileSystemStorageService implements StorageService {
                         int currentOrder = Integer.parseInt(parts[1]);
                         String newFileName = id + "." + (currentOrder - 1) + "." + parts[2];
                         try {
-                            Files.move(path, rootLocation.resolve(newFileName), StandardCopyOption.REPLACE_EXISTING);
+                            Files.move(path, storagePath.resolve(newFileName), StandardCopyOption.REPLACE_EXISTING);
                         } catch (IOException e) {
                             throw new StorageException("Failed to reorder file: " + path, e);
                         }
@@ -291,6 +292,8 @@ public class FileSystemStorageService implements StorageService {
 
     @Override
     public void renameFileOrder(Integer id, List<SaleItemImageRequest> imageInfos) {
+        Path storagePath = resolveLocation("sale-items");
+
         Map<Integer, Integer> desired = new LinkedHashMap<>();
         for (SaleItemImageRequest req : imageInfos) {
             String status = req.getStatus() == null ? "" : req.getStatus().trim();
@@ -304,8 +307,9 @@ public class FileSystemStorageService implements StorageService {
             desired.put(targetOrder, sourceOrder);
         }
         if (desired.isEmpty()) return;
+
         Map<Integer, Path> byOrder = new HashMap<>();
-        try (java.util.stream.Stream<Path> stream = Files.list(rootLocation)) {
+        try (java.util.stream.Stream<Path> stream = Files.list(storagePath)) {
             stream.forEach(p -> {
                 String name = p.getFileName().toString();
                 if (!name.startsWith(id + ".")) return;
@@ -319,8 +323,8 @@ public class FileSystemStorageService implements StorageService {
         } catch (IOException e) {
             throw new StorageException("Failed to list storage", e);
         }
-        Map<Path, Path> tempToFinal = new LinkedHashMap<>();
 
+        Map<Path, Path> tempToFinal = new LinkedHashMap<>();
         try {
             for (Map.Entry<Integer, Integer> e : desired.entrySet()) {
                 int targetOrder = e.getKey();
@@ -336,10 +340,10 @@ public class FileSystemStorageService implements StorageService {
                 String[] parts = src.getFileName().toString().split("\\.", 3);
                 String suffix = parts[2];
 
-                Path temp = rootLocation.resolve("tmp-" + UUID.randomUUID() + "." + suffix);
+                Path temp = storagePath.resolve("tmp-" + UUID.randomUUID() + "." + suffix);
                 Files.move(src, temp, StandardCopyOption.REPLACE_EXISTING);
 
-                Path finalTarget = rootLocation.resolve(id + "." + targetOrder + "." + suffix);
+                Path finalTarget = storagePath.resolve(id + "." + targetOrder + "." + suffix);
                 tempToFinal.put(temp, finalTarget);
             }
             for (Map.Entry<Path, Path> e : tempToFinal.entrySet()) {
@@ -349,5 +353,101 @@ public class FileSystemStorageService implements StorageService {
             throw new StorageException("Failed to reorder files for sale item " + id, io);
         }
     }
+
+
+    @Override
+    public void deleteFileByFileName(Integer id, List<String> fileNames) {
+        Path storagePath = resolveLocation("sale-items");
+
+        // เรียงลำดับจาก order มาก -> น้อย
+        List<String> sortedFileNames = fileNames.stream()
+                .sorted((a, b) -> {
+                    int orderA = Integer.parseInt(a.split("\\.")[1]);
+                    int orderB = Integer.parseInt(b.split("\\.")[1]);
+                    return Integer.compare(orderB, orderA);
+                })
+                .toList();
+
+        for (String fileName : sortedFileNames) {
+            deleteSingleFileWithoutShift(id, fileName, storagePath);
+        }
+
+        // หลังจากลบทั้งหมดแล้ว ค่อย shift ไฟล์ใหม่
+        shiftRemainingFiles(id, storagePath);
+    }
+
+    private void deleteSingleFileWithoutShift(Integer id, String fileName, Path storagePath) {
+        if (fileName == null || fileName.isBlank()) {
+            throw new StorageException("Invalid file name for deletion");
+        }
+
+        try {
+            String[] parts = fileName.split("\\.", 3);
+            if (parts.length < 2 || !parts[0].equals(id.toString())) {
+                throw new StorageException("Invalid file name format: " + fileName);
+            }
+
+            Path target = storagePath.resolve(fileName);
+            if (!Files.exists(target)) {
+                // try to match with unknown suffix
+                Optional<Path> match = Files.list(storagePath)
+                        .filter(path -> {
+                            String[] p = path.getFileName().toString().split("\\.", 3);
+                            return p.length >= 2
+                                    && p[0].equals(id.toString())
+                                    && p[1].equals(parts[1]); // order match
+                        })
+                        .findFirst();
+                if (match.isEmpty()) {
+                    throw new StorageException("File not found for: " + fileName);
+                }
+                target = match.get();
+            }
+
+            Files.deleteIfExists(target);
+
+        } catch (IOException e) {
+            throw new StorageException("Failed to delete file: " + fileName, e);
+        }
+    }
+
+    private void shiftRemainingFiles(Integer id, Path storagePath) {
+        try {
+            List<Path> files = Files.list(storagePath)
+                    .filter(path -> {
+                        String[] p = path.getFileName().toString().split("\\.", 3);
+                        return p.length >= 2 && p[0].equals(id.toString());
+                    })
+                    .sorted(Comparator.comparingInt(
+                            p -> Integer.parseInt(p.getFileName().toString().split("\\.", 3)[1])
+                    ))
+                    .toList();
+
+            Map<Path, Path> tempToFinal = new LinkedHashMap<>();
+
+            double newOrder = 1;
+            for (Path path : files) {
+                String[] p = path.getFileName().toString().split("\\.", 3);
+                String suffix = (p.length == 3) ? "." + p[2] : "";
+                Path temp = storagePath.resolve("tmp-" + UUID.randomUUID() + suffix);
+                Files.move(path, temp, StandardCopyOption.REPLACE_EXISTING);
+
+                Path finalTarget = storagePath.resolve(id + "." + newOrder + suffix);
+                tempToFinal.put(temp, finalTarget);
+                newOrder += 1;
+            }
+
+            for (Map.Entry<Path, Path> e : tempToFinal.entrySet()) {
+                Files.move(e.getKey(), e.getValue(), StandardCopyOption.REPLACE_EXISTING);
+            }
+
+        } catch (IOException e) {
+            throw new StorageException("Failed to shift files for ID: " + id, e);
+        }
+    }
+
+
+
+
 
 }

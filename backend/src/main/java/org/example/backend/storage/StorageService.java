@@ -10,13 +10,15 @@ import java.util.stream.Stream;
 
 public interface StorageService {
     void init();
-    void store(List<MultipartFile> files , Integer id);
+    void store(List<MultipartFile> files , Integer id , String type);
     void storeSingle(MultipartFile file, Integer id, Integer order);
     Stream<Path> loadAll();
     Path load(String filename);
-    Resource loadAsResource(String filename);
+    Resource loadAsResource(String filename , String type);
     void deleteAll();
     void deleteByItemId(Integer id);
     void deleteFileByOrder(Integer id, Integer order);
     void renameFileOrder(Integer id, List<SaleItemImageRequest> newOrderList);
+
+    void deleteFileByFileName(Integer id, List<String> fileNames);
 }
