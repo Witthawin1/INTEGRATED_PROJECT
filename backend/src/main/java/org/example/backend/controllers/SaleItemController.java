@@ -18,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -142,50 +143,68 @@ public class SaleItemController {
             @PathVariable Integer id,
             @ModelAttribute SaleItemWithImageInfo dto) {
 
+        // --- Load existing item ---
         SaleItemBase existingItem = saleItemService.getById(id);
         if (existingItem == null) {
             return ResponseEntity.notFound().build();
         }
 
+        // --- Update sale item info ---
         SaleItemBase saleItemBase = modelMapper.map(dto.getSaleItem(), SaleItemBase.class);
         saleItemBase.setId(existingItem.getId());
         saleItemBase.setBrand(brandBaseService.getById(dto.getSaleItem().getBrand().getId()));
         SaleItemBase saved = saleItemService.updateSaleItem(saleItemBase);
 
-        dto.getImageInfos().stream()
+        List<SaleItemImageRequest> requests = dto.getImageInfos();
+
+        requests.stream()
                 .filter(imgReq -> "DELETE".equalsIgnoreCase(imgReq.getStatus()))
-                .sorted((a, b) -> b.getOrder() - a.getOrder())
-                .forEach(imgReq -> fileSystemStorageService.deleteFileByOrder(saved.getId(), imgReq.getOrder()));
+                .forEach(imgReq -> {
+                    if (imgReq.getFileName() != null && !imgReq.getFileName().isBlank()) {
+                        fileSystemStorageService.deleteFileByFileName(saved.getId(), imgReq.getFileName());
+                    } else {
+                        throw new StorageException("DELETE request missing fileName");
+                    }
+                });
 
-        boolean hasMove = dto.getImageInfos().stream()
-                .anyMatch(r -> r.getStatus() != null && r.getStatus().trim().equalsIgnoreCase("MOVE"));
+// --- 2) MOVE (after delete) ---
+        Set<Integer> deleteOrders = requests.stream()
+                .filter(r -> "DELETE".equalsIgnoreCase(r.getStatus()))
+                .map(SaleItemImageRequest::getOrder)
+                .collect(Collectors.toSet());
 
-        if (hasMove) {
-            fileSystemStorageService.renameFileOrder(saved.getId(), dto.getImageInfos());
+        List<SaleItemImageRequest> moveRequests = requests.stream()
+                .filter(r -> "MOVE".equalsIgnoreCase(r.getStatus()) && !deleteOrders.contains(r.getOrder()))
+                .toList();
+
+        if (!moveRequests.isEmpty()) {
+            fileSystemStorageService.renameFileOrder(saved.getId(), moveRequests);
         }
-
-        for (SaleItemImageRequest imgReq : dto.getImageInfos()) {
+        // --- 3) NEW / ONLINE ---
+        for (SaleItemImageRequest imgReq : requests) {
             String status = imgReq.getStatus();
             switch (status.toUpperCase()) {
-                case "DELETE":
-//                    fileSystemStorageService.deleteFileByOrder(saved.getId(), imgReq.getOrder());
-                    break;
                 case "NEW":
                     if (imgReq.getImageFile() != null && !imgReq.getImageFile().isEmpty()) {
                         fileSystemStorageService.storeSingle(imgReq.getImageFile(), saved.getId(), imgReq.getOrder());
                     }
                     break;
-                case "MOVE":
-//                    fileSystemStorageService.renameFileOrder(saved.getId(), dto.getImageInfos());
-                    break;
                 case "ONLINE":
+                    // keep as is
+                    break;
+                case "MOVE":
+                case "DELETE":
+                    // already handled
                     break;
                 default:
                     throw new IllegalArgumentException("Unknown image status: " + status);
             }
         }
+
+        // --- Build response ---
         SaleItemDetailDTO responseDto = modelMapper.map(saved, SaleItemDetailDTO.class);
         responseDto.setBrandName(saved.getBrand().getName());
+
         List<SaleItemImageDTO> imageDtos = fileSystemStorageService
                 .loadImagesBySaleItemId(saved.getId())
                 .stream()
@@ -200,6 +219,9 @@ public class SaleItemController {
         responseDto.setSaleItemImages(imageDtos);
         return ResponseEntity.ok(responseDto);
     }
+
+
+
 
     @DeleteMapping("/v1/sale-items/{id}")
     public ResponseEntity<Void> deleteSaleItem(@PathVariable Integer id) {

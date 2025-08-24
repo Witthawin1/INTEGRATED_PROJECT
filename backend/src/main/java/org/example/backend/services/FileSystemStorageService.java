@@ -260,12 +260,12 @@ public class FileSystemStorageService implements StorageService {
     public void deleteFileByOrder(Integer id, Integer order) {
         try {
             Files.list(rootLocation)
-                    .filter(path -> path.getFileName().toString().startsWith(id + "." + order  + "."))
+                    .filter(path -> path.getFileName().toString().startsWith(id + "." + order + "."))
                     .forEach(path -> {
                         try { Files.deleteIfExists(path); }
                         catch (IOException e) { throw new StorageException("Failed to delete file: " + path, e); }
                     });
-            Files.list(rootLocation)
+            List<Path> toShift = Files.list(rootLocation)
                     .filter(path -> {
                         String[] parts = path.getFileName().toString().split("\\.");
                         return parts.length >= 3
@@ -273,37 +273,127 @@ public class FileSystemStorageService implements StorageService {
                                 && Integer.parseInt(parts[1]) > order;
                     })
                     .sorted(Comparator.comparingInt(p -> Integer.parseInt(p.getFileName().toString().split("\\.")[1])))
-                    .forEach(path -> {
-                        String[] parts = path.getFileName().toString().split("\\.", 3);
-                        int currentOrder = Integer.parseInt(parts[1]);
-                        String newFileName = id + "." + (currentOrder - 1) + "." + parts[2];
-                        try {
-                            Files.move(path, rootLocation.resolve(newFileName), StandardCopyOption.REPLACE_EXISTING);
-                        } catch (IOException e) {
-                            throw new StorageException("Failed to reorder file: " + path, e);
-                        }
-                    });
+                    .toList();
+            Map<Path, Path> tempToFinal = new LinkedHashMap<>();
+            for (Path path : toShift) {
+                String[] parts = path.getFileName().toString().split("\\.", 3);
+                int currentOrder = Integer.parseInt(parts[1]);
+                String suffix = parts[2];
+
+                Path temp = rootLocation.resolve("tmp-" + UUID.randomUUID() + "." + suffix);
+                Files.move(path, temp, StandardCopyOption.REPLACE_EXISTING);
+
+                Path finalTarget = rootLocation.resolve(id + "." + (currentOrder - 1) + "." + suffix);
+                tempToFinal.put(temp, finalTarget);
+            }
+            for (Map.Entry<Path, Path> e : tempToFinal.entrySet()) {
+                Files.move(e.getKey(), e.getValue(), StandardCopyOption.REPLACE_EXISTING);
+            }
 
         } catch (IOException e) {
             throw new StorageException("Failed to delete files for order " + order, e);
         }
     }
 
+    public void deleteFileByFileName(Integer id, String fileName) {
+        if (fileName == null || fileName.isBlank()) {
+            throw new StorageException("Invalid file name for deletion");
+        }
+
+        try {
+            String[] parts = fileName.split("\\.", 3);
+            if (parts.length < 2 || !parts[0].equals(id.toString())) {
+                throw new StorageException("Invalid file name format: " + fileName);
+            }
+
+            int order = Integer.parseInt(parts[1]);
+            String suffix = (parts.length == 3) ? parts[2] : "";
+
+            Path target;
+            if (suffix.isEmpty()) {
+                Optional<Path> match = Files.list(rootLocation)
+                        .filter(path -> {
+                            String[] p = path.getFileName().toString().split("\\.", 3);
+                            return p.length >= 2
+                                    && p[0].equals(id.toString())
+                                    && Integer.parseInt(p[1]) == order;
+                        })
+                        .findFirst();
+
+                if (match.isEmpty()) {
+                    throw new StorageException("File not found for: " + fileName);
+                }
+                target = match.get();
+            } else {
+                target = rootLocation.resolve(fileName);
+            }
+
+            Files.deleteIfExists(target);
+
+            List<Path> toShift = Files.list(rootLocation)
+                    .filter(path -> {
+                        String[] p = path.getFileName().toString().split("\\.", 3);
+                        return p.length >= 2
+                                && p[0].equals(id.toString())
+                                && Integer.parseInt(p[1]) > order;
+                    })
+                    .sorted(Comparator.comparingInt(
+                            p -> Integer.parseInt(p.getFileName().toString().split("\\.", 3)[1])
+                    ))
+                    .toList();
+
+            Map<Path, Path> tempToFinal = new LinkedHashMap<>();
+            for (Path path : toShift) {
+                String[] p = path.getFileName().toString().split("\\.", 3);
+                int currentOrder = Integer.parseInt(p[1]);
+                String fileSuffix = (p.length == 3) ? p[2] : "";
+
+                // temp rename
+                Path temp = rootLocation.resolve("tmp-" + UUID.randomUUID() + (fileSuffix.isEmpty() ? "" : "." + fileSuffix));
+                Files.move(path, temp, StandardCopyOption.REPLACE_EXISTING);
+
+                // final rename (decrement order)
+                Path finalTarget = rootLocation.resolve(
+                        id + "." + (currentOrder - 1) + (fileSuffix.isEmpty() ? "" : "." + fileSuffix)
+                );
+                tempToFinal.put(temp, finalTarget);
+            }
+
+            // Commit renames
+            for (Map.Entry<Path, Path> e : tempToFinal.entrySet()) {
+                Files.move(e.getKey(), e.getValue(), StandardCopyOption.REPLACE_EXISTING);
+            }
+
+        } catch (IOException e) {
+            throw new StorageException("Failed to delete file: " + fileName, e);
+        }
+    }
+
+
+
     @Override
     public void renameFileOrder(Integer id, List<SaleItemImageRequest> imageInfos) {
+        // Step 1: Build mapping of sourceOrder → targetOrder
         Map<Integer, Integer> desired = new LinkedHashMap<>();
         for (SaleItemImageRequest req : imageInfos) {
             String status = req.getStatus() == null ? "" : req.getStatus().trim();
             if (!"MOVE".equalsIgnoreCase(status)) continue;
+
+            // filename must be valid: id.order.suffix
             String[] fnParts = req.getFileName().split("\\.");
             if (fnParts.length < 2) {
                 throw new StorageException("Invalid payload fileName: " + req.getFileName());
             }
+
             int sourceOrder = Integer.parseInt(fnParts[1]);
             int targetOrder = req.getOrder();
-            desired.put(targetOrder, sourceOrder);
+            if (sourceOrder != targetOrder) {
+                desired.put(sourceOrder, targetOrder);
+            }
         }
+
         if (desired.isEmpty()) return;
+
         Map<Integer, Path> byOrder = new HashMap<>();
         try (java.util.stream.Stream<Path> stream = Files.list(rootLocation)) {
             stream.forEach(p -> {
@@ -320,34 +410,41 @@ public class FileSystemStorageService implements StorageService {
             throw new StorageException("Failed to list storage", e);
         }
         Map<Path, Path> tempToFinal = new LinkedHashMap<>();
+        Map<Path, Path> sourceToTemp = new LinkedHashMap<>();
 
         try {
             for (Map.Entry<Integer, Integer> e : desired.entrySet()) {
-                int targetOrder = e.getKey();
-                int sourceOrder = e.getValue();
-
-                if (sourceOrder == targetOrder) continue;
+                int sourceOrder = e.getKey();
+                int targetOrder = e.getValue();
 
                 Path src = byOrder.get(sourceOrder);
                 if (src == null) {
-                    throw new StorageException(
-                            "File not found for id=" + id + " and order=" + sourceOrder);
+                    throw new StorageException("File not found for id=" + id + " and order=" + sourceOrder);
                 }
+
                 String[] parts = src.getFileName().toString().split("\\.", 3);
                 String suffix = parts[2];
 
+                // temp name
                 Path temp = rootLocation.resolve("tmp-" + UUID.randomUUID() + "." + suffix);
                 Files.move(src, temp, StandardCopyOption.REPLACE_EXISTING);
 
+                // final target name
                 Path finalTarget = rootLocation.resolve(id + "." + targetOrder + "." + suffix);
+
+                sourceToTemp.put(src, temp);
                 tempToFinal.put(temp, finalTarget);
             }
+
+            // Step 4: Move all temp files to their final targets
             for (Map.Entry<Path, Path> e : tempToFinal.entrySet()) {
                 Files.move(e.getKey(), e.getValue(), StandardCopyOption.REPLACE_EXISTING);
             }
+
         } catch (IOException io) {
             throw new StorageException("Failed to reorder files for sale item " + id, io);
         }
     }
+
 
 }
