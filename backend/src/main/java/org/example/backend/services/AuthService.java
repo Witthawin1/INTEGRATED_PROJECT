@@ -29,7 +29,7 @@ public class AuthService {
     private final ModelMapper modelMapper;
 
     @Transactional
-    public void register(RegistrationRequestDTO request) {
+    public User register(RegistrationRequestDTO request) {
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new IllegalStateException("Email already in use.");
         }
@@ -63,6 +63,7 @@ public class AuthService {
         tokenRepository.save(verificationToken);
 
         emailService.sendVerificationEmail(user.getEmail() ,"Verify Your Email" ,"mobile e-commerce want to verify your email", tokenString);
+        return user;
     }
 
     public String verifyUser(String token) {

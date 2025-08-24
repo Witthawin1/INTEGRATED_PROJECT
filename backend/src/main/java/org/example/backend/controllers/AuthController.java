@@ -3,10 +3,15 @@ package org.example.backend.controllers;
 
 import lombok.RequiredArgsConstructor;
 import org.example.backend.dtos.RegistrationRequestDTO;
+import org.example.backend.entities.User;
 import org.example.backend.repositories.UserRepository;
 import org.example.backend.services.AuthService;
+import org.example.backend.services.FileSystemStorageService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -15,14 +20,16 @@ public class AuthController {
 
     private final AuthService authService;
 //    private final AuthenticationManager authenticationManager;
-    private final UserRepository userRepository; // ใช้สำหรับ login
+    private final UserRepository userRepository;
+    private final FileSystemStorageService fileSystemStorageService;
 //    private final JwtService jwtService;
 
     @PostMapping("/register")
-    public ResponseEntity<String> register(@RequestBody RegistrationRequestDTO request) {
+    public ResponseEntity<String> register(@RequestParam(value = "file" ,required = false) List<MultipartFile> file, @ModelAttribute RegistrationRequestDTO request) {
         try {
             System.out.println(request.toString());
-            authService.register(request);
+            User user =  authService.register(request);
+            fileSystemStorageService.store(file,user.getId(),"users");
             return ResponseEntity.ok("Registration successful. Please check your email for verification link.");
         } catch (IllegalStateException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
