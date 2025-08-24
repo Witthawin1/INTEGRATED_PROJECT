@@ -55,20 +55,125 @@
         <input id="itbms-bank-name" v-model="form.bankName" placeholder="Bank Name" class="input" />
         <input id="itbms-card-no" v-model="form.nationalId" placeholder="National Card No" class="input" />
 
-        <div class="flex gap-4">
-          <div class="flex flex-col items-center border rounded-lg p-3 w-1/2">
-            <label for="frontUpload" class="mb-2">Front side</label>
-            <input id="itbms-card-photo-front" type="file" @change="handleFile($event, 'front')" />
-          </div>
-          <div class="flex flex-col items-center border rounded-lg p-3 w-1/2">
-            <label for="backUpload" class="mb-2">Back side</label>
-            <input id="itbms-card-photo-back" type="file" @change="handleFile($event, 'back')" />
-          </div>
+        
+<div class="flex gap-6">
+  <div class="flex flex-col items-center border-2 border-dashed border-gray-300 hover:border-blue-500 rounded-xl p-6 w-1/2 bg-gradient-to-br from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 transition-all duration-300 ease-in-out transform hover:scale-105 hover:shadow-lg group cursor-pointer relative overflow-hidden">
+    <!-- Decorative background elements -->
+    <div class="absolute top-2 right-2 w-3 h-3 bg-blue-200 rounded-full opacity-60"></div>
+    <div class="absolute bottom-3 left-3 w-2 h-2 bg-indigo-200 rounded-full opacity-40"></div>
+    
+    <!-- Empty state (shown when no image) -->
+    <div v-show="!frontImagePreview.show" class="flex flex-col items-center">
+      <!-- Upload icon -->
+      <div class="mb-4 p-3 bg-white rounded-full shadow-sm group-hover:shadow-md transition-shadow">
+        <svg class="w-8 h-8 text-blue-500 group-hover:text-blue-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 12l3 3m0 0l3-3m-3 3V9"></path>
+        </svg>
+      </div>
+      
+      <label for="itbms-card-photo-front" class="mb-3 text-lg font-semibold text-gray-700 group-hover:text-blue-700 transition-colors cursor-pointer">
+        📄 Front Side
+      </label>
+      
+      <p class="text-sm text-gray-500 mb-4 text-center px-2">
+        Click to upload or drag & drop your image here
+      </p>
+      
+      <div class="text-xs text-gray-400 bg-white/70 rounded-full px-3 py-1">
+        PNG, JPG up to 5MB
+      </div>
+    </div>
+    
+    <!-- Image preview state (shown when image is selected) -->
+    <div v-show="frontImagePreview.show" class="w-full h-full flex flex-col items-center">
+      <div class="relative group/preview">
+        <img :src="frontImagePreview.src" alt="Front side preview" class="w-32 h-32 object-cover rounded-lg shadow-md mb-3">
+        
+        <!-- Change image overlay -->
+        <div class="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover/preview:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
         </div>
+      </div>
+      
+      <p class="text-sm font-medium text-blue-700 mb-1">Front Side</p>
+      <p class="text-xs text-gray-500 text-center mb-2">{{ frontImagePreview.fileName }}</p>
+      
+      <button type="button" @click="clearImage('front')" class="text-xs text-red-500 hover:text-red-700 underline z-30">
+        Remove image
+      </button>
+    </div>
+    
+    <input 
+      id="itbms-card-photo-front" 
+      type="file" 
+      accept="image/*"
+      @change="handleFile($event, 'front')" 
+      class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+    />
+  </div>
+  
+  <div class="flex flex-col items-center border-2 border-dashed border-gray-300 hover:border-green-500 rounded-xl p-6 w-1/2 bg-gradient-to-br from-green-50 to-emerald-50 hover:from-green-100 hover:to-emerald-100 transition-all duration-300 ease-in-out transform hover:scale-105 hover:shadow-lg group cursor-pointer relative overflow-hidden">
+    <!-- Decorative background elements -->
+    <div class="absolute top-2 right-2 w-3 h-3 bg-green-200 rounded-full opacity-60"></div>
+    <div class="absolute bottom-3 left-3 w-2 h-2 bg-emerald-200 rounded-full opacity-40"></div>
+    
+    <!-- Empty state (shown when no image) -->
+    <div v-show="!backImagePreview.show" class="flex flex-col items-center">
+      <!-- Upload icon -->
+      <div class="mb-4 p-3 bg-white rounded-full shadow-sm group-hover:shadow-md transition-shadow">
+        <svg class="w-8 h-8 text-green-500 group-hover:text-green-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 12l3 3m0 0l3-3m-3 3V9"></path>
+        </svg>
+      </div>
+      
+      <label for="itbms-card-photo-back" class="mb-3 text-lg font-semibold text-gray-700 group-hover:text-green-700 transition-colors cursor-pointer">
+        📄 Back Side
+      </label>
+      
+      <p class="text-sm text-gray-500 mb-4 text-center px-2">
+        Click to upload or drag & drop your image here
+      </p>
+      
+      <div class="text-xs text-gray-400 bg-white/70 rounded-full px-3 py-1">
+        PNG, JPG up to 5MB
+      </div>
+    </div>
+    
+    <!-- Image preview state (shown when image is selected) -->
+    <div v-show="backImagePreview.show" class="w-full h-full flex flex-col items-center">
+      <div class="relative group/preview">
+        <img :src="backImagePreview.src" alt="Back side preview" class="w-32 h-32 object-cover rounded-lg shadow-md mb-3">
+        
+        <!-- Change image overlay -->
+        <div class="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover/preview:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+      </div>
+      
+      <p class="text-sm font-medium text-green-700 mb-1">Back Side</p>
+      <p class="text-xs text-gray-500 text-center mb-2">{{ backImagePreview.fileName }}</p>
+      
+      <button type="button" @click="clearImage('back')" class="text-xs text-red-500 hover:text-red-700 underline z-30">
+        Remove image
+      </button>
+    </div>
+    
+    <input 
+      id="itbms-card-photo-back" 
+      type="file" 
+      accept="image/*"
+      @change="handleFile($event, 'back')" 
+      class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+    />
+  </div>
+</div>
       </div>
 
       <div class="flex justify-between pt-4">
-
         <button type="submit" id="itbms-submit-button" :class="[
           'px-6 py-2 rounded-lg font-semibold transition-all duration-200 ease-in-out',
           isFormValid
@@ -107,6 +212,19 @@ const form = ref({
 
 const accountType = ref("BUYER");
 
+// Image preview states
+const frontImagePreview = ref({
+  show: false,
+  src: "",
+  fileName: ""
+});
+
+const backImagePreview = ref({
+  show: false,
+  src: "",
+  fileName: ""
+});
+
 const lowercasePass = ref(false);
 const uppercasePass = ref(false);
 const numberPass = ref(false);
@@ -144,9 +262,74 @@ const isFormValid = computed(() => {
   return true;
 });
 
-function handleFile(event, type) {
-  if (type === "front") form.value.cardPhotoFront = event.target.files[0];
-  if (type === "back") form.value.cardPhotoBack = event.target.files[0];
+function handleFile(event, side) {
+  const file = event.target.files[0];
+  
+  if (file) {
+    // Validate file size (5MB limit)
+    if (file.size > 5 * 1024 * 1024) {
+      alert('File size must be less than 5MB');
+      return;
+    }
+
+    // Update form data
+    if (side === 'front') {
+      form.value.cardPhotoFront = file;
+    } else {
+      form.value.cardPhotoBack = file;
+    }
+
+    // Create a FileReader to read the image file
+    const reader = new FileReader();
+    
+    reader.onload = function(e) {
+      // Show the image preview
+      showImagePreview(side, e.target.result, file.name);
+    };
+    
+    reader.readAsDataURL(file);
+    
+    console.log(`${side} file selected:`, file);
+  }
+}
+
+function showImagePreview(side, imageSrc, fileName) {
+  if (side === 'front') {
+    frontImagePreview.value = {
+      show: true,
+      src: imageSrc,
+      fileName: fileName
+    };
+  } else {
+    backImagePreview.value = {
+      show: true,
+      src: imageSrc,
+      fileName: fileName
+    };
+  }
+}
+
+function clearImage(side) {
+  const input = document.getElementById(`itbms-card-photo-${side}`);
+  if (input) {
+    input.value = '';
+  }
+
+  if (side === 'front') {
+    form.value.cardPhotoFront = null;
+    frontImagePreview.value = {
+      show: false,
+      src: "",
+      fileName: ""
+    };
+  } else {
+    form.value.cardPhotoBack = null;
+    backImagePreview.value = {
+      show: false,
+      src: "",
+      fileName: ""
+    };
+  }
 }
 
 async function handleSubmit() {
@@ -202,13 +385,15 @@ function handleCancel() {
     cardPhotoBack: null
   };
   accountType.value = "BUYER";
+  
+  frontImagePreview.value = { show: false, src: "", fileName: "" };
+  backImagePreview.value = { show: false, src: "", fileName: "" };
 }
 
 function handleBack() {
   router.back();
 }
 </script>
-
 
 <style scoped>
 .input {
