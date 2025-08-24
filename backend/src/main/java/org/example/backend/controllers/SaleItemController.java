@@ -142,7 +142,6 @@ public class SaleItemController {
     public ResponseEntity<SaleItemDetailDTO> updateSaleItemWithImages(
             @PathVariable Integer id,
             @ModelAttribute SaleItemWithImageInfo dto) {
-
         SaleItemBase existingItem = saleItemService.getById(id);
         if (existingItem == null) {
             return ResponseEntity.notFound().build();
@@ -151,54 +150,34 @@ public class SaleItemController {
         SaleItemBase saleItemBase = modelMapper.map(dto.getSaleItem(), SaleItemBase.class);
         saleItemBase.setId(existingItem.getId());
         saleItemBase.setBrand(brandBaseService.getById(dto.getSaleItem().getBrand().getId()));
+
         SaleItemBase saved = saleItemService.updateSaleItem(saleItemBase);
-
         List<SaleItemImageRequest> requests = dto.getImageInfos();
-        List<String> filesToDelete = requests.stream()
-                .filter(imgReq -> "DELETE".equalsIgnoreCase(imgReq.getStatus()))
-                .map(SaleItemImageRequest::getFileName)
-                .filter(fileName -> fileName != null && !fileName.isBlank())
-                .toList();
-
-        if (!filesToDelete.isEmpty()) {
-            fileSystemStorageService.deleteFileByFileName(saved.getId(), filesToDelete);
+        if (requests != null && !requests.isEmpty()) {
+            fileSystemStorageService.applyImageChanges(saved.getId(), requests);
         }
 
-
-        Set<Integer> deleteOrders = requests.stream()
-                .filter(r -> "DELETE".equalsIgnoreCase(r.getStatus()))
-                .map(SaleItemImageRequest::getOrder)
-                .collect(Collectors.toSet());
-
-        List<SaleItemImageRequest> moveRequests = requests.stream()
-                .filter(r -> "MOVE".equalsIgnoreCase(r.getStatus()) && !deleteOrders.contains(r.getOrder()))
-                .toList();
-
-        if (!moveRequests.isEmpty()) {
-            fileSystemStorageService.renameFileOrder(saved.getId(), moveRequests);
-        }
-
-        // --- 3) NEW / ONLINE ---
         for (SaleItemImageRequest imgReq : requests) {
-            String status = imgReq.getStatus();
-            switch (status.toUpperCase()) {
-
-                case "NEW":
+            String status = imgReq.getStatus() == null ? "" : imgReq.getStatus().trim().toUpperCase();
+            switch (status) {
+                case "NEW" -> {
                     if (imgReq.getImageFile() != null && !imgReq.getImageFile().isEmpty()) {
-                        fileSystemStorageService.storeSingle(imgReq.getImageFile(), saved.getId(), imgReq.getOrder());
+                        fileSystemStorageService.storeSingle(
+                                imgReq.getImageFile(),
+                                saved.getId(),
+                                imgReq.getOrder()
+                        );
                     }
-                    break;
-                case "ONLINE":
-                    break;
-                case "MOVE":
-                case "DELETE":
-                    break;
-                default:
-                    throw new IllegalArgumentException("Unknown image status: " + status);
+                }
+                case "ONLINE", "MOVE", "DELETE" -> {
+                    // do nothing, already handled
+                }
+                default -> throw new IllegalArgumentException("Unknown image status: " + status);
             }
         }
         SaleItemDetailDTO responseDto = modelMapper.map(saved, SaleItemDetailDTO.class);
         responseDto.setBrandName(saved.getBrand().getName());
+
         List<SaleItemImageDTO> imageDtos = fileSystemStorageService
                 .loadImagesBySaleItemId(saved.getId())
                 .stream()

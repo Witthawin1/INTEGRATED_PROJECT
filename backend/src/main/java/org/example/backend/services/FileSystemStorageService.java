@@ -445,6 +445,20 @@ public class FileSystemStorageService implements StorageService {
             throw new StorageException("Failed to shift files for ID: " + id, e);
         }
     }
+    public void applyImageChanges(Integer id, List<SaleItemImageRequest> imageInfos) {
+        Path storagePath = resolveLocation("sale-items");
+        List<String> toDelete = imageInfos.stream()
+                .filter(req -> "DELETE".equalsIgnoreCase(
+                        req.getStatus() == null ? "" : req.getStatus().trim()))
+                .map(SaleItemImageRequest::getFileName)
+                .toList();
+
+        for (String fileName : toDelete) {
+            deleteSingleFileWithoutShift(id, fileName, storagePath);
+        }
+        renameFileOrder(id, imageInfos);
+        shiftRemainingFiles(id, storagePath);
+    }
 
 
 

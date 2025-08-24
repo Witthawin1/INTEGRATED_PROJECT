@@ -21,4 +21,5 @@ public interface StorageService {
     void renameFileOrder(Integer id, List<SaleItemImageRequest> newOrderList);
 
     void deleteFileByFileName(Integer id, List<String> fileNames);
+    void applyImageChanges(Integer id, List<SaleItemImageRequest> imageInfos);
 }
