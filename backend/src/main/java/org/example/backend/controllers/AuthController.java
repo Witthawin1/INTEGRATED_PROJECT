@@ -16,6 +16,9 @@ import java.util.List;
 @RestController
 @RequestMapping("/itb-mshop")
 @RequiredArgsConstructor
+@CrossOrigin(origins = {
+        "http://localhost:5173/"
+})
 public class AuthController {
 
     private final AuthService authService;

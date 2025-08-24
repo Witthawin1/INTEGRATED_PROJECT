@@ -71,6 +71,27 @@ async function deleteSaleItem(id) {
   }
 }
 
+async function register(formData) {
+  try {
+    const response = await fetch(
+      `${import.meta.env.VITE_APP_URL}/register`,
+      {
+        method: "POST",
+        body: formData,
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.text(); // or .json() if backend returns JSON
+  } catch (error) {
+    console.error("Register error:", error);
+    throw error;
+  }
+}
+
 async function fetchSaleItemByCondition(payload) {
   try {
     const params = new URLSearchParams();
@@ -160,4 +181,5 @@ export {
   editSaleItem,
   deleteSaleItem,
   fetchSaleItemByCondition,
+   register
 };
