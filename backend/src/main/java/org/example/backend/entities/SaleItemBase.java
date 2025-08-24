@@ -38,8 +38,7 @@ public class SaleItemBase {
     private String model;
 
     @NotNull
-    @Lob
-    @Column(name = "description", nullable = false)
+    @Column(name = "description", nullable = false, columnDefinition = "TEXT")
     private String description;
 
     @NotNull
@@ -60,8 +59,7 @@ public class SaleItemBase {
     @Column(name = "screenSizeInch", precision = 4, scale = 2)
     private BigDecimal screenSizeInch;
 
-    @Lob
-    @Column(name = "color")
+    @Column(name = "color", columnDefinition = "VARCHAR(255)")
     private String color;
 
     @Column(name = "createdOn", nullable = false, updatable = false, insertable = false)

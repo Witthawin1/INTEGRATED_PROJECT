@@ -61,7 +61,8 @@ public class SaleItemController {
                 request.getPage(),
                 request.getSize(),
                 request.getSortField(),
-                request.getSortDirection()
+                request.getSortDirection(),
+                request.getSearchKeyword()
         );
 
         List<SaleItemDetailDTO> contentDTOs = saleItems.getContent()

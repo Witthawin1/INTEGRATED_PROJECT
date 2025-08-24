@@ -1,8 +1,7 @@
 <template>
   <header class="bg-white sticky top-0 z-50 shadow-md border-b border-gray-200 px-4 py-4">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-      
-      <!-- Logo -->
+
       <router-link
         to="/"
         class="text-2xl font-bold text-gray-800 hover:text-gray-600 transition text-center md:text-left"
@@ -11,26 +10,35 @@
         ITB MSHOP
       </router-link>
 
-      <!-- Right Controls -->
       <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
 
-        <!-- Search Box -->
         <div
           class="flex items-center bg-gray-100 border rounded-full px-3 py-1 w-full sm:w-auto"
           style="border-color: #e2e2e2; background-color: #f5f5f7;"
         >
           <input
             type="text"
+            v-model="searchKeyword"
             placeholder="ค้นหาสินค้า..."
-            class="bg-transparent text-gray-700 outline-none placeholder-gray-400 w-full sm:w-48 md:w-60"
+            class="itbms-search-text bg-transparent text-gray-700 outline-none placeholder-gray-400 w-full sm:w-48 md:w-60"
             style="font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 14px;"
+            @keyup.enter="search"
           />
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-500 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
+          <button
+            v-if="searchKeyword"
+            @click="clearSearch"
+            class="itbms-search-clear-button text-gray-500 hover:text-gray-700 ml-2 focus:outline-none"
+            title="Clear search"
+          >
+            Clear
+          </button>
+          <button @click="search" class="text-gray-500 hover:text-gray-700 ml-2 focus:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
         </div>
 
-        <!-- Cart Button -->
         <button
           class="relative bg-white text-gray-800 border border-gray-300 px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:bg-gray-50 transition w-full sm:w-auto justify-center"
           style="border-color: #e2e2e2; font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 14px;"
@@ -44,7 +52,7 @@
         <!-- Login Button -->
          <router-link to="/register">
         <button
-          class="bg-black text-white px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:opacity-90 transition w-full sm:w-auto justify-center"
+          class="bg-black text-white px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:opacity-90 transition w-full sm:w-auto justify-center itbms-register-button"
           style="font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 14px;"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -59,7 +67,27 @@
   </header>
 </template>
 
-<script setup></script>
+<script setup>
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
+const searchKeyword = ref('');
+
+const search = () => {
+  router.push({
+    name: 'sale-items',
+    query: {
+      searchKeyword: searchKeyword.value
+    }
+  });
+};
+
+const clearSearch = () => {
+  searchKeyword.value = '';
+  search();
+};
+</script>
 
 <style scoped>
 @font-face {

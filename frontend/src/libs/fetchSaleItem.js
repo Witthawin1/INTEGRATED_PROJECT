@@ -114,6 +114,9 @@ async function fetchSaleItemByCondition(payload) {
         params.append("filterStorages", storage.toString());
       });
     }
+    if (payload.searchKeyword) {
+      params.append("searchKeyword", payload.searchKeyword);
+    }
 
     params.append("page", payload.page);
     params.append("size", payload.size);
