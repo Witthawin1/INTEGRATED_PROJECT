@@ -2,7 +2,6 @@
   <div class="bg-gradient-to-br from-indigo-100 via-white to-purple-100 text-black min-h-screen font-[Poppins]">
     <Header />
 
-    <!-- Section Title -->
     <section class="py-12 px-7 text-center">
       <h2
         class="text-5xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-600 drop-shadow-sm">
@@ -13,18 +12,14 @@
       </p>
     </section>
 
-    <!-- Alerts -->
     <Alert v-if="added" :message="'The sale item has been successfully added.'" :state="'success'" />
     <Alert v-if="deleted" :message="'The sale item has been deleted.'" :state="'success'" />
 
-    <!-- Enhanced Controls Bar -->
     <div class="max-w-7xl mx-auto px-6 mb-12">
       <div
         class="bg-white/80 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl border border-white/30 ring-1 ring-gray-200/20 hover:shadow-3xl transition-all duration-700">
         <div class="flex flex-col lg:flex-row justify-between items-center gap-8">
-          <!-- Left section: Add + Filter -->
           <div class="flex items-center gap-6 w-full lg:w-auto flex-wrap">
-            <!-- Add Sale Item -->
             <router-link to="/sale-items/add"
               class="itbms-sale-item-add group bg-gradient-to-r from-blue-600 via-blue-700 to-purple-700 text-white px-6 py-3 rounded-2xl hover:from-blue-700 hover:via-purple-700 hover:to-purple-800 transition-all duration-500 shadow-xl hover:shadow-2xl transform hover:-translate-y-1 hover:scale-105 flex items-center gap-3 whitespace-nowrap font-semibold text-base relative overflow-hidden">
               <div
@@ -37,9 +32,7 @@
               <span class="relative z-10">Add Sale Item</span>
             </router-link>
 
-            <!-- Filters -->
             <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full">
-              <!-- Brand Filter -->
               <div class="relative w-full sm:w-72">
                 <div
                   class="w-full min-h-[48px] flex items-center justify-between px-4 py-2 text-base bg-white/90 backdrop-blur-sm border-2 border-gray-200 rounded-2xl shadow-md hover:shadow-lg cursor-pointer text-gray-700 transition-all">
@@ -63,7 +56,6 @@
                   </button>
                 </div>
 
-                <!-- Dropdown -->
                 <div v-if="showBrandDropdown"
                   class="absolute z-50 mt-2 w-full bg-white border border-gray-200 rounded-2xl shadow-lg max-h-60 overflow-y-auto">
                   <label v-for="(brand, index) in sortedBrands" :key="index"
@@ -75,7 +67,6 @@
                 </div>
               </div>
 
-              <!-- Price Filter -->
               <div class="relative w-full sm:w-72">
                 <div
                   class="w-full min-h-[48px] flex items-center justify-between px-4 py-2 text-base bg-white/90 backdrop-blur-sm border-2 border-gray-200 rounded-2xl shadow-md hover:shadow-lg cursor-pointer text-gray-700 transition-all">
@@ -108,7 +99,6 @@
                   </button>
                 </div>
 
-                <!-- Dropdown -->
                 <div v-if="showPriceDropdown"
                   class="absolute z-50 mt-2 w-full bg-white border border-gray-200 rounded-2xl shadow-lg max-h-60 overflow-y-auto">
                   <label v-for="(price, index) in priceOptions" :key="index"
@@ -132,7 +122,6 @@
                 </div>
               </div>
 
-              <!-- Storage Size Filter -->
               <div class="relative w-full sm:w-72">
                 <div
                   class="w-full min-h-[48px] flex items-center justify-between px-4 py-2 text-base bg-white/90 backdrop-blur-sm border-2 border-gray-200 rounded-2xl shadow-md hover:shadow-lg cursor-pointer text-gray-700 transition-all">
@@ -156,7 +145,6 @@
                   </button>
                 </div>
 
-                <!-- Dropdown -->
                 <div v-if="showStorageDropdown"
                   class="absolute z-50 mt-2 w-full bg-white border border-gray-200 rounded-2xl shadow-lg max-h-60 overflow-y-auto">
                   <label v-for="(storage, index) in storageOptions" :key="index"
@@ -175,7 +163,6 @@
             </button>
           </div>
 
-          <!-- View Toggle Buttons -->
           <div
             class="flex gap-2 w-full lg:w-auto bg-gradient-to-r from-gray-100 to-gray-200 p-2 rounded-2xl shadow-inner">
             <button disabled
@@ -197,7 +184,6 @@
       </div>
     </div>
 
-    <!-- Empty State -->
     <div v-if="saleItems.length === 0" class="text-center py-32">
       <div class="itbms-row max-w-lg mx-auto">
         <div class="relative mb-8">
@@ -230,7 +216,6 @@
       </div>
     </div>
 
-    <!-- Sort Buttons -->
     <main class="max-w-6xl mx-auto px-1 pb-8 flex flex-col gap-4">
       <div v-if="saleItems.length !== 0" class="flex justify-end gap-3 mt-4">
         <button @click="sortOrder = 'default'" class="itbms-brand-none" :class="[
@@ -262,7 +247,6 @@
       </div>
     </main>
 
-    <!-- Product Grid -->
     <main
       class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 px-6 pb-16">
       <div v-for="(product, index) in saleItems" :key="product.id"
@@ -271,7 +255,6 @@
       </div>
     </main>
 
-    <!-- Pagination -->
     <div class="max-w-7xl mx-auto px-6 pb-12">
       <PageBar :currentPage="currentPage" :totalPages="pageResponse.totalPages" :pageSize="Number(pageSize)"
         @update:currentPage="(val) => (currentPage = val)" @update:pageSize="(val) => (pageSize = val)"
@@ -283,7 +266,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onBeforeMount, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Alert from "../components/Alert.vue";
 import Footer from "../components/Footer.vue";
@@ -304,11 +287,8 @@ const alertStore = useAlertStore();
 const imageArray = images;
 
 // PAGE HANDLER
-// current page
-const currentPage = ref(1);
-// pageSize
+const currentPage = ref(0);
 const pageSize = ref(Number(sessionStorage.getItem("pageSize")) || 10);
-//total page
 const pageResponse = ref({ totalPages: 0 });
 
 // ROUTER
@@ -320,7 +300,6 @@ function goToList() {
   router.push("/sale-items/list");
 }
 
-// if go to last page
 const goToLastPage = async () => {
   await fetchData();
   currentPage.value = pageResponse.value.totalPages - 1;
@@ -335,14 +314,14 @@ const deleted = computed(() => alertStore.getModuleAlert('saleItem') === "delete
 const saleItems = ref([]);
 // all brands
 const brands = ref([]);
+// searchKeyword state
+const searchKeyword = ref('');
 
 // ONMOUNTED data on component mount
 onMounted(async () => {
   try {
-    // Load brands
     brands.value = await fetchBrands();
 
-    // Restore saved state
     const savedBrands = sessionStorage.getItem("selectedBrands");
     if (savedBrands) {
       selectedBrands.value = JSON.parse(savedBrands);
@@ -363,10 +342,10 @@ onMounted(async () => {
       selectedStorages.value = JSON.parse(savedStorages);
     }
 
-    // Get initial page from store
-    currentPage.value = pageStore.getPageNumber() || 0;
+    // ⭐ อ่านค่า search keyword จาก URL เมื่อโหลดหน้าครั้งแรก
+    searchKeyword.value = route.query.searchKeyword || '';
 
-    // Fetch initial data with restored state
+    currentPage.value = pageStore.getPageNumber() || 0;
     await fetchData();
   } catch (error) {
     console.error("Error in onMounted:", error);
@@ -374,21 +353,16 @@ onMounted(async () => {
 });
 
 // SORT HANDLER
-// sort brands list
 const sortedBrands = computed(() => {
   return [...brands.value].sort((a, b) => a.name.localeCompare(b.name));
 });
 
-// sort order
 const sortOrder = ref(sessionStorage.getItem("sortOrder") || "default");
 
-// sort direction value
 const sortDirection = computed(() => {
   if (sortOrder.value === "asc") return "ASC";
   if (sortOrder.value === "desc") return "DESC";
-  else {
-    return "default"; 
-  }
+  return "default";
 });
 
 // custom price
@@ -408,14 +382,13 @@ const customPriceLabel = computed(() => {
 const displayedStorages = computed(() => {
   return selectedStorages.value.map(selectedValue => {
     const option = storageOptions.value.find(opt => opt.value === selectedValue);
-    return option ? option.label : selectedValue; // Fallback to raw value if label not found
+    return option ? option.label : selectedValue;
   });
 });
 
-
-// FETCH current data 
+// ⭐ FETCH current data พร้อมส่ง searchKeyword ไปด้วย
 const fetchData = async (resetPage = false) => {
-  if (isLoading.value) return; // Prevent duplicate calls
+  if (isLoading.value) return;
 
   try {
     isLoading.value = true;
@@ -440,13 +413,12 @@ const fetchData = async (resetPage = false) => {
       filterBrands: selectedBrands.value,
       filterPrices: priceRangesPayload,
       filterStorages: selectedStorages.value,
+      searchKeyword: searchKeyword.value, // ⭐ เพิ่ม searchKeyword ใน payload
       page: currentPage.value || 0,
       size: pageSize.value || 10,
       sortField: sortDirection.value === "default" ? "createdOn" : "brand.name",
       sortDirection: sortDirection.value,
     };
-
-
 
     pageStore.setPayLoad(JSON.stringify(payload));
 
@@ -454,26 +426,20 @@ const fetchData = async (resetPage = false) => {
 
     if (response.totalPages > 0 && currentPage.value > response.totalPages) {
       currentPage.value = response.totalPages;
-      // Fetch again with corrected page
       const correctedPayload = { ...payload, page: currentPage.value };
-      const correctedResponse = await fetchSaleItemByCondition(
-        correctedPayload
-      );
+      const correctedResponse = await fetchSaleItemByCondition(correctedPayload);
       saleItems.value = correctedResponse.content || [];
       pageResponse.value.totalPages = correctedResponse.totalPages || 0;
     }
 
     if (response.content.length <= 0 && currentPage.value > pageResponse.value.totalPages - 1) {
-      currentPage.value = pageStore.setPageNumber(
-        pageStore.getPageNumber() - 1
-      );
+      currentPage.value = pageStore.setPageNumber(pageStore.getPageNumber() - 1);
       currentPage.value = pageStore.getPageNumber();
     } else {
       saleItems.value = response.content || [];
       pageResponse.value.totalPages = response.totalPages || 0;
     }
 
-    // Update page store
     pageStore.setPageNumber(currentPage.value);
   } catch (error) {
     console.error("Error fetching data:", error);
@@ -485,37 +451,16 @@ const fetchData = async (resetPage = false) => {
 };
 
 // FILTER EVENT HANDLER
-//BRAND FILTER
-// select brand to filter
 const selectedBrands = ref([]);
-// show brand drop down
 const showBrandDropdown = ref(false);
+function toggleBrandDropdown() { showBrandDropdown.value = !showBrandDropdown.value; }
+function clearAllBrands() { selectedBrands.value = []; }
+function removeBrand(brand) { selectedBrands.value = selectedBrands.value.filter((b) => b !== brand); }
 
-function toggleBrandDropdown() {
-  showBrandDropdown.value = !showBrandDropdown.value;
-}
-
-// clear all filter brand
-function clearAllBrands() {
-  selectedBrands.value = [];
-}
-
-// remove filter brand
-function removeBrand(brand) {
-  selectedBrands.value = selectedBrands.value.filter((b) => b !== brand);
-}
-
-// PRICE FILTER
 const selectedPriceRanges = ref([]);
 const showPriceDropdown = ref(false);
 const customPrice = ref({ min: null, max: null });
-
-// show price drop down
-function togglePriceDropdown() {
-  showPriceDropdown.value = !showPriceDropdown.value;
-}
-
-// Price filter state
+function togglePriceDropdown() { showPriceDropdown.value = !showPriceDropdown.value; }
 const priceOptions = ref([
   { label: "0 - 5,000 Baht", min: 0, max: 5000 },
   { label: "5,001 - 10,000 Baht", min: 5001, max: 10000 },
@@ -524,36 +469,14 @@ const priceOptions = ref([
   { label: "30,001 - 40,000 Baht", min: 30001, max: 40000 },
   { label: "40,001 - 50,000 Baht", min: 40001, max: 50000 },
 ]);
+function clearAllPrices() { selectedPriceRanges.value = []; clearCustomPrice(); }
+function clearCustomPrice() { customPrice.value = { min: null, max: null }; }
+function handleCustomPriceChange() { selectedPriceRanges.value = []; }
+function removePrice(price) { selectedPriceRanges.value = selectedPriceRanges.value.filter((p) => p !== price); }
 
-// clear all filter price
-function clearAllPrices() {
-  selectedPriceRanges.value = [];
-  clearCustomPrice();
-}
-// clear custom price
-function clearCustomPrice() {
-  customPrice.value = { min: null, max: null };
-}
-// handle custom price change
-function handleCustomPriceChange() {
-  selectedPriceRanges.value = [];
-}
-
-// remove filter price
-function removePrice(price) {
-  selectedPriceRanges.value = selectedPriceRanges.value.filter((p) => p !== price);
-}
-
-// STORAGE FILTER
 const selectedStorages = ref([]);
 const showStorageDropdown = ref(false);
-
-// show storage drop down
-function toggleStorageDropdown() {
-  showStorageDropdown.value = !showStorageDropdown.value;
-}
-
-// Storage filter state
+function toggleStorageDropdown() { showStorageDropdown.value = !showStorageDropdown.value; }
 const storageOptions = ref([
   { label: "Not Specified", value: -1 },
   { label: "64Gb", value: 64 },
@@ -562,27 +485,20 @@ const storageOptions = ref([
   { label: "512Gb", value: 512 },
   { label: "1Tb", value: 1024 },
 ]);
+function clearAllStorages() { selectedStorages.value = []; }
+function removeStorage(storage) { selectedStorages.value = selectedStorages.value.filter((s) => s !== storage); }
 
-// clear all filter storage
-function clearAllStorages() {
-  selectedStorages.value = [];
-}
-
-// remove filter storage
-function removeStorage(storage) {
-  selectedStorages.value = selectedStorages.value.filter((s) => s !== storage);
-}
-
+// ⭐ ล้างค่าทั้งหมดรวมถึง searchKeyword
 function clearAllFilters() {
   clearAllBrands();
   clearAllPrices();
   clearAllStorages();
+  searchKeyword.value = ''; // ⭐ ล้างค่า searchKeyword
 }
-
 
 // WATCH FILTER to fetch new data
 watch([selectedBrands, selectedPriceRanges, selectedStorages, customPrice, sortOrder, pageSize], () => {
-  fetchData(true); // true - set to page 1
+  fetchData(true);
 }, { deep: true });
 
 // WATCH PAGE change for fetch new Data
@@ -592,39 +508,25 @@ watch(currentPage, () => {
   }
 });
 
-// check click button to change page ?
 const clickbutton = ref(false);
 const isLoading = ref(false);
-
-// WATCH for fetch new Data
 watch(clickbutton, () => {
   fetchData();
 });
 
 // SAVE TO SESSION STORAGE
-watch(pageSize, (newVal) => {
-  sessionStorage.setItem("pageSize", newVal.toString());
-});
+watch(pageSize, (newVal) => { sessionStorage.setItem("pageSize", newVal.toString()); });
+watch(sortOrder, (newVal) => { sessionStorage.setItem("sortOrder", newVal); });
+watch(selectedBrands, (newVal) => { sessionStorage.setItem("selectedBrands", JSON.stringify(newVal)); });
+watch(selectedPriceRanges, (newVal) => { sessionStorage.setItem("selectedPriceRanges", JSON.stringify(newVal)); });
+watch(selectedStorages, (newVal) => { sessionStorage.setItem("selectedStorages", JSON.stringify(newVal)); });
+watch(customPrice, (newVal) => { sessionStorage.setItem("customPrice", JSON.stringify(newVal)); }, { deep: true });
 
-watch(sortOrder, (newVal) => {
-  sessionStorage.setItem("sortOrder", newVal);
-});
-
-watch(selectedBrands, (newVal) => {
-  sessionStorage.setItem("selectedBrands", JSON.stringify(newVal));
-});
-
-watch(selectedPriceRanges, (newVal) => {
-  sessionStorage.setItem("selectedPriceRanges", JSON.stringify(newVal));
-});
-
-watch(selectedStorages, (newVal) => {
-  sessionStorage.setItem("selectedStorages", JSON.stringify(newVal));
-});
-
-watch(customPrice, (newVal) => {
-  sessionStorage.setItem("customPrice", JSON.stringify(newVal));
-}, { deep: true });
-
-
+// ⭐ เพิ่ม watch เพื่อตรวจจับการเปลี่ยนแปลงของ URL query
+watch(() => route.query.searchKeyword, (newKeyword) => {
+  // เมื่อค่า searchKeyword ใน URL เปลี่ยนแปลง
+  searchKeyword.value = newKeyword || '';
+  currentPage.value = 0; // รีเซ็ตหน้าเป็นหน้าแรก
+  fetchData(); // เรียก fetchData ใหม่
+}, { immediate: true });
 </script>

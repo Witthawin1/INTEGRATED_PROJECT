@@ -143,7 +143,7 @@ public class SaleItemService {
         }
     }
 
-    public Page<SaleItemBase> getByFilters(List<String> brands, List<Integer> storages, Integer priceLower, Integer priceUpper, int page, int size, String sortField, String sortDirection) {
+    public Page<SaleItemBase> getByFilters(List<String> brands, List<Integer> storages, Integer priceLower, Integer priceUpper, int page, int size, String sortField, String sortDirection, String searchKeyword) {
         if (brands != null && brands.isEmpty()) brands = null;
 
         boolean searchNullStorage = false;
@@ -162,7 +162,7 @@ public class SaleItemService {
         Pageable pageable = PageRequest.of(page, size, sort);
 
         // ส่ง flag ตัวใหม่เข้าไปในเมธอดของ repository
-        return saleItemBaseRepository.findByFilters(brands, storages, priceLower, priceUpper, searchNullStorage, storagesFilterIsActive, pageable);
+        return saleItemBaseRepository.findByFilters(brands, storages, priceLower, priceUpper, searchNullStorage, storagesFilterIsActive,searchKeyword,pageable);
     }
 }
 

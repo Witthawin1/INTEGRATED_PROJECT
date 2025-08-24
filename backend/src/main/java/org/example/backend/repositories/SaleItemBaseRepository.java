@@ -29,6 +29,9 @@ public interface SaleItemBaseRepository extends JpaRepository<SaleItemBase, Inte
           )
       AND (:priceLower IS NULL OR s.price >= :priceLower)
       AND (:priceUpper IS NULL OR s.price <= :priceUpper)
+      AND (:searchKeyword IS NULL OR LOWER(s.description) LIKE LOWER(CONCAT('%', :searchKeyword, '%'))
+            OR LOWER(s.model) LIKE LOWER(CONCAT('%', :searchKeyword, '%'))
+            OR LOWER(s.color) LIKE LOWER(CONCAT('%', :searchKeyword, '%')))
     """)
     Page<SaleItemBase> findByFilters(
             @Param("brands") List<String> brands,
@@ -36,7 +39,8 @@ public interface SaleItemBaseRepository extends JpaRepository<SaleItemBase, Inte
             @Param("priceLower") Integer priceLower,
             @Param("priceUpper") Integer priceUpper,
             @Param("searchNullStorage") Boolean searchNullStorage,
-            @Param("storagesFilterIsActive") Boolean storagesFilterIsActive, // เพิ่ม Parameter นี้
+            @Param("storagesFilterIsActive") Boolean storagesFilterIsActive,
+            @Param("searchKeyword") String searchKeyword, // เพิ่ม Parameter สำหรับ keyword
             Pageable pageable
     );
 }
