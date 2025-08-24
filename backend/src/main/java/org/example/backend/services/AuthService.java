@@ -72,7 +72,7 @@ public class AuthService {
 
         if (verificationToken.getExpiryDate().isBefore(LocalDateTime.now())) {
             tokenRepository.delete(verificationToken);
-            throw new IllegalStateException("Verification link has expired. Please request a new one.");
+            throw new IllegalStateException("An error occured, or the verification link has expired. Please request a new verification email.");
         }
 
         User user = verificationToken.getUser();

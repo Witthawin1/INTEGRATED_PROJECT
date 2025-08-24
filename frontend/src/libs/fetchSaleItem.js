@@ -181,5 +181,5 @@ export {
   editSaleItem,
   deleteSaleItem,
   fetchSaleItemByCondition,
-   register
+  register
 };

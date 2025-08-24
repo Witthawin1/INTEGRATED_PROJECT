@@ -47,7 +47,8 @@ public class AuthController {
             String message = authService.verifyUser(token);
             return ResponseEntity.ok(message);
         } catch (IllegalStateException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body("An error occured, or the verification" +
+                    "link has expired. Please request a new verification email.");
         }
     }
 
