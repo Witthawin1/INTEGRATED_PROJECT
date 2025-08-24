@@ -74,7 +74,7 @@ async function deleteSaleItem(id) {
 async function register(formData) {
   try {
     const response = await fetch(
-      `${import.meta.env.VITE_APP_URL}/register`,
+      `${import.meta.env.VITE_APP_URL}/registers`,
       {
         method: "POST",
         body: formData,

@@ -27,7 +27,7 @@ public class AuthController {
     private final FileSystemStorageService fileSystemStorageService;
 //    private final JwtService jwtService;
 
-    @PostMapping("/v1/register")
+    @PostMapping("/v1/registers")
     public ResponseEntity<String> register(@RequestParam(value = "files" ,required = false) List<MultipartFile> files, @ModelAttribute RegistrationRequestDTO request) {
         try {
             System.out.println(request.toString());
