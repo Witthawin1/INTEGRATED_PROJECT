@@ -14,7 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/itb-mshop")
 @RequiredArgsConstructor
 public class AuthController {
 
@@ -24,7 +24,7 @@ public class AuthController {
     private final FileSystemStorageService fileSystemStorageService;
 //    private final JwtService jwtService;
 
-    @PostMapping("/register")
+    @PostMapping("/v1/register")
     public ResponseEntity<String> register(@RequestParam(value = "files" ,required = false) List<MultipartFile> files, @ModelAttribute RegistrationRequestDTO request) {
         try {
             System.out.println(request.toString());
@@ -36,7 +36,7 @@ public class AuthController {
         }
     }
 
-    @GetMapping("/verify-email")
+    @GetMapping("/v1/verify-email")
     public ResponseEntity<String> verifyEmail(@RequestParam("token") String token) {
         try {
             String message = authService.verifyUser(token);

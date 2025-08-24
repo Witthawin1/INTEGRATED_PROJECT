@@ -16,12 +16,13 @@ public class EmailService {
     }
 
     public void sendVerificationEmail(String toEmail, String subject , String message , String token) {
-        String verificationUrl = "http://localhost:3000/verify-email?token=" + token;
+        String verificationUrl = "http://localhost:8080/itb-mshop/v1/verify-email?token=" + token;
 
         SimpleMailMessage email = new SimpleMailMessage();
         email.setTo(toEmail);
         email.setSubject(subject);
         email.setText(message);
+        email.setText(verificationUrl);
         mailSender.send(email);
     }
 }
