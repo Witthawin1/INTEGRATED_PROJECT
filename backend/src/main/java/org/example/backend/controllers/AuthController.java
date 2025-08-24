@@ -25,11 +25,11 @@ public class AuthController {
 //    private final JwtService jwtService;
 
     @PostMapping("/register")
-    public ResponseEntity<String> register(@RequestParam(value = "file" ,required = false) List<MultipartFile> file, @ModelAttribute RegistrationRequestDTO request) {
+    public ResponseEntity<String> register(@RequestParam(value = "files" ,required = false) List<MultipartFile> files, @ModelAttribute RegistrationRequestDTO request) {
         try {
             System.out.println(request.toString());
             User user =  authService.register(request);
-            fileSystemStorageService.store(file,user.getId(),"users");
+            fileSystemStorageService.store(files,user.getId(),"users");
             return ResponseEntity.ok("Registration successful. Please check your email for verification link.");
         } catch (IllegalStateException e) {
             return ResponseEntity.badRequest().body(e.getMessage());

@@ -1,5 +1,6 @@
 package org.example.backend.controllers;
 
+import jakarta.validation.Valid;
 import org.example.backend.dtos.*;
 import org.example.backend.entities.SaleItemBase;
 import org.example.backend.exceptions.StorageException;
@@ -107,7 +108,7 @@ public class SaleItemController {
     @PostMapping("/v2/sale-items")
     public ResponseEntity<SaleItemDetailDTO> createSaleItem(
             @RequestParam(value = "files", required = false)  List<MultipartFile> files,
-            @ModelAttribute SaleItemCreateDTO dto) {
+            @Valid @ModelAttribute SaleItemCreateDTO dto) {
 
         SaleItemBase saleItemBase = modelMapper.map(dto, SaleItemBase.class);
         saleItemBase.setBrand(brandBaseService.getById(dto.getBrand().getId()));

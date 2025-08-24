@@ -1,9 +1,6 @@
 package org.example.backend.dtos;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -28,6 +25,8 @@ public class RegistrationRequestDTO {
 
     @NotBlank
     @Size(min = 8, max = 100)
+    @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%^&+=!]).*$",
+            message = "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character.")
     private String password;
 
     @NotBlank
