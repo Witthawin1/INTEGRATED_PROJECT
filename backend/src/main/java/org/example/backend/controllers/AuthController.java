@@ -29,7 +29,9 @@ public class AuthController {
         try {
             System.out.println(request.toString());
             User user =  authService.register(request);
-            fileSystemStorageService.store(files,user.getId(),"users");
+            if (files != null) {
+                fileSystemStorageService.store(files,user.getId(),"users");
+            }
             return ResponseEntity.ok("Registration successful. Please check your email for verification link.");
         } catch (IllegalStateException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
