@@ -31,7 +31,8 @@ public interface SaleItemBaseRepository extends JpaRepository<SaleItemBase, Inte
       AND (:priceUpper IS NULL OR s.price <= :priceUpper)
       AND (:searchKeyword IS NULL OR LOWER(s.description) LIKE LOWER(CONCAT('%', :searchKeyword, '%'))
             OR LOWER(s.model) LIKE LOWER(CONCAT('%', :searchKeyword, '%'))
-            OR LOWER(s.color) LIKE LOWER(CONCAT('%', :searchKeyword, '%')))
+            OR LOWER(s.color) LIKE LOWER(CONCAT('%', :searchKeyword, '%'))
+            OR LOWER(b.name) LIKE LOWER(CONCAT('%', :searchKeyword, '%')) )
     """)
     Page<SaleItemBase> findByFilters(
             @Param("brands") List<String> brands,
