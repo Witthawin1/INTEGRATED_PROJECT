@@ -10,6 +10,8 @@ import SaleItemList from "../views/SaleItemList.vue";
 import AddBrand from "../views/AddBrand.vue";
 import Modal from "@/components/Modal.vue";
 import LoginRegister from "@/views/LoginRegister.vue";
+import AlertRegister from "@/views/Loading.vue";
+import Loading from "@/views/Loading.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -69,6 +71,10 @@ const router = createRouter({
       path: '/register',
       name: 'register',
       component: LoginRegister
+    },{
+      path: '/verify-email',
+      name : 'Loading',
+      component : Loading
     }
   ],
 });

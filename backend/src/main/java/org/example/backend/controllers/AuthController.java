@@ -16,7 +16,6 @@ import java.util.Arrays;
 import java.util.List;
 
 @RestController
-@RequestMapping("/itb-mshop")
 @RequiredArgsConstructor
 @CrossOrigin(origins = {
         "http://localhost:5173/"
@@ -29,7 +28,7 @@ public class AuthController {
     private final FileSystemStorageService fileSystemStorageService;
 //    private final JwtService jwtService;
 
-    @PostMapping("/v1/registers")
+    @PostMapping("/itb-mshop/v1/registers")
     public ResponseEntity<?> register(
             @RequestParam(value = "idCardImageFront" ,required = false) MultipartFile fileCardImageFront,
             @RequestParam(value = "idCardImageBack" ,required = false) MultipartFile fileCardImageBack,
@@ -47,7 +46,7 @@ public class AuthController {
         }
     }
 
-    @GetMapping("/v1/verify-email")
+    @GetMapping("/v2/users/verify-email")
     public ResponseEntity<String> verifyEmail(@RequestParam("token") String token) {
         try {
             String message = authService.verifyUser(token);

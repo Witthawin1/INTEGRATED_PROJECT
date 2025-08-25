@@ -14,7 +14,9 @@
 
     <Alert v-if="added" :message="'The sale item has been successfully added.'" :state="'success'" />
     <Alert v-if="deleted" :message="'The sale item has been deleted.'" :state="'success'" />
-    <Alert v-if="register" :message="'The user account has been successfully registered'" :state="'success'" />
+    <Alert v-if="register" :message="'The user account has been successfully registered.'" :state="'success'" />
+    <Alert v-if="activate" :message="'Your account has been successfully activated.'" :state="'success'" />
+    <Alert v-if="failActivate" :message="'Your account has been failed activated.'" :state="'error'" />
 
     <div class="max-w-7xl mx-auto px-6 mb-12">
       <div
@@ -311,8 +313,8 @@ const goToLastPage = async () => {
 const added = computed(() => alertStore.getModuleAlert('saleItem') === "created");
 const deleted = computed(() => alertStore.getModuleAlert('saleItem') === "deleted");
 const register = computed(() => alertStore.getModuleAlert('users') === "register");
-
-// saleItems in this page
+const activate = computed(() => alertStore.getModuleAlert('users') === "activate");
+const failActivate = computed(() => alertStore.getModuleAlert('users') === "fail-activate");
 const saleItems = ref([]);
 // all brands
 const brands = ref([]);
