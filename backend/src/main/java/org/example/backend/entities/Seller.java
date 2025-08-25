@@ -24,12 +24,12 @@ public class Seller {
     @Size(max = 15)
     @NotNull
     @Column(name = "mobile_number", nullable = false, length = 15)
-    private String mobileNumber;
+    private String phoneNumber;
 
     @Size(max = 15)
     @NotNull
     @Column(name = "bank_account_number", nullable = false, length = 15)
-    private String bankAccountNumber;
+    private String bankAccount;
 
     @Size(max = 20)
     @NotNull
@@ -39,6 +39,6 @@ public class Seller {
     @Size(max = 20)
     @NotNull
     @Column(name = "national_id", nullable = false, length = 20)
-    private String nationalId;
+    private String idCardNumber;
 
 }

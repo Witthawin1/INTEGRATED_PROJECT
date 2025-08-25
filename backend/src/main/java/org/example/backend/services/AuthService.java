@@ -2,6 +2,7 @@ package org.example.backend.services;
 
 import lombok.RequiredArgsConstructor;
 import org.example.backend.dtos.RegistrationRequestDTO;
+import org.example.backend.dtos.UserResponseDto;
 import org.example.backend.entities.Buyer;
 import org.example.backend.entities.Seller;
 import org.example.backend.entities.User;
@@ -29,7 +30,7 @@ public class AuthService {
     private final ModelMapper modelMapper;
 
     @Transactional
-    public User register(RegistrationRequestDTO request) {
+    public UserResponseDto register(RegistrationRequestDTO request) {
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new IllegalStateException("Email already in use.");
         }
@@ -37,24 +38,24 @@ public class AuthService {
         User user = new User();
         user.setNickname(request.getNickname());
         user.setEmail(request.getEmail());
-        user.setFullname(request.getFullname());
+        user.setFullName(request.getFullName());
         user.setPassword(request.getPassword());
         System.out.println(user.toString());
         System.out.println(user.getStatus());
-        userRepository.save(user);
+        UserResponseDto userResponseDto = modelMapper.map(userRepository.save(user), UserResponseDto.class);
 
-        if (request.getAccountType() == RegistrationRequestDTO.AccountType.BUYER){
+        if (request.getUserType() == RegistrationRequestDTO.AccountType.BUYER){
             Buyer buyer = new Buyer();
             buyer.setUser(user);
             buyerRepository.save(buyer);
         }
-        if (request.getAccountType() == RegistrationRequestDTO.AccountType.SELLER){
+        if (request.getUserType() == RegistrationRequestDTO.AccountType.SELLER){
             Seller seller = new Seller();
             seller.setUser(user);
-            seller.setMobileNumber(request.getMobileNumber());
-            seller.setBankAccountNumber(request.getBankAccountNumber());
+            seller.setPhoneNumber(request.getMobileNumber());
+            seller.setBankAccount(request.getBankAccount());
             seller.setBankName(request.getBankName());
-            seller.setNationalId(request.getNationalId());
+            seller.setIdCardNumber(request.getIdCardNumber());
             sellerRepository.save(seller);
         }
         System.out.println("User created");
@@ -63,7 +64,8 @@ public class AuthService {
         tokenRepository.save(verificationToken);
 
         emailService.sendVerificationEmail(user.getEmail() ,"Verify Your Email" ,"mobile e-commerce want to verify your email", tokenString);
-        return user;
+
+        return userResponseDto;
     }
 
     public String verifyUser(String token) {

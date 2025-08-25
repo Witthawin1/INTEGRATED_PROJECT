@@ -337,23 +337,23 @@ async function handleSubmit() {
 
   const formData = new FormData();
 
-  formData.append("accountType", accountType.value);
+  formData.append("userType", accountType.value);
   formData.append("nickname", form.value.nickname);
   formData.append("email", form.value.email);
   formData.append("password", form.value.password);
-  formData.append("fullname", form.value.fullname);
+  formData.append("fullName", form.value.fullname);
   formData.append("mobileNumber", form.value.mobileNumber);
 
   if (accountType.value === "SELLER") {
-    formData.append("bankAccountNumber", form.value.bankAccountNo);
+    formData.append("bankAccount", form.value.bankAccountNo);
     formData.append("bankName", form.value.bankName);
-    formData.append("nationalId", form.value.nationalId);
+    formData.append("idCardNumber", form.value.nationalId);
 
     if (form.value.cardPhotoFront) {
-      formData.append("files", form.value.cardPhotoFront);
+      formData.append("idCardImageFront", form.value.cardPhotoFront);
     }
     if (form.value.cardPhotoBack) {
-      formData.append("files", form.value.cardPhotoBack);
+      formData.append("idCardImageBack", form.value.cardPhotoBack);
     }
   }
 
@@ -364,7 +364,7 @@ async function handleSubmit() {
     if (accountType.value === "BUYER") {
       router.push({ name: "sale-items" });
     } else if (accountType.value === "SELLER") {
-      router.push({ name: "SaleItemList" });
+      router.push({ name: "sale-items" });
     }
   } catch (e) {
     console.error("Registration failed:", e);

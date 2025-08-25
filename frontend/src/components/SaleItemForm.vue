@@ -466,7 +466,7 @@ watch(
     form.value = { ...newForm, saleItemImages: [...fileList.value] };
     console.log(form.value);
 
-    // originData.value = { ...newForm, saleItemImages : [...fileList.value] };
+    originData.value = { ...newForm, saleItemImages : [...fileList.value] };
   }
 );
 
@@ -954,6 +954,8 @@ const isFormModified = computed(() => {
     }
   }
 
+  console.log(currentImageInfo);
+  
   console.log(formFieldsModified);
   console.log(imagesModified);
 

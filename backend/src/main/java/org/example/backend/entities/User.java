@@ -43,7 +43,7 @@ public class User {
     @Size(max = 40)
     @NotNull
     @Column(name = "fullname", nullable = false, length = 40)
-    private String fullname;
+    private String fullName;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status")

@@ -3,6 +3,7 @@ package org.example.backend.controllers;
 
 import lombok.RequiredArgsConstructor;
 import org.example.backend.dtos.RegistrationRequestDTO;
+import org.example.backend.dtos.UserResponseDto;
 import org.example.backend.entities.User;
 import org.example.backend.repositories.UserRepository;
 import org.example.backend.services.AuthService;
@@ -11,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Arrays;
 import java.util.List;
 
 @RestController
@@ -28,14 +30,18 @@ public class AuthController {
 //    private final JwtService jwtService;
 
     @PostMapping("/v1/registers")
-    public ResponseEntity<String> register(@RequestParam(value = "files" ,required = false) List<MultipartFile> files, @ModelAttribute RegistrationRequestDTO request) {
+    public ResponseEntity<?> register(
+            @RequestParam(value = "idCardImageFront" ,required = false) MultipartFile fileCardImageFront,
+            @RequestParam(value = "idCardImageBack" ,required = false) MultipartFile fileCardImageBack,
+            @ModelAttribute RegistrationRequestDTO request) {
+        List<MultipartFile> files = Arrays.asList(fileCardImageFront, fileCardImageBack);
         try {
             System.out.println(request.toString());
-            User user =  authService.register(request);
-            if (files != null) {
-                fileSystemStorageService.store(files,user.getId(),"users");
+            UserResponseDto dto =  authService.register(request);
+            if (fileCardImageFront != null && fileCardImageBack != null) {
+                fileSystemStorageService.store(files,dto.getId(),"users");
             }
-            return ResponseEntity.ok("Registration successful. Please check your email for verification link.");
+            return ResponseEntity.ok().body(dto);
         } catch (IllegalStateException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

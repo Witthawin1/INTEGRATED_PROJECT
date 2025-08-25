@@ -12,7 +12,7 @@ public class RegistrationRequestDTO {
     public enum AccountType { BUYER, SELLER }
 
     @NotNull
-    private AccountType accountType;
+    private AccountType userType;
 
     @NotBlank
     @Size(max = 20)
@@ -31,11 +31,11 @@ public class RegistrationRequestDTO {
 
     @NotBlank
     @Size(min = 4, max = 40)
-    private String fullname;
+    private String fullName;
 
     private String mobileNumber;
-    private String bankAccountNumber;
+    private String bankAccount;
     private String bankName;
-    private String nationalId;
+    private String idCardNumber;
 }
 
