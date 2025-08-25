@@ -57,11 +57,12 @@
       <input id="itbms-fullname" @blur="trim('fullname')" v-model="form.fullname" placeholder="Fullname" class="input" 
       :ref="(el) => (inputRefs[3] = el)"
       @keydown.enter.prevent="handleEnter(3)"/>
-      <input id="itbms-mobile" @blur="trim('mobileNumber')" v-model="form.mobileNumber" placeholder="Mobile Number" class="input" 
-      :ref="(el) => (inputRefs[4] = el)"
-      @keydown.enter.prevent="handleEnter(4)"/>
+
 
       <div v-if="accountType === 'SELLER'" class="space-y-3">
+        <input id="itbms-mobile" @blur="trim('mobileNumber')" v-model="form.mobileNumber" placeholder="Mobile Number" class="input" 
+      :ref="(el) => (inputRefs[4] = el)"
+      @keydown.enter.prevent="handleEnter(4)"/>
         <input id="itbms-bank-account-no" @blur="trim('bankAccountNo')" v-model="form.bankAccountNo" placeholder="Bank Account No" class="input" 
         :ref="(el) => (inputRefs[5] = el)"
       @keydown.enter.prevent="handleEnter(5)"/>
@@ -296,8 +297,8 @@ function handleFile(event, side) {
   
   if (file) {
     // Validate file size (5MB limit)
-    if (file.size > 5 * 1024 * 1024) {
-      alert('File size must be less than 5MB');
+    if (file.size > 2 * 1024 * 1024) {
+      alert('File size must be less than 2MB');
       return;
     }
 
