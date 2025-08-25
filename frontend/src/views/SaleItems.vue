@@ -344,8 +344,7 @@ onMounted(async () => {
       selectedStorages.value = JSON.parse(savedStorages);
     }
 
-    // ⭐ อ่านค่า search keyword จาก URL เมื่อโหลดหน้าครั้งแรก
-    searchKeyword.value = route.query.searchKeyword || '';
+    searchKeyword.value = sessionStorage.getItem("searchKeyword") || '';
 
     currentPage.value = pageStore.getPageNumber() || 0;
     await fetchData();
@@ -539,6 +538,7 @@ watch(() => route.query.searchKeyword, (newKeyword) => {
   currentPage.value = 0; // รีเซ็ตหน้าเป็นหน้าแรก
   fetchData(); // เรียก fetchData ใหม่
 }, { immediate: true });
+
 
 function closeAllDropdowns(event) {
   // ตรวจสอบว่าคลิกที่ Element ที่ไม่ใช่ dropdown หรือปุ่ม filter

@@ -68,20 +68,23 @@
 </template>
 
 <script setup>
-import { ref , onMounted, watch} from 'vue';
-import { useRouter , useRoute} from 'vue-router';
+import { ref, onMounted, watch } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 
 const router = useRouter();
-const route = useRoute()
+const route = useRoute();
 const searchKeyword = ref('');
-
+const SESSION_STORAGE_KEY = 'searchKeyword';
 
 onMounted(() => {
-  searchKeyword.value = route.query.searchKeyword || '';
+  const storedKeyword = sessionStorage.getItem(SESSION_STORAGE_KEY);
+  if (storedKeyword) {
+    searchKeyword.value = storedKeyword;
+  }
 });
 
-watch(() => route.query.searchKeyword, (newKeyword) => {
-  searchKeyword.value = newKeyword || '';
+watch(searchKeyword, (newKeyword) => {
+  sessionStorage.setItem(SESSION_STORAGE_KEY, newKeyword);
 });
 
 const search = () => {
@@ -95,6 +98,8 @@ const search = () => {
 
 const clearSearch = () => {
   searchKeyword.value = '';
+
+  sessionStorage.removeItem(SESSION_STORAGE_KEY);
   search();
 };
 </script>
