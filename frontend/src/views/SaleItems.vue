@@ -344,10 +344,20 @@ onMounted(async () => {
       selectedStorages.value = JSON.parse(savedStorages);
     }
 
-    searchKeyword.value = sessionStorage.getItem("searchKeyword") || '';
+    const savedSearchKeyword = sessionStorage.getItem("searchKeyword");
+    if (savedSearchKeyword) {
+      searchKeyword.value = savedSearchKeyword;
+    }
 
     currentPage.value = pageStore.getPageNumber() || 0;
     await fetchData();
+
+    window.addEventListener("searchUpdated", () => {
+      const latestKeyword = sessionStorage.getItem("searchKeyword") || '';
+      searchKeyword.value = latestKeyword;
+      currentPage.value = 0;
+      fetchData(true);
+    });
 
     document.addEventListener('click', closeAllDropdowns);
 
@@ -532,12 +542,12 @@ watch(selectedStorages, (newVal) => { sessionStorage.setItem("selectedStorages",
 watch(customPrice, (newVal) => { sessionStorage.setItem("customPrice", JSON.stringify(newVal)); }, { deep: true });
 
 // ⭐ เพิ่ม watch เพื่อตรวจจับการเปลี่ยนแปลงของ URL query
-watch(() => route.query.searchKeyword, (newKeyword) => {
-  // เมื่อค่า searchKeyword ใน URL เปลี่ยนแปลง
-  searchKeyword.value = newKeyword || '';
-  currentPage.value = 0; // รีเซ็ตหน้าเป็นหน้าแรก
-  fetchData(); // เรียก fetchData ใหม่
-}, { immediate: true });
+// watch(() => route.query.searchKeyword, (newKeyword) => {
+//   // เมื่อค่า searchKeyword ใน URL เปลี่ยนแปลง
+//   searchKeyword.value = newKeyword || '';
+//   currentPage.value = 0; // รีเซ็ตหน้าเป็นหน้าแรก
+//   fetchData(); // เรียก fetchData ใหม่
+// }, { immediate: true });
 
 
 function closeAllDropdowns(event) {

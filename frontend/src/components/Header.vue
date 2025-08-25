@@ -19,7 +19,7 @@
           <input
             type="text"
             v-model="searchKeyword"
-            placeholder="Serach..."
+            placeholder="Search..."
             class="itbms-search-text bg-transparent text-gray-700 outline-none placeholder-gray-400 w-full sm:w-48 md:w-60"
             style="font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 14px;"
             @keyup.enter="search"
@@ -50,18 +50,17 @@
         </button>
 
         <!-- Login Button -->
-         <router-link to="/register">
-        <button
-          class="bg-black text-white px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:opacity-90 transition w-full sm:w-auto justify-center itbms-register-button"
-          style="font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 14px;"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-          </svg>
-          Sign In
-        </button>
+        <router-link to="/register">
+          <button
+            class="bg-black text-white px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:opacity-90 transition w-full sm:w-auto justify-center itbms-register-button"
+            style="font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 14px;"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            Sign In
+          </button>
         </router-link>
-
       </div>
     </div>
   </header>
@@ -69,10 +68,9 @@
 
 <script setup>
 import { ref, onMounted, watch } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { useRouter } from 'vue-router';
 
 const router = useRouter();
-const route = useRoute();
 const searchKeyword = ref('');
 const SESSION_STORAGE_KEY = 'searchKeyword';
 
@@ -88,21 +86,29 @@ watch(searchKeyword, (newKeyword) => {
 });
 
 const search = () => {
-  router.push({
-    name: 'sale-items',
-    query: {
-      searchKeyword: searchKeyword.value
-    }
-  });
+  // Save to session
+  sessionStorage.setItem(SESSION_STORAGE_KEY, searchKeyword.value || "");
+
+  // Go to sale-items page (no query param)
+  if (router.currentRoute.value.name !== 'sale-items') {
+    router.push({ name: 'sale-items' });
+  }else {
+    window.dispatchEvent(new Event("searchUpdated"));
+  }
 };
 
 const clearSearch = () => {
   searchKeyword.value = '';
-
   sessionStorage.removeItem(SESSION_STORAGE_KEY);
-  search();
+
+  if (router.currentRoute.value.name !== 'sale-items') {
+    router.push({ name: 'sale-items' });
+  } else {
+    search();
+  }
 };
 </script>
+
 
 <style scoped>
 @font-face {
