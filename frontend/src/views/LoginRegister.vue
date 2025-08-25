@@ -24,10 +24,10 @@
 
     <form @submit.prevent="handleSubmit" class="space-y-4">
 
-      <input id="itbms-nickname" v-model="form.nickname" placeholder="Nickname" class="input" />
-      <input id="itbms-email" v-model="form.email" type="email" placeholder="Email" class="input" />
+      <input id="itbms-nickname" @blur="trim('nickname')" v-model="form.nickname" placeholder="Nickname" class="input" />
+      <input id="itbms-email" v-model.trim="form.email" type="email" placeholder="Email" class="input" />
 
-      <input id="itbms-password" v-model="form.password" type="password" placeholder="Password" class="input" />
+      <input id="itbms-password" @blur="trim('password')" v-model="form.password" type="password" placeholder="Password" class="input" />
 
       <div class="text-red-400 italic" v-if="form.password && !passwordPass">
         <span :class="{ 'text-red-500': !lowercasePass, 'text-green-500': lowercasePass }">
@@ -47,13 +47,13 @@
         </span>
       </div>
 
-      <input id="itbms-fullname" v-model="form.fullname" placeholder="Fullname" class="input" />
-      <input id="itbms-mobile" v-model="form.mobileNumber" placeholder="Mobile Number" class="input" />
+      <input id="itbms-fullname" @blur="trim('fullname')" v-model="form.fullname" placeholder="Fullname" class="input" />
+      <input id="itbms-mobile" @blur="trim('mobileNumber')" v-model="form.mobileNumber" placeholder="Mobile Number" class="input" />
 
       <div v-if="accountType === 'SELLER'" class="space-y-3">
-        <input id="itbms-bank-account-no" v-model="form.bankAccountNo" placeholder="Bank Account No" class="input" />
-        <input id="itbms-bank-name" v-model="form.bankName" placeholder="Bank Name" class="input" />
-        <input id="itbms-card-no" v-model="form.nationalId" placeholder="National Card No" class="input" />
+        <input id="itbms-bank-account-no" @blur="trim('bankAccountNo')" v-model="form.bankAccountNo" placeholder="Bank Account No" class="input" />
+        <input id="itbms-bank-name" @blur="trim('bankName')" v-model="form.bankName" placeholder="Bank Name" class="input" />
+        <input id="itbms-card-no" @blur="trim('nationalId')" v-model="form.nationalId" placeholder="National Card No" class="input" />
 
         
 <div class="flex gap-6">
@@ -393,6 +393,14 @@ function handleCancel() {
 function handleBack() {
   router.back();
 }
+
+// TRIM VALUE
+const trim = (key) => {
+  if (typeof form.value[key] === "string") {
+    form.value[key] = form.value[key].trim();
+  }
+};
+
 </script>
 
 <style scoped>
