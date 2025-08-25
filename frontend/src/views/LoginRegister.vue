@@ -24,10 +24,16 @@
 
     <form @submit.prevent="handleSubmit" class="space-y-4">
 
-      <input id="itbms-nickname" @blur="trim('nickname')" v-model="form.nickname" placeholder="Nickname" class="input" />
-      <input id="itbms-email" v-model.trim="form.email" type="email" placeholder="Email" class="input" />
+      <input id="itbms-nickname" @blur="trim('nickname')" v-model="form.nickname" placeholder="Nickname" class="input"
+      :ref="(el) => (inputRefs[0] = el)"
+      @keydown.enter.prevent="handleEnter(0)" />
+      <input id="itbms-email" v-model.trim="form.email" type="email" placeholder="Email" class="input" 
+      :ref="(el) => (inputRefs[1] = el)"
+      @keydown.enter.prevent="handleEnter(1)"/>
 
-      <input id="itbms-password" @blur="trim('password')" v-model="form.password" type="password" placeholder="Password" class="input" />
+      <input id="itbms-password" @blur="trim('password')" v-model="form.password" type="password" placeholder="Password" class="input" 
+      :ref="(el) => (inputRefs[2] = el)"
+      @keydown.enter.prevent="handleEnter(2)"/>
 
       <div class="text-red-400 italic" v-if="form.password && !passwordPass">
         <span :class="{ 'text-red-500': !lowercasePass, 'text-green-500': lowercasePass }">
@@ -47,13 +53,23 @@
         </span>
       </div>
 
-      <input id="itbms-fullname" @blur="trim('fullname')" v-model="form.fullname" placeholder="Fullname" class="input" />
-      <input id="itbms-mobile" @blur="trim('mobileNumber')" v-model="form.mobileNumber" placeholder="Mobile Number" class="input" />
+      <input id="itbms-fullname" @blur="trim('fullname')" v-model="form.fullname" placeholder="Fullname" class="input" 
+      :ref="(el) => (inputRefs[3] = el)"
+      @keydown.enter.prevent="handleEnter(3)"/>
+      <input id="itbms-mobile" @blur="trim('mobileNumber')" v-model="form.mobileNumber" placeholder="Mobile Number" class="input" 
+      :ref="(el) => (inputRefs[4] = el)"
+      @keydown.enter.prevent="handleEnter(4)"/>
 
       <div v-if="accountType === 'SELLER'" class="space-y-3">
-        <input id="itbms-bank-account-no" @blur="trim('bankAccountNo')" v-model="form.bankAccountNo" placeholder="Bank Account No" class="input" />
-        <input id="itbms-bank-name" @blur="trim('bankName')" v-model="form.bankName" placeholder="Bank Name" class="input" />
-        <input id="itbms-card-no" @blur="trim('nationalId')" v-model="form.nationalId" placeholder="National Card No" class="input" />
+        <input id="itbms-bank-account-no" @blur="trim('bankAccountNo')" v-model="form.bankAccountNo" placeholder="Bank Account No" class="input" 
+        :ref="(el) => (inputRefs[5] = el)"
+      @keydown.enter.prevent="handleEnter(5)"/>
+        <input id="itbms-bank-name" @blur="trim('bankName')" v-model="form.bankName" placeholder="Bank Name" class="input" 
+        :ref="(el) => (inputRefs[6] = el)"
+      @keydown.enter.prevent="handleEnter(6)"/>
+        <input id="itbms-card-no" @blur="trim('nationalId')" v-model="form.nationalId" placeholder="National Card No" class="input" 
+        :ref="(el) => (inputRefs[7] = el)"
+      @keydown.enter.prevent="handleEnter(7)"/>
 
         
 <div class="flex gap-6">
@@ -194,8 +210,19 @@
 import { ref, watch, computed } from "vue";
 import { useRouter } from "vue-router";
 import { register } from "@/libs/fetchSaleItem";
+import { useAlertStore } from "@/stores/alertStore";
 
+const alertStore = useAlertStore();
 const router = useRouter();
+
+// INPUTREFS
+const inputRefs = ref([]);
+
+// HANDLE ENTER
+const handleEnter = (index) => {
+  const nextInput = inputRefs.value[index + 1];
+  if (nextInput) nextInput.focus();
+};
 
 const form = ref({
   nickname: "",
@@ -360,7 +387,7 @@ async function handleSubmit() {
   try {
     const result = await register(formData);
     console.log("Registered successfully:", result);
-
+     alertStore.setModuleAlert('users','register')
     if (accountType.value === "BUYER") {
       router.push({ name: "sale-items" });
     } else if (accountType.value === "SELLER") {
