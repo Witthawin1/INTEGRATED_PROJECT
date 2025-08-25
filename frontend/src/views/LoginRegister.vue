@@ -265,7 +265,7 @@ watch(() => form.value.password, (newVal) => {
   lowercasePass.value = /[a-z]/.test(newVal);
   uppercasePass.value = /[A-Z]/.test(newVal);
   numberPass.value = /[0-9]/.test(newVal);
-  SpecialCharacterPass.value = /[!@#$%^&*(),.?":{}|<>]/.test(newVal);
+  SpecialCharacterPass.value = /[!@#$%^&*(),./\\?":{}|<>]/.test(newVal);
   lengthPass.value = newVal.length >= 8;
   passwordPass.value =
     lowercasePass.value &&
