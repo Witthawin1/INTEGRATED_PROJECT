@@ -5,10 +5,10 @@
     <section class="py-12 px-7 text-center">
       <h2
         class="text-5xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-600 drop-shadow-sm">
-        รายการมือถือทั้งหมด
+        List of all mobile phones
       </h2>
       <p class="text-gray-700 text-lg max-w-2xl mx-auto drop-shadow-sm">
-        ดูสินค้าทั้งหมดที่มีในระบบในรูปแบบแกลเลอรี
+        View all products available in the system in gallery format.
       </p>
     </section>
 
@@ -19,7 +19,7 @@
       <div
         class="bg-white/80 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl border border-white/30 ring-1 ring-gray-200/20 hover:shadow-3xl transition-all duration-700">
         <div class="flex flex-col lg:flex-row justify-between items-center gap-8">
-          <div class="flex items-center gap-6 w-full lg:w-auto flex-wrap">
+          <div class="flex items-center gap-6 w-full lg:w-auto flex-wrap filter-container">
             <router-link to="/sale-items/add"
               class="itbms-sale-item-add group bg-gradient-to-r from-blue-600 via-blue-700 to-purple-700 text-white px-6 py-3 rounded-2xl hover:from-blue-700 hover:via-purple-700 hover:to-purple-800 transition-all duration-500 shadow-xl hover:shadow-2xl transform hover:-translate-y-1 hover:scale-105 flex items-center gap-3 whitespace-nowrap font-semibold text-base relative overflow-hidden">
               <div
@@ -35,10 +35,10 @@
             <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full">
               <div class="relative w-full sm:w-72">
                 <div
-                  class="w-full min-h-[48px] flex items-center justify-between px-4 py-2 text-base bg-white/90 backdrop-blur-sm border-2 border-gray-200 rounded-2xl shadow-md hover:shadow-lg cursor-pointer text-gray-700 transition-all">
+                  @click="toggleBrandDropdown" class="w-full min-h-[48px] flex items-center justify-between px-4 py-2 text-base bg-white/90 backdrop-blur-sm border-2 border-gray-200 rounded-2xl shadow-md hover:shadow-lg cursor-pointer text-gray-700 transition-all">
                   <div @click="toggleBrandDropdown"
                     class="itbms-brand-filter flex flex-wrap items-center gap-1 overflow-hidden">
-                    <span v-if="selectedBrands.length === 0" class="text-gray-400">Filter by brand(s)</span>
+                    <span v-if="selectedBrands.length === 0" class="text-gray-400" @click="toggleBrandDropdown">Filter by brand(s)</span>
                     <span v-for="brand in selectedBrands" :key="brand"
                       class="itbms-brand-item bg-purple-100 text-purple-700 text-sm px-2 py-1 rounded-lg flex items-center gap-1">
                       {{ brand }}
@@ -56,7 +56,7 @@
                   </button>
                 </div>
 
-                <div v-if="showBrandDropdown"
+                <div v-if="showBrandDropdown" @click.stop
                   class="absolute z-50 mt-2 w-full bg-white border border-gray-200 rounded-2xl shadow-lg max-h-60 overflow-y-auto">
                   <label v-for="(brand, index) in sortedBrands" :key="index"
                     class="itbms-filter-item flex items-center px-4 py-2 text-sm cursor-pointer hover:bg-purple-50">
@@ -69,11 +69,11 @@
 
               <div class="relative w-full sm:w-72">
                 <div
-                  class="w-full min-h-[48px] flex items-center justify-between px-4 py-2 text-base bg-white/90 backdrop-blur-sm border-2 border-gray-200 rounded-2xl shadow-md hover:shadow-lg cursor-pointer text-gray-700 transition-all">
+                  @click="togglePriceDropdown" class="w-full min-h-[48px] flex items-center justify-between px-4 py-2 text-base bg-white/90 backdrop-blur-sm border-2 border-gray-200 rounded-2xl shadow-md hover:shadow-lg cursor-pointer text-gray-700 transition-all">
                   <div @click="togglePriceDropdown"
                     class="itbms-price-filter flex flex-wrap items-center gap-1 overflow-hidden">
                     <span v-if="selectedPriceRanges.length === 0 && !customPrice.min && !customPrice.max"
-                      class="text-gray-400">Price Range</span>
+                      @click="togglePriceDropdown" class="text-gray-400">Price Range</span>
                     <span v-for="price in selectedPriceRanges" :key="price.label"
                       class="itbms-price-item bg-purple-100 text-purple-700 text-sm px-2 py-1 rounded-lg flex items-center gap-1">
                       {{ price.label }}
@@ -99,7 +99,7 @@
                   </button>
                 </div>
 
-                <div v-if="showPriceDropdown"
+                <div v-if="showPriceDropdown" @click.stop
                   class="absolute z-50 mt-2 w-full bg-white border border-gray-200 rounded-2xl shadow-lg max-h-60 overflow-y-auto">
                   <label v-for="(price, index) in priceOptions" :key="index"
                     class="itbms-price-item flex items-center px-4 py-2 text-sm cursor-pointer hover:bg-purple-50">
@@ -124,10 +124,10 @@
 
               <div class="relative w-full sm:w-72">
                 <div
-                  class="w-full min-h-[48px] flex items-center justify-between px-4 py-2 text-base bg-white/90 backdrop-blur-sm border-2 border-gray-200 rounded-2xl shadow-md hover:shadow-lg cursor-pointer text-gray-700 transition-all">
-                  <div @click="toggleStorageDropdown"
+                  @click="toggleStorageDropdown" class="w-full min-h-[48px] flex items-center justify-between px-4 py-2 text-base bg-white/90 backdrop-blur-sm border-2 border-gray-200 rounded-2xl shadow-md hover:shadow-lg cursor-pointer text-gray-700 transition-all">
+                  <div 
                     class="itbms-storage-size-filter flex flex-wrap items-center gap-1 overflow-hidden">
-                    <span v-if="selectedStorages.length === 0" class="text-gray-400">Storage Size</span>
+                    <span v-if="selectedStorages.length === 0" class="text-gray-400" >Storage Size</span>
                     <span v-for="(displayLabel, index) in displayedStorages" :key="selectedStorages[index]"
                       class="itbms-storage-size-item bg-purple-100 text-purple-700 text-sm px-2 py-1 rounded-lg flex items-center gap-1">
                       {{ displayLabel }}
@@ -145,7 +145,7 @@
                   </button>
                 </div>
 
-                <div v-if="showStorageDropdown"
+                <div v-if="showStorageDropdown" @click.stop
                   class="absolute z-50 mt-2 w-full bg-white border border-gray-200 rounded-2xl shadow-lg max-h-60 overflow-y-auto">
                   <label v-for="(storage, index) in storageOptions" :key="index"
                     class="itbms-storage-size-item flex items-center px-4 py-2 text-sm cursor-pointer hover:bg-purple-50">
@@ -266,7 +266,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch,onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Alert from "../components/Alert.vue";
 import Footer from "../components/Footer.vue";
@@ -347,9 +347,17 @@ onMounted(async () => {
 
     currentPage.value = pageStore.getPageNumber() || 0;
     await fetchData();
+
+    document.addEventListener('click', closeAllDropdowns);
+
   } catch (error) {
     console.error("Error in onMounted:", error);
   }
+});
+
+onUnmounted(() => {
+  // ลบ Event Listener เมื่อ Component ถูกทำลาย
+  document.removeEventListener('click', closeAllDropdowns);
 });
 
 // SORT HANDLER
@@ -529,4 +537,14 @@ watch(() => route.query.searchKeyword, (newKeyword) => {
   currentPage.value = 0; // รีเซ็ตหน้าเป็นหน้าแรก
   fetchData(); // เรียก fetchData ใหม่
 }, { immediate: true });
+
+function closeAllDropdowns(event) {
+  // ตรวจสอบว่าคลิกที่ Element ที่ไม่ใช่ dropdown หรือปุ่ม filter
+  const isClickInsideFilter = event.target.closest('.filter-container');
+  if (!isClickInsideFilter) {
+    showBrandDropdown.value = false;
+    showPriceDropdown.value = false;
+    showStorageDropdown.value = false;
+  }
+}
 </script>

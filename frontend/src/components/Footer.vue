@@ -16,15 +16,15 @@
 
       <!-- Footer Links -->
       <div class="flex flex-wrap justify-center gap-x-6 gap-y-2">
-        <a href="#" class="underline hover:text-white">นโยบายความเป็นส่วนตัว</a>
-        <a href="#" class="underline hover:text-white">เงื่อนไขการให้บริการ</a>
-        <a href="#" class="underline hover:text-white">การรับประกันสินค้า</a>
-        <a href="#" class="underline hover:text-white">คำถามที่พบบ่อย</a>
+        <a href="#" class="underline hover:text-white">Privacy Policy</a>
+        <a href="#" class="underline hover:text-white">Terms of service</a>
+        <a href="#" class="underline hover:text-white">Product warranty</a>
+        <a href="#" class="underline hover:text-white">Frequently asked questions</a>
       </div>
 
       <!-- Tagline -->
       <div class="pt-2 text-xs text-gray-500">
-        จัดส่งทั่วประเทศไทย พร้อมบริการหลังการขายที่คุณวางใจได้
+        Delivered nationwide with after-sales service you can trust.
       </div>
       
     </div>

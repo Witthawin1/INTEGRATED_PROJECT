@@ -10,11 +10,11 @@
         <div class="relative z-10 max-w-5xl mx-auto">
           
           <h2 class="text-7xl font-black mb-8 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 drop-shadow-2xl leading-tight">
-            รายการแบบ List
+            List type list
           </h2>
           
           <p class="text-gray-600 text-xl max-w-3xl mx-auto leading-relaxed font-medium mb-8">
-            ดูมือถือในรูปแบบรายการพร้อมรายละเอียดเบื้องต้น
+            View mobile phones in a list format with basic details.
           </p>
           
           <!-- Stats Cards -->

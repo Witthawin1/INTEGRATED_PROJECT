@@ -13,11 +13,10 @@
           </h2>
           <h3
             class="text-3xl md:text-4xl font-medium tracking-tight text-black/80 mb-6 animate-fade-in animation-delay-100">
-            ยินดีต้อนรับสู่ประสบการณ์ใหม่
+            Welcome to a new experience.
           </h3>
           <p class="text-gray-500 text-xl mb-8 max-w-2xl mx-auto leading-relaxed animate-fade-in animation-delay-200">
-            พบกับมือถือรุ่นล่าสุด ดีไซน์พรีเมียม
-            พร้อมข้อเสนอสุดพิเศษที่คุณไม่ควรพลาด
+            Discover the latest mobile phones with premium designs and special offers you shouldn't miss.
           </p>
 
           <div
@@ -48,7 +47,7 @@
       <section class="py-24 px-6">
         <div class="max-w-6xl mx-auto">
           <h2 class="text-3xl md:text-4xl font-semibold text-center mb-16 tracking-tight">
-            ทำไมต้องเลือก ITB MSHOP
+            Why choose ITB MSHOP?
           </h2>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
@@ -60,9 +59,9 @@
                     d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <h3 class="text-xl font-semibold mb-3">ราคาพิเศษ</h3>
+              <h3 class="text-xl font-semibold mb-3">Special price</h3>
               <p class="text-gray-500 leading-relaxed">
-                ข้อเสนอสุดพิเศษและส่วนลดมากมายสำหรับลูกค้าทุกท่าน
+                Special offers and many discounts for all customers.
               </p>
             </div>
 
@@ -74,9 +73,9 @@
                     d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                 </svg>
               </div>
-              <h3 class="text-xl font-semibold mb-3">สินค้าคุณภาพ</h3>
+              <h3 class="text-xl font-semibold mb-3">Quality products</h3>
               <p class="text-gray-500 leading-relaxed">
-                รับประกันสินค้าคุณภาพสูงจากแบรนด์ชั้นนำทั่วโลก
+                Guaranteed high quality products from leading brands worldwide
               </p>
             </div>
 
@@ -88,9 +87,9 @@
                     d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                 </svg>
               </div>
-              <h3 class="text-xl font-semibold mb-3">จัดส่งรวดเร็ว</h3>
+              <h3 class="text-xl font-semibold mb-3">Fast delivery</h3>
               <p class="text-gray-500 leading-relaxed">
-                บริการจัดส่งที่รวดเร็วและปลอดภัยถึงบ้านคุณ
+                Fast and safe delivery service to your home
               </p>
             </div>
           </div>
@@ -101,7 +100,7 @@
       <section class="py-24 px-6 bg-gray-50">
         <div class="max-w-6xl mx-auto">
           <h2 class="text-3xl md:text-4xl font-semibold text-center mb-16 tracking-tight">
-            สินค้าแนะนำ
+            Recommended products
           </h2>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -133,7 +132,7 @@
           <div class="text-center mt-12">
             <router-link to="/sale-items"
               class="inline-block text-black border-b border-black pb-1 font-medium hover:border-black/70 transition-colors">
-              ดูสินค้าทั้งหมด
+              View all products
             </router-link>
           </div>
         </div>
