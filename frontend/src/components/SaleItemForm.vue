@@ -30,6 +30,7 @@
               />
             </div>
             <label
+              v-if="fileList.length !== 4"
               for="file-upload"
               class="w-24 h-24 flex-shrink-0 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer text-gray-500 hover:bg-gray-200 transition-colors duration-200"
               :class="{ 'cursor-not-allowed opacity-50': fileList.length >= 4 }"
@@ -59,12 +60,10 @@
           accept="image/*"
           @change="handleFileChange"
           class="hidden"
-          :disabled="fileList.length >= 4"
         />
         <label
           for="file-upload"
           class="itbms-upload-button mt-4 inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-200 cursor-pointer shadow-md"
-          :class="{ 'cursor-not-allowed opacity-50': fileList.length >= 4 }"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -597,16 +596,30 @@ const setMainImage = (url) => {
 const handleFileChange = (event) => {
   const files = Array.from(event.target.files);
   const maxFileSize = 2 * 1024 * 1024;
+  let sizeExceeded = false;
   let filesToAdd = [];
 
   files.forEach((file) => {
-    if (
-      file.size <= maxFileSize &&
-      filesToAdd.length < 4 - fileList.value.length
-    ) {
+if (file.size > maxFileSize) {
+      sizeExceeded = true;
+    } else if (filesToAdd.length < 4 - fileList.value.length) {
       filesToAdd.push(file);
     }
   });
+
+   if (sizeExceeded) {
+    errors.images = "The picture file size cannot be larger than 2MB.";
+  } else if (fileList.value.length + filesToAdd.length === 0) {
+    errors.images = "Please select at least one image.";
+  } else if (files.length > filesToAdd.length) {
+    errors.images = `Maximum 4 pictures are allowed. Only the first ${filesToAdd.length} pictures will be uploaded.`;
+  } else {
+    errors.images = "";
+  }
+
+  if (filesToAdd.length === 0) {
+    return;
+  }
 
   filesToAdd.forEach((file) => {
     const id = crypto.randomUUID();
@@ -637,7 +650,7 @@ const removeFile = (fileName) => {
     const removedItem = fileList.value[indexToRemove];
 
     if (!removedItem.isNew) {
-      removedItem.isDeleted = true;
+      removedItem.isDeleted = !removedItem.isDeleted;
     } else {
       fileList.value.splice(indexToRemove, 1);
     }

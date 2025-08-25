@@ -1,4 +1,5 @@
 <template>
+  <div class="min-h-screen flex justify-center items-center m-10">
   <div class="p-6 max-w-lg mx-auto bg-white shadow rounded-xl relative">
 
     <div class="flex justify-end mb-4">
@@ -203,6 +204,7 @@
         </button>
       </div>
     </form>
+  </div>
   </div>
 </template>
 
