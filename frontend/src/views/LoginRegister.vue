@@ -98,7 +98,7 @@
       </p>
       
       <div class="text-xs text-gray-400 bg-white/70 rounded-full px-3 py-1">
-        PNG, JPG up to 5MB
+        PNG, JPG up to 2MB
       </div>
     </div>
     
@@ -155,7 +155,7 @@
       </p>
       
       <div class="text-xs text-gray-400 bg-white/70 rounded-full px-3 py-1">
-        PNG, JPG up to 5MB
+        PNG, JPG up to 2MB
       </div>
     </div>
     
@@ -277,14 +277,14 @@ watch(() => form.value.password, (newVal) => {
 });
 
 const isFormValid = computed(() => {
-  if (!form.value.nickname || !form.value.email || !form.value.password || !form.value.fullname || !form.value.mobileNumber) {
+  if (!form.value.nickname || !form.value.email || !form.value.password || !form.value.fullname) {
     return false;
   }
 
   if (!passwordPass.value) return false;
 
   if (accountType.value === "SELLER") {
-    if (!form.value.bankAccountNo || !form.value.bankName || !form.value.nationalId || !form.value.cardPhotoFront || !form.value.cardPhotoBack) {
+    if (!form.value.bankAccountNo || !form.value.bankName || !form.value.nationalId || !form.value.cardPhotoFront || !form.value.cardPhotoBack || !form.value.mobileNumber) {
       return false;
     }
   }
@@ -296,7 +296,7 @@ function handleFile(event, side) {
   const file = event.target.files[0];
   
   if (file) {
-    // Validate file size (5MB limit)
+    // Validate file size (2MB limit)
     if (file.size > 2 * 1024 * 1024) {
       alert('File size must be less than 2MB');
       return;
@@ -372,9 +372,9 @@ async function handleSubmit() {
   formData.append("email", form.value.email);
   formData.append("password", form.value.password);
   formData.append("fullName", form.value.fullname);
-  formData.append("mobileNumber", form.value.mobileNumber);
-
+ 
   if (accountType.value === "SELLER") {
+    formData.append("mobileNumber", form.value.mobileNumber);
     formData.append("bankAccount", form.value.bankAccountNo);
     formData.append("bankName", form.value.bankName);
     formData.append("idCardNumber", form.value.nationalId);
