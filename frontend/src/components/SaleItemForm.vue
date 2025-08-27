@@ -550,7 +550,7 @@ onMounted(async () => {
     if (files && files.length > 0) {
       fileList.value = files.map((file, index) => {
         return {
-          id: file.id || crypto.randomUUID(),
+          id: file.id || Math.random(),
           order: file.order,
           fileName: file.name,
           status: file.status,
@@ -622,7 +622,7 @@ if (file.size > maxFileSize) {
   }
 
   filesToAdd.forEach((file) => {
-    const id = crypto.randomUUID();
+    const id = Math.random();
     fileList.value.push({
       id,
       order: fileList.value.length + 1,

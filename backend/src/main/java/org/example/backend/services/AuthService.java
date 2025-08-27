@@ -68,14 +68,10 @@ public class AuthService {
         return userResponseDto;
     }
 
+
     public String verifyUser(String token) {
         VerificationToken verificationToken = tokenRepository.findByToken(token)
                 .orElseThrow(() -> new IllegalStateException("Invalid verification token."));
-
-        if (verificationToken.getExpiryDate().isBefore(LocalDateTime.now())) {
-            tokenRepository.delete(verificationToken);
-            throw new IllegalStateException("An error occured, or the verification link has expired. Please request a new verification email.");
-        }
 
         User user = verificationToken.getUser();
         user.setStatus(User.AccountStatus.ACTIVE);
