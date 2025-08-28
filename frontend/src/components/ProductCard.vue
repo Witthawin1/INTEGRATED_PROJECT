@@ -14,6 +14,12 @@
        <div class="h-48 bg-zinc-100 rounded-xl mb-4 bg-center bg-cover border border-purple-100 shadow-inner">
         <img v-if="firstImageUrl" :src="firstImageUrl" alt="Product image"
           class="w-full h-full object-cover rounded-xl" />
+        <img
+          v-else
+          src="https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture"
+          alt="No picture available"
+          class="w-full h-full object-cover rounded-xl"
+        />
       </div>
 
       <!-- Product Info -->

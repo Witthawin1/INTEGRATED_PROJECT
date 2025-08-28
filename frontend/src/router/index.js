@@ -12,6 +12,7 @@ import Modal from "@/components/Modal.vue";
 import LoginRegister from "@/views/LoginRegister.vue";
 import AlertRegister from "@/views/Loading.vue";
 import Loading from "@/views/Loading.vue";
+import Login from "@/views/Login.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -75,6 +76,10 @@ const router = createRouter({
       path: '/verify-email',
       name : 'Loading',
       component : Loading
+    },{
+      path: '/login',
+      name: 'Login',
+      component: Login
     }
   ],
 });
