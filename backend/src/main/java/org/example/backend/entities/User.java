@@ -35,9 +35,9 @@ public class User {
     @Column(name = "email", nullable = false, length = 40)
     private String email;
 
-    @Size(max = 25)
+    @Size(max = 100)
     @NotNull
-    @Column(name = "password", nullable = false, length = 25)
+    @Column(name = "password", nullable = false, length = 100)
     private String password;
 
     @Size(max = 40)

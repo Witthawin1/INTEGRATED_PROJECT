@@ -55,10 +55,33 @@
         <Footer/>
     </div>
 </template>
+
 <script setup>
+import { ref } from 'vue';
 import Header from '../components/Header.vue';
 import Footer from '../components/Footer.vue';
 import { useRouter } from 'vue-router';
+import { loginUser } from '../libs/fetchUser.js';
 
 const router = useRouter()
+const email = ref("");
+const password = ref("");
+const error = ref("");
+const loading = ref(false);
+
+const handleLogin = async () => {
+  error.value = "";
+  loading.value = true;
+
+  const result = await loginUser(email.value, password.value);
+
+  if (result.success) {
+    localStorage.setItem("access_token", result.data.access_token);
+    localStorage.setItem("refresh_token", result.data.refresh_token);
+    router.push({ name: "sale-items" });
+  } else {
+    error.value = result.message;
+  }
+  loading.value = false;
+}
 </script>

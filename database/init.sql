@@ -40,7 +40,7 @@ create table users (
 	id int auto_increment primary key,
     nickname varchar(20) not null,
     email varchar(40) unique not null,
-    password varchar(25) not null,
+    password varchar(100) not null,
     fullname varchar(40) not null,
     status ENUM('ACTIVE', 'INACTIVE') NOT NULL DEFAULT 'INACTIVE',
 	createdOn datetime default now() not null,

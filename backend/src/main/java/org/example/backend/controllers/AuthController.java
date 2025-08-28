@@ -1,18 +1,24 @@
 package org.example.backend.controllers;
 
 
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
 import lombok.RequiredArgsConstructor;
+import org.example.backend.dtos.AuthenRequestDto;
+import org.example.backend.dtos.AuthenResponseDto;
 import org.example.backend.dtos.RegistrationRequestDTO;
 import org.example.backend.dtos.UserResponseDto;
 import org.example.backend.entities.User;
 import org.example.backend.repositories.UserRepository;
 import org.example.backend.services.AuthService;
 import org.example.backend.services.FileSystemStorageService;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -25,6 +31,8 @@ public class AuthController {
     private final UserRepository userRepository;
     private final FileSystemStorageService fileSystemStorageService;
 //    private final JwtService jwtService;
+    private static final String ACCESS_SECRET = "super-secret-key";
+    private static final String REFRESH_SECRET = "refresh-secret-key";
 
     @PostMapping("/itb-mshop/v1/registers")
     public ResponseEntity<?> register(
@@ -55,22 +63,31 @@ public class AuthController {
         }
     }
 
-    // Endpoint /login ยังคงเหมือนเดิม
-//    @PostMapping("/login")
-//    public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest request) {
-//        // ตรวจสอบ email และ password
-//        // ถ้า user ยังไม่ enabled (isEnabled()=false) บรรทัดนี้จะโยน BadCredentialsException ออกมา
+    @PostMapping(
+            value = "/v2/users/authentications",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = "application/hal+json")
+    public ResponseEntity<?> authenticate(@RequestBody AuthenRequestDto request) {
+        try {
+            return ResponseEntity.ok(authService.authenticate(request));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(401).body(e.getMessage());
+        }
+    }
+}
+
+
+
+//    public ResponseEntity<AuthenResponseDto> login(@RequestBody AuthenRequestDto request) {
 //        authenticationManager.authenticate(
 //                new UsernamePasswordAuthenticationToken(
 //                        request.getEmail(),
 //                        request.getPassword()
 //                )
 //        );
-
-        // ถ้าถูกต้อง, ดึงข้อมูล user และสร้าง token
-//        User user = userRepository.findByEmail(request.getEmail()).orElseThrow();
-//        String jwtToken = jwtService.generateToken(user);
 //
-//        return ResponseEntity.ok(new AuthResponse(jwtToken));
+//        User user = userRepository.findByEmail(request.getEmail()).orElseThrow();
+////        String jwtToken = jwtService.generateToken(user);
+//        return ResponseEntity.ok(new AuthenResponseDto(jwtToken));
 //    }
-}
+
