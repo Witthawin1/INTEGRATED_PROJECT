@@ -1,8 +1,10 @@
 <template>
-  <div class="min-h-screen flex justify-center items-center m-10">
-  <div class="p-6 max-w-lg mx-auto bg-white shadow rounded-xl relative">
+  <Header/>
+  <div class="min-h-screen bg-gradient-to-br from-indigo-100 via-white to-purple-100 flex justify-center items-center  ">
+  
+  <div class="p-6 mb-30 max-w-lg mx-auto bg-white shadow rounded-xl relative">
 
-    <div class="flex justify-end mb-4">
+    <div class="flex justify-end">
       <button type="button" @click="handleBack"
         class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors duration-200">
         Back
@@ -207,6 +209,7 @@
     </form>
   </div>
   </div>
+  <Footer/>
 </template>
 
 <script setup>
@@ -214,6 +217,8 @@ import { ref, watch, computed } from "vue";
 import { useRouter } from "vue-router";
 import { register } from "@/libs/fetchSaleItem";
 import { useAlertStore } from "@/stores/alertStore";
+import Header from "../components/Header.vue";
+import Footer from "../components/Footer.vue";
 
 const alertStore = useAlertStore();
 const router = useRouter();

@@ -21,7 +21,7 @@
           <div class="md:w-1/2 w-full">
             <img :src="mainImage" :alt="`${product.brandName} ${product.model}`"
               class="w-full rounded-2xl shadow-md object-cover aspect-square" />
-            
+              
             <div class="flex gap-3 mt-4 overflow-x-auto">
               <div v-for="(file, index) in files" :key="index"
                 class="w-20 h-20 flex-shrink-0 bg-gray-200 rounded-lg overflow-hidden border-2 cursor-pointer transition-all duration-200"
@@ -185,7 +185,7 @@ const product = ref(null);
 
 // new states for image display
 const files = ref([]);
-const mainImage = ref(null);
+const mainImage = ref("https://placehold.co/400x400/E5E7EB/A0AEC0?text=No+Picture");
 
 // ONMOUNTED
 onMounted(async () => {

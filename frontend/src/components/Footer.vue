@@ -9,9 +9,9 @@
 
       <!-- Contact Info -->
       <div>
-        ติดต่อเรา:
+        Contact us:
         <a href="mailto:support@itbmshop.com" class="underline hover:text-white">support@itbmshop.com</a> |
-        โทร: <a href="tel:+6612345678" class="underline hover:text-white">+66 1234 5678</a>
+        Call: <a href="tel:+6612345678" class="underline hover:text-white">+66 1234 5678</a>
       </div>
 
       <!-- Footer Links -->

@@ -612,7 +612,7 @@ if (file.size > maxFileSize) {
   } else if (fileList.value.length + filesToAdd.length === 0) {
     errors.images = "Please select at least one image.";
   } else if (files.length > filesToAdd.length) {
-    errors.images = `Maximum 4 pictures are allowed. Only the first ${filesToAdd.length} pictures will be uploaded.`;
+    errors.images = `Maximum 4 pictures are allowed.`;
   } else {
     errors.images = "";
   }
