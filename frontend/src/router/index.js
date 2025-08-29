@@ -9,7 +9,7 @@ import Brand from "../views/Brand.vue";
 import SaleItemList from "../views/SaleItemList.vue";
 import AddBrand from "../views/AddBrand.vue";
 import Modal from "@/components/Modal.vue";
-import LoginRegister from "@/views/LoginRegister.vue";
+import LoginRegister from "@/views/Register.vue";
 import AlertRegister from "@/views/Loading.vue";
 import Loading from "@/views/Loading.vue";
 import Login from "@/views/Login.vue";
@@ -77,8 +77,8 @@ const router = createRouter({
       name : 'Loading',
       component : Loading
     },{
-      path: '/login',
-      name: 'Login',
+      path: '/signin',
+      name: 'Sign In',
       component: Login
     }
   ],

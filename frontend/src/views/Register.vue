@@ -215,7 +215,7 @@
 <script setup>
 import { ref, watch, computed } from "vue";
 import { useRouter } from "vue-router";
-import { register } from "@/libs/fetchSaleItem";
+import { register } from "@/libs/fetchUser";
 import { useAlertStore } from "@/stores/alertStore";
 import Header from "../components/Header.vue";
 import Footer from "../components/Footer.vue";

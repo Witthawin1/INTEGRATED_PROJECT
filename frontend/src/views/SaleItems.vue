@@ -17,6 +17,7 @@
     <Alert v-if="register" :message="'The user account has been successfully registered.'" :state="'success'" />
     <Alert v-if="activate" :message="'Your account has been successfully activated.'" :state="'success'" />
     <Alert v-if="failActivate" :message="'Your account has been failed activated.'" :state="'error'" />
+    <Alert v-if="login" :message="'You have successfully signed in.'" :state="'success'" />
 
     <div class="max-w-7xl mx-auto px-6 mb-12">
       <div
@@ -315,6 +316,7 @@ const deleted = computed(() => alertStore.getModuleAlert('saleItem') === "delete
 const register = computed(() => alertStore.getModuleAlert('users') === "register");
 const activate = computed(() => alertStore.getModuleAlert('users') === "activate");
 const failActivate = computed(() => alertStore.getModuleAlert('users') === "fail-activate");
+const login = computed(() => alertStore.getModuleAlert('users') === "login");
 const saleItems = ref([]);
 // all brands
 const brands = ref([]);

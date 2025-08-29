@@ -1,7 +1,6 @@
 <template>
   <header class="bg-white sticky top-0 z-50 shadow-md border-b border-gray-200 px-4 py-4">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-
       <router-link
         to="/"
         class="text-2xl font-bold text-gray-800 hover:text-gray-600 transition text-center md:text-left"
@@ -11,67 +10,87 @@
       </router-link>
 
       <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-
-        <div
-          class="flex items-center bg-gray-100 border rounded-full px-3 py-1 w-full sm:w-auto"
-          style="border-color: #e2e2e2; background-color: #f5f5f7;"
-        >
-          <input
-            type="text"
-            v-model="searchKeyword"
-            placeholder="Search..."
+        <div class="flex items-center bg-gray-100 border rounded-full px-3 py-1 w-full sm:w-auto"
+          style="border-color: #e2e2e2; background-color: #f5f5f7;">
+          <input type="text" v-model="searchKeyword" placeholder="Search..."
             class="itbms-search-text bg-transparent text-gray-700 outline-none placeholder-gray-400 w-full sm:w-48 md:w-60"
             style="font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 14px;"
-            @keyup.enter="search"
-          />
-          <button
-            v-if="searchKeyword"
-            @click="clearSearch"
+            @keyup.enter="search" />
+          <button v-if="searchKeyword" @click="clearSearch"
             class="itbms-search-clear-button text-gray-500 hover:text-gray-700 ml-2 focus:outline-none"
-            title="Clear search"
-          >
+            title="Clear search">
             Clear
           </button>
           <button @click="search" class="text-gray-500 hover:text-gray-700 ml-2 focus:outline-none">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </button>
         </div>
-
         <button
           class="relative bg-white text-gray-800 border border-gray-300 px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:bg-gray-50 transition w-full sm:w-auto justify-center"
-          style="border-color: #e2e2e2; font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 14px;"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          style="border-color: #e2e2e2; font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 14px;">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
           </svg>
           Cart
         </button>
-
-        <router-link to="/Login">
-          <button
-            class="bg-black text-white px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:opacity-90 transition w-full sm:w-auto justify-center itbms-register-button"
-            style="font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 14px;"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-            Sign In
-          </button>
-        </router-link>
-        <!-- Register Button -->
-        <router-link to="/register">
-          <button
-            class="bg-black text-white px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:opacity-90 transition w-full sm:w-auto justify-center itbms-register-button"
-            style="font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 14px;"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-            Register
-          </button>
-        </router-link>
+        <template v-if="!isLoggedIn">
+          <router-link to="/signin">
+            <button
+              class="bg-black text-white px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:opacity-90 transition w-full sm:w-auto justify-center itbms-register-button"
+              style="font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 14px;">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              Sign In
+            </button>
+          </router-link>
+          <!-- Register Button -->
+          <router-link to="/register">
+            <button
+              class="bg-black text-white px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:opacity-90 transition w-full sm:w-auto justify-center itbms-register-button"
+              style="font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 14px;">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              Register
+            </button>
+          </router-link>
+        </template>
+        <template v-else>
+          <!-- <router-link to="/profile"> -->
+            <button
+              class="bg-gray-100 text-gray-800 px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:bg-gray-200 transition"
+              style="font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 14px;">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              Profile
+            </button>
+          <!-- </router-link> -->
+          <button @click="showLogoutModal = true"
+      class="text-red-500 px-3 py-2 rounded-md hover:bg-red-50 transition text-sm">
+      Logout
+    </button>
+    <Modal
+      v-if="showLogoutModal"
+      :title="'Confirm Logout'"
+      :message="'Are you sure you want to log out?'"
+      :displayConfirm="true"
+      :confirmAction="confirmLogout"
+      :closeAction="() => { showLogoutModal = false }"
+    />
+        </template>
       </div>
     </div>
   </header>
@@ -80,10 +99,13 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
-
+import Modal from '../components/Modal.vue';
 const router = useRouter();
 const searchKeyword = ref('');
 const SESSION_STORAGE_KEY = 'searchKeyword';
+const isLoggedIn = ref(false)
+const showLogoutModal = ref(false)
+
 
 onMounted(() => {
   const storedKeyword = sessionStorage.getItem(SESSION_STORAGE_KEY);
@@ -117,6 +139,19 @@ const clearSearch = () => {
   } else {
     search();
   }
+};
+
+onMounted(() => {
+  const token = localStorage.getItem('access_token')
+  isLoggedIn.value = !!token
+})
+
+const confirmLogout = () => {
+  localStorage.removeItem("access_token")
+  localStorage.removeItem("refresh_token")
+  isLoggedIn.value = false
+  showLogoutModal.value = false
+  router.push({ name: "Sign In" })
 };
 </script>
 

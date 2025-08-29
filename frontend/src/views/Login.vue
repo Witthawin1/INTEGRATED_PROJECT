@@ -18,7 +18,7 @@
                             <label class="block text-sm font-medium text-black">Email</label>
                             <div class="flex items-center border-b border-black py-2">
                                 <span class="mr-2">📧</span>
-                                <input v-model="email" type="email"
+                                <input v-model="email" type="email" maxlength="50"
                                     class="w-full bg-transparent focus:outline-none text-black"
                                     placeholder="Enter your email address" required />
                             </div>
@@ -28,7 +28,7 @@
                             <label class="block text-sm font-medium text-black">Password</label>
                             <div class="flex items-center border-b border-black py-2">
                                 <span class="mr-2">🔒</span>
-                                <input v-model="password" type="password"
+                                <input v-model="password" type="password" maxlength="14"
                                     class="w-full bg-transparent focus:outline-none text-black"
                                     placeholder="Enter your password" required />
                             </div>
@@ -36,8 +36,10 @@
 
                         <p v-if="error" class="text-red-500 mt-2">{{ error }}</p>
 
-                        <button :disabled="loading"
-                            class="w-full bg-black text-white py-3 rounded-lg hover:bg-blue-950 transition">
+                        <button :disabled="!isFormValid || loading" :class="[
+                            'w-full py-3 rounded-lg transition',
+                            isFormValid && !loading ? 'bg-black text-white hover:bg-blue-950' : 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                        ]">
                             Login
                         </button>
                     </form>
@@ -50,38 +52,45 @@
                 </div>
 
             </div>
-            
+
         </div>
-        <Footer/>
+        <Footer />
     </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+
+import { ref, computed } from 'vue';
 import Header from '../components/Header.vue';
 import Footer from '../components/Footer.vue';
 import { useRouter } from 'vue-router';
 import { loginUser } from '../libs/fetchUser.js';
+import { useAlertStore } from "@/stores/alertStore";
 
+const alertStore = useAlertStore();
 const router = useRouter()
 const email = ref("");
 const password = ref("");
 const error = ref("");
 const loading = ref(false);
 
+const isFormValid = computed(() => {
+  return email.value.trim().length > 0 && password.value.trim().length > 0;
+});
+
 const handleLogin = async () => {
-  error.value = "";
-  loading.value = true;
+    error.value = "";
+    loading.value = true;
 
-  const result = await loginUser(email.value, password.value);
-
-  if (result.success) {
-    localStorage.setItem("access_token", result.data.access_token);
-    localStorage.setItem("refresh_token", result.data.refresh_token);
-    router.push({ name: "sale-items" });
-  } else {
-    error.value = result.message;
-  }
-  loading.value = false;
+    const result = await loginUser(email.value, password.value);
+    alertStore.setModuleAlert('users', 'login')
+    if (result.success) {
+        localStorage.setItem("access_token", result.data.access_token);
+        localStorage.setItem("refresh_token", result.data.refresh_token);
+        router.push({ name: "sale-items" });
+    } else {
+        error.value = result.message;
+    }
+    loading.value = false;
 }
 </script>

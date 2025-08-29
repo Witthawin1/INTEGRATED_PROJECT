@@ -4,14 +4,17 @@ package org.example.backend.controllers;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import lombok.RequiredArgsConstructor;
+
 import org.example.backend.dtos.AuthenRequestDto;
-import org.example.backend.dtos.AuthenResponseDto;
 import org.example.backend.dtos.RegistrationRequestDTO;
 import org.example.backend.dtos.UserResponseDto;
 import org.example.backend.entities.User;
+import org.example.backend.exceptions.BadRequestException;
+import org.example.backend.exceptions.UnauthorizedException;
 import org.example.backend.repositories.UserRepository;
 import org.example.backend.services.AuthService;
 import org.example.backend.services.FileSystemStorageService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -70,8 +73,10 @@ public class AuthController {
     public ResponseEntity<?> authenticate(@RequestBody AuthenRequestDto request) {
         try {
             return ResponseEntity.ok(authService.authenticate(request));
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(401).body(e.getMessage());
+        } catch (BadRequestException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        } catch (UnauthorizedException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
         }
     }
 }
