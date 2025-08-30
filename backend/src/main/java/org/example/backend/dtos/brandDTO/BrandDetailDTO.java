@@ -1,4 +1,4 @@
-package org.example.backend.dtos;
+package org.example.backend.dtos.brandDTO;
 
 
 import lombok.Getter;

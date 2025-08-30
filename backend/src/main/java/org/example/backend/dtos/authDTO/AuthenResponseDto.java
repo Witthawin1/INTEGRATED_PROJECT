@@ -1,4 +1,4 @@
-package org.example.backend.dtos;
+package org.example.backend.dtos.authDTO;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

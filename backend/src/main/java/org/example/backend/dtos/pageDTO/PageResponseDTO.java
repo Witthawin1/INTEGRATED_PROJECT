@@ -1,4 +1,4 @@
-package org.example.backend.dtos;
+package org.example.backend.dtos.pageDTO;
 
 import lombok.Getter;
 import lombok.Setter;

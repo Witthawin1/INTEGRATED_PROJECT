@@ -1,6 +1,6 @@
 package org.example.backend.storage;
 
-import org.example.backend.dtos.SaleItemImageRequest;
+import org.example.backend.dtos.saleItemDTO.SaleItemImageRequest;
 import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 

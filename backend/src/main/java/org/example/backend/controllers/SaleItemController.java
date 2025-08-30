@@ -1,9 +1,10 @@
 package org.example.backend.controllers;
 
 import jakarta.validation.Valid;
-import org.example.backend.dtos.*;
+import org.example.backend.dtos.pageDTO.PageRequestDTO;
+import org.example.backend.dtos.pageDTO.PageResponseDTO;
+import org.example.backend.dtos.saleItemDTO.*;
 import org.example.backend.entities.SaleItemBase;
-import org.example.backend.exceptions.StorageException;
 import org.example.backend.services.BrandBaseService;
 import org.example.backend.services.FileSystemStorageService;
 import org.example.backend.services.SaleItemService;
@@ -16,14 +17,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @RestController
 @RequestMapping("/itb-mshop")

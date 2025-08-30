@@ -3,11 +3,12 @@ package org.example.backend.services;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
-import org.example.backend.dtos.AuthenRequestDto;
-import org.example.backend.dtos.AuthenResponseDto;
-import org.example.backend.dtos.RegistrationRequestDTO;
-import org.example.backend.dtos.UserResponseDto;
+import org.example.backend.dtos.authDTO.AuthenRequestDto;
+import org.example.backend.dtos.authDTO.AuthenResponseDto;
+import org.example.backend.dtos.authDTO.RegistrationRequestDTO;
+import org.example.backend.dtos.authDTO.UserResponseDto;
 import org.example.backend.entities.Buyer;
 import org.example.backend.entities.Seller;
 import org.example.backend.entities.User;
@@ -18,13 +19,21 @@ import org.example.backend.repositories.BuyerRepository;
 import org.example.backend.repositories.SellerRepository;
 import org.example.backend.repositories.UserRepository;
 import org.example.backend.repositories.VerificationTokenRepository;
+import org.example.backend.utils.JwtUtils;
+import org.example.backend.utils.TokenType;
 import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -39,8 +48,11 @@ public class AuthService {
     private final ModelMapper modelMapper;
     private final PasswordEncoder passwordEncoder;
 
-    private static final String ACCESS_SECRET  = "my-super-long-secret-key-for-access-1234567890";
-    private static final String REFRESH_SECRET = "my-super-long-secret-key-for-refresh-1234567890";
+    private final AuthenticationManager authenticationManager;
+    private final JwtUserDetailsService jwtUserDetailsService;
+    @Autowired
+    private JwtUtils jwtUtils;
+
     @Transactional
     public UserResponseDto register(RegistrationRequestDTO request) {
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
@@ -74,12 +86,15 @@ public class AuthService {
         VerificationToken verificationToken = new VerificationToken(tokenString, user);
         tokenRepository.save(verificationToken);
 
-        emailService.sendVerificationEmail(
-                user.getEmail(),
-                "Verify Your Email",
-                "Mobile e-commerce wants to verify your email",
-                tokenString
-        );
+        try {
+            emailService.sendVerificationEmail(
+                    user.getEmail(),
+                    tokenString
+            );
+        } catch (MessagingException e) {
+            System.err.println("Failed to send verification email: " + e.getMessage());
+        }
+
 
         return userResponseDto;
     }
@@ -96,44 +111,37 @@ public class AuthService {
         return "Your account has been successfully activated.";
     }
 
-    public AuthenResponseDto authenticate(AuthenRequestDto request) {
+    public Map<String, Object> authenticate(AuthenRequestDto user) {
 
-        String email = request.getEmail();
-        String password = request.getPassword();
+        UsernamePasswordAuthenticationToken upat = new UsernamePasswordAuthenticationToken(
+                user.getEmail() , user.getPassword()
+        );
 
-        if (email == null || email.isEmpty() || email.length() > 50 || !email.matches("^[\\w-.]+@([\\w-]+\\.)+[\\w-]{2,4}$")) {
-            throw new BadRequestException("Invalid email format or length");
+        authenticationManager.authenticate(upat);
+        UserDetails userDetails = jwtUserDetailsService
+                .loadUserByUsername(user.getEmail());
+
+        long refreshTokenAgeInMinute = 8 * 60 * 60 * 1000;
+
+       return Map.of(
+               "access_token" , jwtUtils.generateToken(userDetails)
+               , "refresh_token", jwtUtils.generateToken(
+                       userDetails, refreshTokenAgeInMinute, TokenType.REFRESH_TOKEN)
+       );
+
+
+    }
+
+    public Map<String, Object> refreshToken(String refreshToken) {
+        jwtUtils.verifyToken(refreshToken);
+        Map<String, Object> claims = jwtUtils.getJWTClaimsSet(refreshToken);
+        jwtUtils.isExpired(claims);
+        if (!jwtUtils.isValidClaims(claims) || !"REFRESH_TOKEN".equals(claims.get("typ"))) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid refresh token");
         }
 
-        if (password == null || password.isEmpty() || password.length() > 14) {
-            throw new BadRequestException("Invalid password length");
-        }
-
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
-
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new UnauthorizedException("Invalid email or password");
-        }
-
-        long accessTokenValidity = 30 * 60 * 1000;
-        long refreshTokenValidity = 7 * 24 * 60 * 60 * 1000;
-
-        String accessToken = Jwts.builder()
-                .setSubject(user.getEmail())
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + accessTokenValidity))
-                .signWith(Keys.hmacShaKeyFor(ACCESS_SECRET.getBytes()), SignatureAlgorithm.HS256)
-                .compact();
-
-        String refreshToken = Jwts.builder()
-                .setSubject(user.getEmail())
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + refreshTokenValidity))
-                .signWith(Keys.hmacShaKeyFor(REFRESH_SECRET.getBytes()), SignatureAlgorithm.HS256)
-                .compact();
-
-        return new AuthenResponseDto(accessToken, refreshToken);
+        UserDetails userDetails = jwtUserDetailsService.loadUserById((Integer) claims.get("uid"));
+        return Map.of("access_token", jwtUtils.generateToken(userDetails));
     }
 }
 

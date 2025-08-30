@@ -11,8 +11,8 @@ import java.util.*;
 import java.util.stream.Stream;
 
 import jakarta.annotation.PostConstruct;
-import org.example.backend.dtos.SaleItemImageDTO;
-import org.example.backend.dtos.SaleItemImageRequest;
+import org.example.backend.dtos.saleItemDTO.SaleItemImageDTO;
+import org.example.backend.dtos.saleItemDTO.SaleItemImageRequest;
 import org.example.backend.exceptions.StorageException;
 import org.example.backend.exceptions.StorageFileNotFoundException;
 import org.example.backend.storage.StorageProperties;

@@ -1,12 +1,13 @@
 package org.example.backend.controllers;
 
-import org.example.backend.dtos.*;
+import org.example.backend.dtos.brandDTO.BrandBaseCreateDTO;
+import org.example.backend.dtos.brandDTO.BrandBaseDTO;
+import org.example.backend.dtos.brandDTO.BrandBaseEditDTO;
+import org.example.backend.dtos.brandDTO.BrandDetailDTO;
 import org.example.backend.entities.BrandBase;
-import org.example.backend.entities.SaleItemBase;
 import org.example.backend.exceptions.BrandNotFoundException;
 import org.example.backend.exceptions.DuplicateBrandException;
 import org.example.backend.exceptions.InvalidBrandException;
-import org.example.backend.exceptions.ServerException;
 import org.example.backend.services.BrandBaseService;
 import org.example.backend.services.SaleItemService;
 import org.example.backend.utils.ListMapper;
@@ -16,7 +17,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController

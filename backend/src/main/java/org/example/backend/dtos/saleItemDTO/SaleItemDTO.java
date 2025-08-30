@@ -1,11 +1,7 @@
-package org.example.backend.dtos;
+package org.example.backend.dtos.saleItemDTO;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
-import org.example.backend.entities.BrandBase;
-import org.example.backend.entities.SaleItemBase;
 
 @Getter
 @Setter
