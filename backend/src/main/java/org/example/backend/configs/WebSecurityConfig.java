@@ -43,6 +43,7 @@ public class WebSecurityConfig {
                 .authorizeHttpRequests((requests) -> requests
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v2/users/authentications").permitAll()
+                        .requestMatchers(HttpMethod.POST , "/itb-mshop/v1/registers").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v2/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/**").permitAll()
                         .anyRequest().authenticated()

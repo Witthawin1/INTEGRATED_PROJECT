@@ -61,11 +61,11 @@ public class AuthController {
         }
     }
 
-    @PostMapping("/v2/login")
+    @PostMapping("/v2/users/authentications")
     public ResponseEntity<?> authenticate(@RequestBody AuthenRequestDto request) {
         try {
             return ResponseEntity.ok(authService.authenticate(request));
-        } catch (BadCredentialsException e) {
+        } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of(
                             "message", "Unauthorized",

@@ -74,8 +74,13 @@ const password = ref("");
 const error = ref("");
 const loading = ref(false);
 
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const isFormValid = computed(() => {
-  return email.value.trim().length > 0 && password.value.trim().length > 0;
+  const isEmailValid = emailRegex.test(email.value);
+  const isPasswordNotEmpty = password.value.length > 0;
+
+  return isEmailValid || isPasswordNotEmpty;
 });
 
 const handleLogin = async () => {
@@ -90,6 +95,8 @@ const handleLogin = async () => {
         router.push({ name: "sale-items" });
     } else {
         error.value = result.message;
+        email.value = "";
+        password.value = "";
     }
     loading.value = false;
 }

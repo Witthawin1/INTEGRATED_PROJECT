@@ -32,7 +32,7 @@ async function register(formData) {
 
 const loginUser = async (email, password) => {
   try {
-    const response = await fetch(`${import.meta.env.VITE_VERIFY_URL_2}/login`, {
+    const response = await fetch(`${import.meta.env.VITE_VERIFY_URL_2}/users/authentications`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
