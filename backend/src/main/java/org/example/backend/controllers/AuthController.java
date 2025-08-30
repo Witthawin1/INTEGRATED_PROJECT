@@ -72,6 +72,7 @@ public class AuthController {
                             "status", 401,
                             "path", "/v2/login"));
         }
+
     }
 
 

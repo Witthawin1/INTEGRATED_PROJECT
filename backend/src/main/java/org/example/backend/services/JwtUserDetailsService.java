@@ -5,6 +5,7 @@ import org.example.backend.entities.User;
 import org.example.backend.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -28,7 +29,7 @@ public class JwtUserDetailsService implements UserDetailsService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException(email));
         if (!user.getStatus().equals("ACTIVE")) {
-            throw new DisabledException("Account not activated");
+            throw new AccessDeniedException("Account not activated");
         }
 
         return new AuthUserDetail(user.getId(), user.getFullName()

@@ -1,5 +1,6 @@
 package org.example.backend.filters;
 
+// โค้ดที่แก้ไข
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -9,7 +10,6 @@ import org.example.backend.services.JwtUserDetailsService;
 import org.example.backend.utils.JwtUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -18,7 +18,6 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.server.ResponseStatusException;
-
 
 import java.io.IOException;
 import java.util.Map;
@@ -29,8 +28,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private JwtUserDetailsService jwtUserDetailsService;
     @Autowired
     private JwtUtils jwtUtils;
-    @Autowired
-    private JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+    // ไม่จำเป็นต้องใช้ JwtAuthenticationEntryPoint ที่นี่
+    // @Autowired
+    // private JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -49,21 +49,17 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 jwtUtils.verifyToken(jwtToken);
                 claims = jwtUtils.getJWTClaimsSet(jwtToken);
 
+                // โยน ResponseStatusException เพื่อให้ Spring จัดการ
                 if (jwtUtils.isExpired(claims) || !"ACCESS_TOKEN".equals(claims.get("typ"))
                         || !jwtUtils.isValidClaims(claims)) {
-                    jwtAuthenticationEntryPoint.commence(
-                            request, response,
-                            new BadCredentialsException("JWT token invalid or expired"));
-                    return; // stop filter chain
+                    throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid JWT access token");
                 }
 
                 userId = ((Number) claims.get("uid")).intValue();
 
             } catch (Exception e) {
-                jwtAuthenticationEntryPoint.commence(
-                        request, response,
-                        new BadCredentialsException("JWT verification failed: " + e.getMessage()));
-                return;
+                // โยน Exception เพื่อให้ Spring Security เป็นผู้จัดการ
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "JWT verification failed: " + e.getMessage());
             }
         }
 
@@ -71,10 +67,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (userId != null && authentication == null) {
             UserDetails userDetails = this.jwtUserDetailsService.loadUserById(userId);
             if (userDetails == null || !userDetails.getUsername().equals(claims.get("sub"))) {
-                jwtAuthenticationEntryPoint.commence(
-                        request, response,
-                        new BadCredentialsException("Invalid JWT Token"));
-                return;
+                // โยน Exception เพื่อให้ Spring Security เป็นผู้จัดการ
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid JWT Token");
             }
             UsernamePasswordAuthenticationToken upAuthToken =
                     new UsernamePasswordAuthenticationToken(
@@ -86,4 +80,3 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 }
-
