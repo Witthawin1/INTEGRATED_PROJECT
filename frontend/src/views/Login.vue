@@ -104,18 +104,21 @@ const handleLogin = async () => {
     const result = await loginUser(email.value, password.value);
     alertStore.setModuleAlert('users', 'login')
     if (result.success) {
-        localStorage.setItem("access_token", result.data.access_token);
-        localStorage.setItem("refresh_token", result.data.refresh_token);
+    const accessToken = result.data.access_token; 
+    const refreshToken = result.data.refresh_token;
 
-        const userInfo = decodeJwt(accessToken);
-        if (userInfo && userInfo.nickname) {
-            localStorage.setItem("nickname", userInfo.nickname);
-        } else if (userInfo && userInfo.sub) {
-            localStorage.setItem("nickname", userInfo.sub);
-        }
+    localStorage.setItem("access_token", accessToken);
+    localStorage.setItem("refresh_token", refreshToken);
 
-        router.push({ name: "sale-items" });
-    } else {
+    const userInfo = decodeJwt(accessToken);
+    if (userInfo && userInfo.nickname) {
+        localStorage.setItem("nickname", userInfo.nickname);
+    } else if (userInfo && userInfo.sub) {
+        localStorage.setItem("nickname", userInfo.sub);
+    }
+
+    router.push({ name: "sale-items" });
+} else {
         if (result.status === 403) {
             NotActivate.value = true
             setTimeout(() => {

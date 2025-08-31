@@ -154,6 +154,7 @@ onMounted(() => {
 const confirmLogout = () => {
   localStorage.removeItem("access_token")
   localStorage.removeItem("refresh_token")
+  localStorage.removeItem("nickname")
   isLoggedIn.value = false
   showLogoutModal.value = false
   router.push({ name: "Sign In" })
