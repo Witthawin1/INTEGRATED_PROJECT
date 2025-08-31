@@ -75,7 +75,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round"
                   d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
-              Profile
+              {{ nickname }}
             </button>
           <!-- </router-link> -->
           <button @click="showLogoutModal = true"
@@ -100,12 +100,13 @@
 import { ref, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import Modal from '../components/Modal.vue';
+
 const router = useRouter();
 const searchKeyword = ref('');
 const SESSION_STORAGE_KEY = 'searchKeyword';
 const isLoggedIn = ref(false)
 const showLogoutModal = ref(false)
-
+const nickname = ref('Account');
 
 onMounted(() => {
   const storedKeyword = sessionStorage.getItem(SESSION_STORAGE_KEY);
@@ -144,6 +145,10 @@ const clearSearch = () => {
 onMounted(() => {
   const token = localStorage.getItem('access_token')
   isLoggedIn.value = !!token
+
+  if (isLoggedIn.value) {
+    nickname.value = localStorage.getItem('nickname') || 'Account';
+  }
 })
 
 const confirmLogout = () => {

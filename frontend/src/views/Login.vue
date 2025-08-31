@@ -1,6 +1,7 @@
 <template>
     <div class="bg-gray-50 min-h-screen bg-gradient-to-br from-indigo-100 via-white to-purple-100">
         <Header />
+        <Alert v-if="NotActivate" :message="'You need to activate your account before signing in.'" :state="'error'" />
         <div class="min-h-screen flex items-center justify-center ">
             <div
                 class="w-full max-w-4xl flex sm:flex-row flex-col-reverse bg-white-100 rounded-3xl shadow-2xl overflow-hidden">
@@ -20,7 +21,7 @@
                                 <span class="mr-2">📧</span>
                                 <input v-model="email" type="email" maxlength="50"
                                     class="w-full bg-transparent focus:outline-none text-black"
-                                    placeholder="Enter your email address" required />
+                                    placeholder="Enter your email address" />
                             </div>
                         </div>
 
@@ -66,25 +67,38 @@ import Footer from '../components/Footer.vue';
 import { useRouter } from 'vue-router';
 import { loginUser } from '../libs/fetchUser.js';
 import { useAlertStore } from "@/stores/alertStore";
-
+import Alert from "../components/Alert.vue";
 const alertStore = useAlertStore();
 const router = useRouter()
 const email = ref("");
 const password = ref("");
 const error = ref("");
 const loading = ref(false);
+const NotActivate = ref(false)
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const isFormValid = computed(() => {
-  const isEmailValid = emailRegex.test(email.value);
-  const isPasswordNotEmpty = password.value.length > 0;
+    const isEmailValid = emailRegex.test(email.value);
+    const isPasswordNotEmpty = password.value.length > 0;
 
-  return isEmailValid || isPasswordNotEmpty;
+    return isEmailValid && isPasswordNotEmpty;
 });
+
+function decodeJwt(token) {
+  try {
+    const payload = token.split('.')[1]; 
+    const decoded = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+    return decoded;
+  } catch (error) {
+    console.error('Invalid token', error);
+    return null;
+  }
+}
 
 const handleLogin = async () => {
     error.value = "";
+    NotActivate.value = false
     loading.value = true;
 
     const result = await loginUser(email.value, password.value);
@@ -92,9 +106,24 @@ const handleLogin = async () => {
     if (result.success) {
         localStorage.setItem("access_token", result.data.access_token);
         localStorage.setItem("refresh_token", result.data.refresh_token);
+
+        const userInfo = decodeJwt(accessToken);
+        if (userInfo && userInfo.nickname) {
+            localStorage.setItem("nickname", userInfo.nickname);
+        } else if (userInfo && userInfo.sub) {
+            localStorage.setItem("nickname", userInfo.sub);
+        }
+
         router.push({ name: "sale-items" });
     } else {
-        error.value = result.message;
+        if (result.status === 403) {
+            NotActivate.value = true
+            setTimeout(() => {
+                NotActivate.value = false;
+            }, 10000)
+        } else {
+            error.value = result.message;
+        }
         email.value = "";
         password.value = "";
     }

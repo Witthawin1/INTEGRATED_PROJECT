@@ -27,6 +27,8 @@ public class EmailService {
         // Build the HTML content for a beautiful email
         String verificationUrl = "http://localhost:5173/verify-email?token=" + token;
 
+//        String verificationUrl = "http://intproj24.sit.kmutt.ac.th/ssa3/verify-email?token=" + token;
+
         String htmlContent = "<html>"
                 + "<body style='font-family: Arial, sans-serif; background-color: #f4f4f4; text-align: center; padding: 20px;'>"
                 + "<div style='background-color: #ffffff; padding: 30px; border-radius: 8px; max-width: 600px; margin: auto; box-shadow: 0 4px 8px rgba(0,0,0,0.1);'>"

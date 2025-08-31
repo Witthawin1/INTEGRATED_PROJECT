@@ -6,11 +6,15 @@ import lombok.RequiredArgsConstructor;
 import org.example.backend.dtos.authDTO.AuthenRequestDto;
 import org.example.backend.dtos.authDTO.RegistrationRequestDTO;
 import org.example.backend.dtos.authDTO.UserResponseDto;
+import org.example.backend.dtos.saleItemDTO.SaleItemDetailDTO;
+import org.example.backend.entities.User;
 import org.example.backend.exceptions.BadRequestException;
 import org.example.backend.exceptions.UnauthorizedException;
 import org.example.backend.repositories.UserRepository;
 import org.example.backend.services.AuthService;
 import org.example.backend.services.FileSystemStorageService;
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -28,7 +32,8 @@ import java.util.Map;
 public class AuthController {
 
     private final AuthService authService;
-
+    @Autowired
+    private ModelMapper modelMapper;
     private final UserRepository userRepository;
     private final FileSystemStorageService fileSystemStorageService;
 
@@ -60,19 +65,30 @@ public class AuthController {
                     "link has expired. Please request a new verification email.");
         }
     }
+    @GetMapping("/v2/users/{id}")
+    public ResponseEntity<UserResponseDto> getUserById(@PathVariable Integer id) {
+        User user = authService.getAccountById(id);
+        UserResponseDto dto = modelMapper.map(user, UserResponseDto.class);
+        return ResponseEntity.ok(dto);
+    }
+
+//    @PostMapping("/v2/users/authentications")
+//    public ResponseEntity<?> authenticate(@RequestBody AuthenRequestDto request) {
+//        try {
+//            return ResponseEntity.ok(authService.authenticate(request));
+//        } catch (Exception e) {
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+//                    .body(Map.of(
+//                            "message", "Unauthorized",
+//                            "status", 401,
+//                            "path", "/v2/login"));
+//        }
+//
+//    }
 
     @PostMapping("/v2/users/authentications")
     public ResponseEntity<?> authenticate(@RequestBody AuthenRequestDto request) {
-        try {
-            return ResponseEntity.ok(authService.authenticate(request));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of(
-                            "message", "Unauthorized",
-                            "status", 401,
-                            "path", "/v2/login"));
-        }
-
+        return ResponseEntity.ok(authService.authenticate(request));
     }
 
 

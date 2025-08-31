@@ -40,6 +40,25 @@ public class GlobalExceptionController {
         return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, request);
     }
 
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<MyErrorResponse> handleBadRequestException(
+            BadRequestException ex, HttpServletRequest request) {
+        return buildErrorResponse(ex, HttpStatus.BAD_REQUEST, request);
+    }
+
+    @ExceptionHandler(org.springframework.security.authentication.BadCredentialsException.class)
+    public ResponseEntity<MyErrorResponse> handleBadCredentialsException(
+            org.springframework.security.authentication.BadCredentialsException ex,
+            HttpServletRequest request) {
+        return buildErrorResponse(new Exception("Email or Password is incorrect."), HttpStatus.UNAUTHORIZED, request);
+    }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<MyErrorResponse> handleUnauthorizedException(
+            UnauthorizedException ex, HttpServletRequest request) {
+        return buildErrorResponse(ex, HttpStatus.FORBIDDEN, request);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<MyErrorResponse> handleGenericException(
             Exception ex, HttpServletRequest request) {

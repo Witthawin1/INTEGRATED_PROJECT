@@ -1,18 +1,11 @@
 package org.example.backend.services;
 
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.security.Keys;
 import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import org.example.backend.dtos.authDTO.AuthenRequestDto;
-import org.example.backend.dtos.authDTO.AuthenResponseDto;
 import org.example.backend.dtos.authDTO.RegistrationRequestDTO;
 import org.example.backend.dtos.authDTO.UserResponseDto;
-import org.example.backend.entities.Buyer;
-import org.example.backend.entities.Seller;
-import org.example.backend.entities.User;
-import org.example.backend.entities.VerificationToken;
+import org.example.backend.entities.*;
 import org.example.backend.exceptions.BadRequestException;
 import org.example.backend.exceptions.UnauthorizedException;
 import org.example.backend.repositories.BuyerRepository;
@@ -23,6 +16,7 @@ import org.example.backend.utils.JwtUtils;
 import org.example.backend.utils.TokenType;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -32,9 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Date;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -111,17 +103,31 @@ public class AuthService {
         return "Your account has been successfully activated.";
     }
 
+    public User getAccountById(int id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+    }
+
+
     public Map<String, Object> authenticate(AuthenRequestDto user) {
 
-        UsernamePasswordAuthenticationToken upat = new UsernamePasswordAuthenticationToken(
-                user.getEmail() , user.getPassword()
-        );
+        User dbUser = userRepository.findByEmail(user.getEmail())
+                .orElseThrow(() -> new BadRequestException("Email or Password is incorrect."));
 
-        authenticationManager.authenticate(upat);
+        if (dbUser.getStatus() != User.AccountStatus.ACTIVE) {
+            throw new UnauthorizedException("Your account is not activated. Please check your email.");
+        }
+
+        try {
+            UsernamePasswordAuthenticationToken upat =
+                    new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword());
+            authenticationManager.authenticate(upat);
+        } catch (org.springframework.security.authentication.BadCredentialsException e) {
+            throw new org.springframework.security.authentication.BadCredentialsException("Email or Password is incorrect.");
+        }
+
         UserDetails userDetails = jwtUserDetailsService
                 .loadUserByUsername(user.getEmail());
-
-
         long refreshTokenAgeInMinute = 8 * 60 * 60 * 1000;
 
        return Map.of(
@@ -129,9 +135,9 @@ public class AuthService {
                , "refresh_token", jwtUtils.generateToken(
                        userDetails, refreshTokenAgeInMinute, TokenType.REFRESH_TOKEN)
        );
-
-
     }
+
+
 
     public Map<String, Object> refreshToken(String refreshToken) {
         jwtUtils.verifyToken(refreshToken);
