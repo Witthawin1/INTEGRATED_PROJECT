@@ -1,3 +1,14 @@
+const getAuthHeaders = () => {
+  const accessToken = localStorage.getItem("access_token");
+  if (!accessToken) {
+    return {};
+  }
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${accessToken}`
+  };
+};
+
 async function fetchBrands() {
   try {
     const res = await fetch(`${import.meta.env.VITE_APP_URL}/brands`);
@@ -28,9 +39,7 @@ async function editBrand(id, payload) {
   try {
     const res = await fetch(`${import.meta.env.VITE_APP_URL}/brands/${id}`, {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: getAuthHeaders(),
       body: JSON.stringify(payload),
     });
     const data = await res.json();
@@ -48,6 +57,7 @@ async function deleteBrandById(id) {
   try {
     const res = await fetch(`${import.meta.env.VITE_APP_URL}/brands/${id}`, {
       method: "DELETE",
+      headers: getAuthHeaders(),
     });
 
     if (!res.ok) {
@@ -62,9 +72,7 @@ async function AddBrand(payload) {
   try {
     const res = await fetch(`${import.meta.env.VITE_APP_URL}/brands`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: getAuthHeaders(),
       body: JSON.stringify(payload),
     });
     if (!res.ok) throw new Error("Failed to add brand");
@@ -74,4 +82,4 @@ async function AddBrand(payload) {
     throw err;
   }
 }
-export { fetchBrands, fetchBrandById, editBrand, deleteBrandById, AddBrand };
+export { fetchBrands, fetchBrandById, editBrand, deleteBrandById, AddBrand }; 

@@ -54,6 +54,7 @@ public class JwtUtils {
                     .issuer("http://intproj24.sit.kmutt.ac.th/ssa3")
                     .issueTime(new Date(new Date().getTime()))
                     .expirationTime(new Date(new Date().getTime() + ageInMinute))
+                    .claim("typ", tokenType.toString())
                     .claim("nickname",((AuthUserDetail) user).getNickname())
                     .claim("id", ((AuthUserDetail) user).getId())
                     .claim("email", ((AuthUserDetail) user).getEmail())
@@ -103,7 +104,7 @@ public class JwtUtils {
     public boolean isValidClaims(Map<String, Object> jwtClaims) {
         System.out.println(jwtClaims);
         return jwtClaims.containsKey("iat") && "http://intproj24.sit.kmutt.ac.th/ssa3"
-                .equals(jwtClaims.get("iss")) && jwtClaims.containsKey("uid") &&
-                (Long) jwtClaims.get("uid") > 0;
+                .equals(jwtClaims.get("iss")) && jwtClaims.containsKey("id") &&
+                (Long) jwtClaims.get("id") > 0;
     }
 }

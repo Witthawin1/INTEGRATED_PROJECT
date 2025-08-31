@@ -5,6 +5,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.example.backend.entities.AuthUserDetail;
 import org.example.backend.exceptions.JwtAuthenticationEntryPoint;
 import org.example.backend.services.JwtUserDetailsService;
 import org.example.backend.utils.JwtUtils;
@@ -46,29 +47,31 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (requestTokenHeader != null && requestTokenHeader.startsWith("Bearer ")) {
             jwtToken = requestTokenHeader.substring(7);
             try {
+                System.out.println("Before verify");
                 jwtUtils.verifyToken(jwtToken);
                 claims = jwtUtils.getJWTClaimsSet(jwtToken);
-
+                System.out.println("After verify");
                 // โยน ResponseStatusException เพื่อให้ Spring จัดการ
+                System.out.println("Before check");
                 if (jwtUtils.isExpired(claims) || !"ACCESS_TOKEN".equals(claims.get("typ"))
                         || !jwtUtils.isValidClaims(claims)) {
-                    throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid JWT access token");
+                    throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "1 Invalid JWT access token");
                 }
 
-                userId = ((Number) claims.get("uid")).intValue();
+                userId = ((Number) claims.get("id")).intValue();
 
             } catch (Exception e) {
                 // โยน Exception เพื่อให้ Spring Security เป็นผู้จัดการ
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "JWT verification failed: " + e.getMessage());
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "2 JWT verification failed: " + e.getMessage());
             }
         }
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (userId != null && authentication == null) {
             UserDetails userDetails = this.jwtUserDetailsService.loadUserById(userId);
-            if (userDetails == null || !userDetails.getUsername().equals(claims.get("sub"))) {
+            if (userDetails == null || !((AuthUserDetail) userDetails).getEmail().equals(claims.get("email"))) {
                 // โยน Exception เพื่อให้ Spring Security เป็นผู้จัดการ
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid JWT Token");
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "3 Invalid JWT Token");
             }
             UsernamePasswordAuthenticationToken upAuthToken =
                     new UsernamePasswordAuthenticationToken(

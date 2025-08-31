@@ -1,3 +1,24 @@
+const getAuthHeaders = () => {
+  const accessToken = localStorage.getItem("access_token");
+  if (!accessToken) {
+    return {};
+  }
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${accessToken}`,
+  };
+};
+
+const getAuthHeadersMultipart = () => {
+  const accessToken = localStorage.getItem("access_token");
+  if (!accessToken) {
+    return {};
+  }
+  return {
+    Authorization: `Bearer ${accessToken}`,
+  };
+};
+
 async function fetchSaleItems() {
   try {
     const res = await fetch(`${import.meta.env.VITE_APP_URL}/sale-items`);
@@ -27,6 +48,7 @@ async function postSaleItem(formData) {
   try {
     const response = await fetch(`${import.meta.env.VITE_APP_URL_2}/sale-items`, {
       method: "POST",
+      headers: getAuthHeadersMultipart(),
       body: formData,
     });
     return response;
@@ -42,6 +64,7 @@ async function editSaleItem(id, formData) {
       `${import.meta.env.VITE_APP_URL_2}/sale-items/${id}`,
       {
         method: "PUT",
+        headers: getAuthHeadersMultipart(),
         // ลบ 'Content-Type': 'application/json'
         body: formData,
       }
@@ -63,6 +86,7 @@ async function deleteSaleItem(id) {
       `${import.meta.env.VITE_APP_URL}/sale-items/${id}`,
       {
         method: "DELETE",
+        headers: getAuthHeaders(),
       }
     );
     return response;
