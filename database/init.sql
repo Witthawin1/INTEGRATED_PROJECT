@@ -42,6 +42,7 @@ create table users (
     email varchar(40) unique not null,
     password varchar(100) not null,
     fullname varchar(40) not null,
+    role varchar(15) not null,
     status ENUM('ACTIVE', 'INACTIVE') NOT NULL DEFAULT 'INACTIVE',
 	createdOn datetime default now() not null,
     updatedOn datetime default now() on update now() not null
@@ -71,21 +72,6 @@ CREATE TABLE verification_token (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-INSERT INTO users (nickname, email, password, fullname, status) VALUES 
-('spongebob', 'winthemath6@gmail.com', 'ilovekrustykrab', 'SpongeBob SquarePants', 'ACTIVE');
-
-INSERT INTO users (nickname, email, password, fullname) VALUES 
-('patrickstar', 'winthemath1@gmail.com', 'istupid123', 'Patrick Star');
-
-INSERT INTO buyer (user_id) VALUES (1); 
-
-INSERT INTO seller (user_id, mobile_number, bank_account_number, bank_name, national_id) VALUES
-(2, '081-111-1111', '1234567890', 'Bikini Bottom Bank', '1100101234567');
-
-INSERT INTO verification_token (token, user_id, expiry_date) VALUES
-('some-long-random-token-string', 1, '2025-08-24 10:00:00');
-INSERT INTO verification_token (token, user_id, expiry_date) VALUES
-('some-long-random-token', 2, '2025-08-24 10:00:00');
 
 
 INSERT INTO BRAND_BASE (id, name, countryOfOrigin, webSiteUrl, isActive) VALUES
