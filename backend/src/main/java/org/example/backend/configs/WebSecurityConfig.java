@@ -42,7 +42,7 @@ public class WebSecurityConfig {
         http.csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests((requests) -> requests
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/v2/users/authentications").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/itb-mshop/v2/users/authentications").permitAll()
                         .requestMatchers(HttpMethod.POST , "/itb-mshop/v1/registers").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v2/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/**").permitAll()

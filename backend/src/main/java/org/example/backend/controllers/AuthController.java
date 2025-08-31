@@ -28,7 +28,7 @@ import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
+//@CrossOrigin(origins = "*")
 public class AuthController {
 
     private final AuthService authService;
@@ -55,7 +55,7 @@ public class AuthController {
         }
     }
 
-    @GetMapping("/v2/users/verify-email")
+    @GetMapping("/itb-mshop/v2/users/verify-email")
     public ResponseEntity<String> verifyEmail(@RequestParam("token") String token) {
         try {
             String message = authService.verifyUser(token);
@@ -86,13 +86,13 @@ public class AuthController {
 //
 //    }
 
-    @PostMapping("/v2/users/authentications")
+    @PostMapping("/itb-mshop/v2/users/authentications")
     public ResponseEntity<?> authenticate(@RequestBody AuthenRequestDto request) {
         return ResponseEntity.ok(authService.authenticate(request));
     }
 
 
-    @PostMapping("/v2/users/refresh-token")
+    @PostMapping("/itb-mshop/v2/users/refresh-token")
     public ResponseEntity<Object> refreshToken(
             @RequestHeader("x-refresh-token") String refreshToken) {
         return ResponseEntity.ok(authService.refreshToken(refreshToken));
