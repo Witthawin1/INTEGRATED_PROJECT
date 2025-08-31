@@ -28,7 +28,7 @@ public class JwtUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException(email));
-        if (!user.getStatus().equals("ACTIVE")) {
+        if (!user.getStatus().equals(User.AccountStatus.ACTIVE)) {
             throw new AccessDeniedException("Account not activated");
         }
 
