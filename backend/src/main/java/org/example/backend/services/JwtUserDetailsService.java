@@ -32,16 +32,16 @@ public class JwtUserDetailsService implements UserDetailsService {
             throw new AccessDeniedException("Account not activated");
         }
 
-        return new AuthUserDetail(user.getId(), user.getFullName()
-                , user.getPassword(), getAuthorities(user.getNickname()));
+        return new AuthUserDetail(user.getId(), user.getNickname()
+                , user.getEmail(), user.getFullName() , user.getPassword(),user.getRole());
     }
 
     public UserDetails loadUserById(Integer id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "User id " + id + " does not exist"));
-        return new AuthUserDetail(user.getId(), user.getFullName()
-                , user.getPassword(), getAuthorities(user.getNickname()));
+        return new AuthUserDetail(user.getId(), user.getNickname()
+                , user.getEmail(), user.getFullName() ,user.getPassword(),user.getRole());
     }
 
     public static List<GrantedAuthority> getAuthorities(String rolesAsCommaSeparated) {

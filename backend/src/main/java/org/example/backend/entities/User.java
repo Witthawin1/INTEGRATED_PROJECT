@@ -8,6 +8,8 @@ import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.annotations.ColumnDefault;
 
+import java.time.Instant;
+
 @Getter
 @Setter
 @Entity
@@ -45,8 +47,19 @@ public class User {
     @Column(name = "fullname", nullable = false, length = 40)
     private String fullName;
 
+    @Size(max = 15)
+    @NotNull
+    @Column(name = "role", nullable = false, length = 15)
+    private String role;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
     @NotNull
     private AccountStatus status = AccountStatus.INACTIVE;;
+
+    @Column(name = "createdOn", nullable = false, updatable = false, insertable = false)
+    private Instant createdOn;
+
+    @Column(name = "updatedOn", nullable = false, updatable = false, insertable = false)
+    private Instant updatedOn;
 }

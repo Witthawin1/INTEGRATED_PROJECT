@@ -47,7 +47,7 @@
                 </div>
 
                 <div class="sm:w-1/2 bg-black  flex flex-col items-center justify-center text-white p-8 relative">
-                    <div @click="" class="text-xl font-bold absolute top-6 right-8 hov cursor-pointer">
+                    <div class="text-xl font-bold absolute top-6 right-8 hov cursor-pointer">
                     </div>
                     <h2 class="text-3xl font-bold">ITB MSHOP</h2>
                 </div>
@@ -82,7 +82,7 @@ const isFormValid = computed(() => {
     const isEmailValid = emailRegex.test(email.value);
     const isPasswordNotEmpty = password.value.length > 0;
 
-    return isEmailValid && isPasswordNotEmpty;
+    return isEmailValid || isPasswordNotEmpty;
 });
 
 function decodeJwt(token) {

@@ -51,13 +51,13 @@ public class JwtUtils {
         try {
             JWSSigner signer = new RSASSASigner(rsaPrivateJWK);
             JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-                    .subject(user.getUsername())
-                    .issuer("https://int204.sit.kmutt.ac.th")
-                    .expirationTime(new Date(new Date().getTime() + ageInMinute))
+                    .issuer("http://intproj24.sit.kmutt.ac.th/ssa3")
                     .issueTime(new Date(new Date().getTime()))
-                    .claim("authorities", user.getAuthorities())
-                    .claim("typ", tokenType.toString())
-                    .claim("uid", ((AuthUserDetail) user).getId())
+                    .expirationTime(new Date(new Date().getTime() + ageInMinute))
+                    .claim("nickname",((AuthUserDetail) user).getNickname())
+                    .claim("id", ((AuthUserDetail) user).getId())
+                    .claim("email", ((AuthUserDetail) user).getEmail())
+                    .claim("role", ((AuthUserDetail) user).getRole())
                     .build();
             SignedJWT signedJWT = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256)
                     .keyID(rsaPrivateJWK.getKeyID()).build(), claimsSet);
@@ -102,7 +102,7 @@ public class JwtUtils {
 
     public boolean isValidClaims(Map<String, Object> jwtClaims) {
         System.out.println(jwtClaims);
-        return jwtClaims.containsKey("iat") && "https://int204.sit.kmutt.ac.th"
+        return jwtClaims.containsKey("iat") && "http://intproj24.sit.kmutt.ac.th/ssa3"
                 .equals(jwtClaims.get("iss")) && jwtClaims.containsKey("uid") &&
                 (Long) jwtClaims.get("uid") > 0;
     }

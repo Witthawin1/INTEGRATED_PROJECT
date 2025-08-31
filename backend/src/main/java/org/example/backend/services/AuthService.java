@@ -56,6 +56,12 @@ public class AuthService {
         user.setEmail(request.getEmail());
         user.setFullName(request.getFullName());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
+        if(request.getUserType() == RegistrationRequestDTO.AccountType.BUYER) {
+            user.setRole("BUYER");
+        }
+        if(request.getUserType() == RegistrationRequestDTO.AccountType.SELLER) {
+            user.setRole("SELLER");
+        }
 
         UserResponseDto userResponseDto = modelMapper.map(userRepository.save(user), UserResponseDto.class);
 
