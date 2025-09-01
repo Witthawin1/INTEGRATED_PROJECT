@@ -364,7 +364,9 @@ onMounted(async () => {
     });
 
     document.addEventListener('click', closeAllDropdowns);
-
+    setTimeout(() => {
+      alertStore.setModuleAlert('users',null)
+    },4000)
   } catch (error) {
     console.error("Error in onMounted:", error);
   }

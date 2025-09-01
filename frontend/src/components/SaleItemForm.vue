@@ -438,8 +438,10 @@ import { useStateStore } from "../stores/stateStore.js";
 import { fetchBrands } from "../libs/fetchBrand.js";
 import { fetchFile } from "@/libs/fetchFile.js";
 import { useRoute } from "vue-router";
+import { useAlertStore } from "@/stores/alertStore.js";
 
 // STORE
+const alertStore = useAlertStore()
 const stateStore = useStateStore();
 const { getImageUrl } = stateStore;
 
@@ -510,6 +512,13 @@ watch(
 );
 
 onMounted(async () => {
+  const accessToken = localStorage.getItem("access_token");
+    if (!accessToken) {
+        console.log("No access token found, redirecting to login.");
+        alertStore.setModuleAlert("users","notSignIn")
+        router.replace({ name: 'Sign In' }); 
+        return;
+    } 
   try {
     brands.value = await fetchBrands();
     brands.value.sort((a, b) => a.name.localeCompare(b.name));

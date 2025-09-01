@@ -1,5 +1,5 @@
 <template>
-  <div class="w-10/12 m-auto my-4 ">
+  <div class="w-10/12 m-auto my-4">
      <div role="alert" class="alert"
      :class="state === 'success' ? 'alert-success'
       : state === 'error' ? 'alert-error' :

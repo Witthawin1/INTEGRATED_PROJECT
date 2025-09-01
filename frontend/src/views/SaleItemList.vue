@@ -334,13 +334,23 @@ function deleteSaleItemHandler(id) {
 
 const confirmDeleteItem = async () => {
   try {
+
+    const accessToken = localStorage.getItem("access_token");
+    if (!accessToken) {
+        console.log("No access token found, redirecting to login.");
+        alertStore.setModuleAlert("users","notSignIn")
+        router.replace({ name: 'Sign In' }); 
+        return;
+    } 
+
     const detail = await fetchSaleItemById(productToDeleteId.value);
 
     if (detail.error) {
       itemNotExist.value = true;
       return;
     }
-    await deleteSaleItem(productToDeleteId.value);
+    const res = await deleteSaleItem(productToDeleteId.value);
+    
     alertStore.setModuleAlert('saleItem','deleted')
     await updateItems();
     showConfirmModal.value = false;

@@ -221,6 +221,13 @@ watch(showErrorModal, (newVal) => {
 // DELETE handler
 // show delete confirm modal
 const deleteSaleItemHandler = () => {
+    const accessToken = localStorage.getItem("access_token");
+    if (!accessToken) {
+        console.log("No access token found, redirecting to login.");
+        alertStore.setModuleAlert("users","notSignIn")
+        router.replace({ name: 'Sign In' }); 
+        return;
+    } 
   showConfirmModal.value = true;
 };
 
