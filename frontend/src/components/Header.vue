@@ -1,11 +1,9 @@
 <template>
   <header class="bg-white sticky top-0 z-50 shadow-md border-b border-gray-200 px-4 py-4">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-      <router-link
-        to="/"
+      <router-link to="/"
         class="text-2xl font-bold text-gray-800 hover:text-gray-600 transition text-center md:text-left"
-        style="font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 600; letter-spacing: -0.5px;"
-      >
+        style="font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 600; letter-spacing: -0.5px;">
         ITB MSHOP
       </router-link>
 
@@ -24,8 +22,7 @@
           <button @click="search" class="text-gray-500 hover:text-gray-700 ml-2 focus:outline-none">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
               stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </button>
         </div>
@@ -67,7 +64,9 @@
         </template>
         <template v-else>
           <!-- <router-link to="/profile"> -->
-            <button
+          <div class="relative">
+            <!-- Profile Button -->
+            <button @click="toggleDropdown"
               class="bg-gray-100 text-gray-800 px-4 py-2 rounded-full font-medium flex items-center gap-2 hover:bg-gray-200 transition"
               style="font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 500; font-size: 14px;">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -76,20 +75,30 @@
                   d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
               {{ nickname }}
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
             </button>
-          <!-- </router-link> -->
-          <button @click="showLogoutModal = true"
-      class="text-red-500 px-3 py-2 rounded-md hover:bg-red-50 transition text-sm">
-      Logout
-    </button>
-    <Modal
-      v-if="showLogoutModal"
-      :title="'Confirm Logout'"
-      :message="'Are you sure you want to log out?'"
-      :displayConfirm="true"
-      :confirmAction="confirmLogout"
-      :closeAction="() => { showLogoutModal = false }"
-    />
+
+            <!-- Dropdown Menu -->
+            <div v-if="open"
+              class="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-lg z-50">
+              <div class="px-4 py-3 text-sm">
+                <p class="font-medium">nickname : {{ nickname }}</p>
+                <p class="text-gray-500 text-xs">id : {{ id }}</p>
+                <p class="text-gray-500 text-xs">email : {{ email }}</p>
+                <p class="text-gray-500 text-xs capitalize">role : {{ role }}</p>
+              </div>
+              <div class="border-t border-gray-200"></div>
+              <button @click="showLogoutModal = true"
+                class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-b-lg">
+                Logout
+              </button>
+            </div>
+          </div>
+          <Modal v-if="showLogoutModal" :title="'Confirm Logout'" :message="'Are you sure you want to log out?'"
+            :displayConfirm="true" :confirmAction="confirmLogout" :closeAction="() => { showLogoutModal = false }" />
         </template>
       </div>
     </div>
@@ -106,7 +115,11 @@ const searchKeyword = ref('');
 const SESSION_STORAGE_KEY = 'searchKeyword';
 const isLoggedIn = ref(false)
 const showLogoutModal = ref(false)
-const nickname = ref('Account');
+const nickname = ref('');
+const email = ref("")
+const role = ref("")
+const id = ref("")
+const open = ref(false);
 
 onMounted(() => {
   const storedKeyword = sessionStorage.getItem(SESSION_STORAGE_KEY);
@@ -114,6 +127,10 @@ onMounted(() => {
     searchKeyword.value = storedKeyword;
   }
 });
+
+function toggleDropdown() {
+  open.value = !open.value;
+}
 
 watch(searchKeyword, (newKeyword) => {
   sessionStorage.setItem(SESSION_STORAGE_KEY, newKeyword);
@@ -126,7 +143,7 @@ const search = () => {
   // Go to sale-items page (no query param)
   if (router.currentRoute.value.name !== 'sale-items') {
     router.push({ name: 'sale-items' });
-  }else {
+  } else {
     window.dispatchEvent(new Event("searchUpdated"));
   }
 };
@@ -147,7 +164,10 @@ onMounted(() => {
   isLoggedIn.value = !!token
 
   if (isLoggedIn.value) {
-    nickname.value = localStorage.getItem('nickname') || 'Account';
+    nickname.value = localStorage.getItem('nickname')
+    email.value = localStorage.getItem('email')
+    role.value = localStorage.getItem('role')
+    id.value = localStorage.getItem('id')
   }
 })
 
@@ -155,6 +175,9 @@ const confirmLogout = () => {
   localStorage.removeItem("access_token")
   localStorage.removeItem("refresh_token")
   localStorage.removeItem("nickname")
+  localStorage.removeItem("email")
+  localStorage.removeItem("role")
+  localStorage.removeItem("id")
   isLoggedIn.value = false
   showLogoutModal.value = false
   router.push({ name: "Sign In" })
@@ -170,7 +193,8 @@ const confirmLogout = () => {
   font-style: normal;
 }
 
-button, input {
+button,
+input {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

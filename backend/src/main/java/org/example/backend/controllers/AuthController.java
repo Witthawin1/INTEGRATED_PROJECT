@@ -1,6 +1,7 @@
 package org.example.backend.controllers;
 
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.example.backend.dtos.authDTO.AuthenRequestDto;
@@ -28,7 +29,7 @@ import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
-//@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "*")
 public class AuthController {
 
     private final AuthService authService;
@@ -87,7 +88,7 @@ public class AuthController {
 //    }
 
     @PostMapping("/itb-mshop/v2/users/authentications")
-    public ResponseEntity<?> authenticate(@RequestBody AuthenRequestDto request) {
+    public ResponseEntity<?> authenticate(@Valid @RequestBody AuthenRequestDto request) {
         return ResponseEntity.ok(authService.authenticate(request));
     }
 

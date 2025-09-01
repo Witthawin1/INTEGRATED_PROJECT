@@ -19,7 +19,7 @@
                             <label class="block text-sm font-medium text-black">Email</label>
                             <div class="flex items-center border-b border-black py-2">
                                 <span class="mr-2">📧</span>
-                                <input v-model="email" type="email" maxlength="50"
+                                <input v-model="email" type="text" maxlength="50"
                                     class="w-full bg-transparent focus:outline-none text-black"
                                     placeholder="Enter your email address" />
                             </div>
@@ -31,7 +31,7 @@
                                 <span class="mr-2">🔒</span>
                                 <input v-model="password" type="password" maxlength="14"
                                     class="w-full bg-transparent focus:outline-none text-black"
-                                    placeholder="Enter your password" required />
+                                    placeholder="Enter your password"/>
                             </div>
                         </div>
 
@@ -111,11 +111,22 @@ const handleLogin = async () => {
     localStorage.setItem("refresh_token", refreshToken);
 
     const userInfo = decodeJwt(accessToken);
-    if (userInfo && userInfo.nickname) {
-        localStorage.setItem("nickname", userInfo.nickname);
-    } else if (userInfo && userInfo.sub) {
-        localStorage.setItem("nickname", userInfo.sub);
-    }
+    if (userInfo) {
+  if (userInfo.email) {
+    localStorage.setItem("email", userInfo.email);
+  }
+  if (userInfo.role) {
+    localStorage.setItem("role", userInfo.role);
+  }
+  if (userInfo.role) {
+    localStorage.setItem("id", userInfo.id);
+  }
+  if (userInfo.nickname) {
+    localStorage.setItem("nickname", userInfo.nickname);
+  } else if (userInfo.sub) {
+    localStorage.setItem("nickname", userInfo.sub);
+  }
+}
 
     router.push({ name: "sale-items" });
 } else {

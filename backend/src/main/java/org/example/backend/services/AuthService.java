@@ -56,10 +56,10 @@ public class AuthService {
         user.setEmail(request.getEmail());
         user.setFullName(request.getFullName());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        if(request.getUserType() == RegistrationRequestDTO.AccountType.BUYER) {
+        if (request.getUserType() == RegistrationRequestDTO.AccountType.BUYER) {
             user.setRole("BUYER");
         }
-        if(request.getUserType() == RegistrationRequestDTO.AccountType.SELLER) {
+        if (request.getUserType() == RegistrationRequestDTO.AccountType.SELLER) {
             user.setRole("SELLER");
         }
 
@@ -96,6 +96,7 @@ public class AuthService {
 
         return userResponseDto;
     }
+
     public String verifyUser(String token) {
         VerificationToken verificationToken = tokenRepository.findByToken(token)
                 .orElseThrow(() -> new IllegalStateException("Invalid verification token."));
@@ -118,7 +119,8 @@ public class AuthService {
     public Map<String, Object> authenticate(AuthenRequestDto user) {
 
         User dbUser = userRepository.findByEmail(user.getEmail())
-                .orElseThrow(() -> new BadRequestException("Email or Password is incorrect."));
+                .orElseThrow(() ->
+                        new org.springframework.security.authentication.BadCredentialsException("Email or Password is incorrect."));
 
         if (dbUser.getStatus() != User.AccountStatus.ACTIVE) {
             throw new UnauthorizedException("Your account is not activated. Please check your email.");
@@ -136,13 +138,12 @@ public class AuthService {
                 .loadUserByUsername(user.getEmail());
         long refreshTokenAgeInMinute = 8 * 60 * 60 * 1000;
 
-       return Map.of(
-               "access_token" , jwtUtils.generateToken(userDetails)
-               , "refresh_token", jwtUtils.generateToken(
-                       userDetails, refreshTokenAgeInMinute, TokenType.REFRESH_TOKEN)
-       );
+        return Map.of(
+                "access_token", jwtUtils.generateToken(userDetails)
+                , "refresh_token", jwtUtils.generateToken(
+                        userDetails, refreshTokenAgeInMinute, TokenType.REFRESH_TOKEN)
+        );
     }
-
 
 
     public Map<String, Object> refreshToken(String refreshToken) {

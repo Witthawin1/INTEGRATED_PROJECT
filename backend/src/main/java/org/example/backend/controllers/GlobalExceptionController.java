@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.example.backend.exceptions.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -51,6 +52,37 @@ public class GlobalExceptionController {
             org.springframework.security.authentication.BadCredentialsException ex,
             HttpServletRequest request) {
         return buildErrorResponse(new Exception("Email or Password is incorrect."), HttpStatus.UNAUTHORIZED, request);
+    }
+
+    //อันนี้แบบ ตาม requirement
+//    @ExceptionHandler(MethodArgumentNotValidException.class)
+//    public ResponseEntity<MyErrorResponse> handleValidationExceptions(
+//            MethodArgumentNotValidException ex, HttpServletRequest request) {
+//
+//        String errorMessage = ex.getBindingResult().getFieldErrors().stream()
+//                .map(error -> error.getDefaultMessage())
+//                .findFirst()
+//                .orElse("Invalid input.");
+//
+//        return buildErrorResponse(new Exception(errorMessage), HttpStatus.BAD_REQUEST, request);
+//    }
+
+
+    //อันนี้แบบ ตาม exel test
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<MyErrorResponse> handleValidationExceptions(
+            MethodArgumentNotValidException ex, HttpServletRequest request) {
+
+        String field = ex.getBindingResult().getFieldErrors().get(0).getField();
+        String message = ex.getBindingResult().getFieldErrors().get(0).getDefaultMessage();
+
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+
+        if ("password".equals(field)) {
+            status = HttpStatus.UNAUTHORIZED;
+        }
+
+        return buildErrorResponse(new Exception(message), status, request);
     }
 
     @ExceptionHandler(UnauthorizedException.class)
